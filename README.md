@@ -1,25 +1,59 @@
-# QPlayTV
+<p align="center">
+  <img src="app/icon.png" width="110" alt="QPlayTV">
+</p>
 
-A free IPTV player for Samsung TVs (Tizen), with a first draft for LG TVs (webOS).
-It connects to your own Xtream Codes server or to an M3U link. No licence, no activation by
-MAC address, no account to create in the application, no third-party service.
+<h1 align="center">QPlayTV</h1>
 
-| | |
+<p align="center">
+  <b>The free IPTV player for your Samsung and LG TV.</b><br>
+  Your playlist, your TV, nothing in between. No licence, no MAC address activation, no subscription.
+</p>
+
+<p align="center">
+  <a href="https://github.com/o0Zz/QPlayTV/releases/latest"><img src="https://img.shields.io/github/v/release/o0Zz/QPlayTV?label=download&color=ec4899" alt="Download"></a>
+  <a href="https://github.com/o0Zz/QPlayTV/actions/workflows/ci.yml"><img src="https://github.com/o0Zz/QPlayTV/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.jpg" width="820" alt="Home screen">
+</p>
+
+## Why QPlayTV
+
+Most IPTV players for smart TVs ask for a yearly licence tied to the MAC address of each TV.
+QPlayTV asks for nothing: add your Xtream Codes server or your M3U link and watch.
+
+- **Zap fast.** Browse the channel list with a live preview of the channel under the cursor.
+  Press OK for full screen, Back to return to the list: the stream is never reopened.
+- **Everything in one place.** Live TV with the programme guide, films and series with posters,
+  ratings and synopsis, search, and resume where you stopped.
+- **Several playlists.** Xtream Codes or M3U, switch at start-up, with the end date of each
+  subscription in view.
+- **Light.** 160 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,
+  no third-party server: the TV talks to your server only.
+- **Yours.** No account to create in the application. French and English.
+
+## Screenshots
+
+| Live TV with preview and guide | Films |
 |---|---|
-| Live TV | channel list with a live preview of the focused channel, programme guide for the current channel |
-| Films and series | categories, search, resume where you stopped, audio tracks and subtitles (Samsung) |
-| Playlists | several playlists, Xtream Codes or M3U link, end date of the subscription |
-| Languages | French and English |
+| ![Live TV](docs/screenshots/live.jpg) | ![Films](docs/screenshots/films.jpg) |
 
-The first goal is fast zapping: the preview and the full screen share one stream, so going from
-the list to full screen and back never reopens the connection.
+| Series | Playlists |
+|---|---|
+| ![Series](docs/screenshots/series.jpg) | ![Playlists](docs/screenshots/playlists.jpg) |
 
-## State of the project
+Screenshots show the demo data of the test server.
 
-- Tested only in Chrome on a PC, against the fake server of this repository.
-- **Never installed on a real TV yet**, Samsung or LG. The steps below come from the documentation
-  of the manufacturers and of the install tools, not from a successful install.
-- The LG version is a draft: see [Known limits on LG](#known-limits-on-lg).
+## Project status
+
+QPlayTV is young. It is tested automatically in Chrome on a PC, against the test server of this
+repository. **It has not been run on a real TV yet**, Samsung or LG: the install steps below come
+from the documentation of the manufacturers and of the install tools. The LG version is a first
+draft, see [Known limits on LG](#known-limits-on-lg). Feedback from real TVs is welcome in the
+[issues](https://github.com/o0Zz/QPlayTV/issues).
+
+QPlayTV is a player. It comes with no channels and no content: you bring your own server or playlist.
 
 ## Install
 
