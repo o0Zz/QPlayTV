@@ -4,9 +4,9 @@
 (function () {
     'use strict';
 
-    var Browser = OZ.inherit(OZ.Platform, { name: 'browser' });
+    var Browser = QP.inherit(QP.Platform, { name: 'browser' });
 
     Browser.detect = function () { return true; };
 
-    OZ.platforms.register(Browser);
+    QP.platforms.register(Browser);
 })();

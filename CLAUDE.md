@@ -73,7 +73,7 @@ Conséquences :
 - `npm run es5` : vérifie que le code de `app/js` est de l'ES5 valide.
 - `.\build.ps1` : construit `dist\QPlayTV.wgt`, non signé.
 - Version : un seul numéro, écrit par `node tools/set-version.js X.Y.Z` dans `app/js/version.js`
-  (`OZ.version`, affiché dans l'interface), `app/config.xml`, `app/appinfo.json` et `package.json`. Ne pas
+  (`QP.version`, affiché dans l'interface), `app/config.xml`, `app/appinfo.json` et `package.json`. Ne pas
   le modifier à la main ni l'augmenter à chaque changement : il vient du tag git.
 - CI : `.github/workflows/ci.yml`. À chaque push : ES5, test de bout en bout, paquets Samsung et LG.
   Sur un tag `vX.Y.Z` : version tirée du tag, puis release GitHub avec les deux paquets. Publier une
@@ -88,12 +88,12 @@ Conséquences :
   `js/app.js`).
 - Tout ce qui dépend de l'appareil (touches de télécommande, quitter, infos appareil, moteur de lecture)
   est dans `app/js/platform/` : une classe par appareil (`tizen.js` Samsung, `webos.js` LG, `browser.js` PC),
-  qui hérite de `OZ.Platform`. `app.js` et `player.js` ne nomment aucune marque : pas de `window.tizen` ni
+  qui hérite de `QP.Platform`. `app.js` et `player.js` ne nomment aucune marque : pas de `window.tizen` ni
   de `webapis` en dehors de `platform/tizen.js`. Seul Samsung est la cible ; `webos.js` n'a jamais tourné
   sur une TV.
-- Tout texte affiché passe par `OZ.t('clé')` et existe en français et en anglais dans
+- Tout texte affiché passe par `QP.t('clé')` et existe en français et en anglais dans
   `app/js/i18n.js`. Pas de texte en dur dans les écrans.
-- Les écrans ne connaissent que `OZ.api` : la même interface sert l'API Xtream et les
+- Les écrans ne connaissent que `QP.api` : la même interface sert l'API Xtream et les
   fichiers M3U. Une nouvelle source de contenu s'ajoute dans `app/js/core.js`.
 - `tools/` : faux serveur et test de bout en bout.
 - `NOTES.md` : base de connaissances du projet.

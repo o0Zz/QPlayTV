@@ -1,14 +1,14 @@
 // Screens and remote control navigation.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
-// Nothing here names a brand of TV: keys, exit, device information and playback go through OZ.platforms.current().
+// Nothing here names a brand of TV: keys, exit, device information and playback go through QP.platforms.current().
 (function () {
     'use strict';
 
-    var U = OZ.util, Api = OZ.api, Store = OZ.store, Resume = OZ.resume, Player = OZ.player, Playlists = OZ.playlists, T = OZ.t;
-    var $ = U.byId, Icon = OZ.icon;
-    var VERSION = OZ.version;
+    var U = QP.util, Api = QP.api, Store = QP.store, Resume = QP.resume, Player = QP.player, Playlists = QP.playlists, T = QP.t;
+    var $ = U.byId, Icon = QP.icon;
+    var VERSION = QP.version;
 
-    var K = OZ.KEY, Platform = OZ.platforms.current();
+    var K = QP.KEY, Platform = QP.platforms.current();
 
     // ================================================================ virtual grid
     // Only the visible cells exist in the DOM: a category can hold thousands of entries and old TVs are slow.
@@ -867,7 +867,7 @@
         if (s.id === 'playlists') {
             go('playlists', {});
         } else if (s.id === 'lang') {
-            OZ.i18n.next(); // kept for the next starts
+            QP.i18n.next(); // kept for the next starts
             browseDrawZone();
             settingsRender();
         } else if (s.id === 'fmt') {

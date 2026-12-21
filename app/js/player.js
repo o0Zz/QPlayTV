@@ -1,9 +1,9 @@
 // Playback, as the screens see it. The decoding itself is done by the platform's engine
 // (platform/tizen.js: Samsung AVPlay, platform/engine-html.js: <video>). This file holds what is the same
 // everywhere: one stream at a time, callbacks of a replaced stream ignored, pause state, track names.
-var OZ = window.OZ || {};
+var QP = window.QP || {};
 
-OZ.player = (function () {
+QP.player = (function () {
     'use strict';
 
     var P = {};
@@ -18,7 +18,7 @@ OZ.player = (function () {
     var LANG = { fr: 'fr', fra: 'fr', fre: 'fr', en: 'en', eng: 'en', es: 'es', spa: 'es', de: 'de', deu: 'de', ger: 'de', it: 'it', ita: 'it', pt: 'pt', por: 'pt', ja: 'ja', jpn: 'ja', ar: 'ar', ara: 'ar', nl: 'nl', nld: 'nl', dut: 'nl' };
 
     function eng() {
-        if (!engine) { engine = OZ.platforms.current().createEngine(); }
+        if (!engine) { engine = QP.platforms.current().createEngine(); }
         return engine;
     }
 
@@ -98,10 +98,10 @@ OZ.player = (function () {
 
     function trackLabel(track, fallback) {
         var lang = String(track.lang || '').toLowerCase();
-        var label = LANG.hasOwnProperty(lang) ? OZ.t('l.' + LANG[lang]) : (lang === 'und' ? '' : lang.toUpperCase());
+        var label = LANG.hasOwnProperty(lang) ? QP.t('l.' + LANG[lang]) : (lang === 'und' ? '' : lang.toUpperCase());
         var extra = [];
         if (track.codec) { extra.push(String(track.codec).toUpperCase()); }
-        if (track.channels) { extra.push(OZ.t('p.channels', track.channels)); }
+        if (track.channels) { extra.push(QP.t('p.channels', track.channels)); }
         if (!label) { label = fallback; }
         return extra.length ? label + ' (' + extra.join(', ') + ')' : label;
     }
@@ -110,10 +110,10 @@ OZ.player = (function () {
     P.getTracks = function () {
         var raw = call('getTracks', undefined, null) || { audio: [], text: [] }, out = { audio: [], text: [] }, i;
         for (i = 0; i < raw.audio.length; i++) {
-            out.audio.push({ index: raw.audio[i].index, label: trackLabel(raw.audio[i], OZ.t('p.track', i + 1)), current: !!raw.audio[i].current });
+            out.audio.push({ index: raw.audio[i].index, label: trackLabel(raw.audio[i], QP.t('p.track', i + 1)), current: !!raw.audio[i].current });
         }
         for (i = 0; i < raw.text.length; i++) {
-            out.text.push({ index: raw.text[i].index, label: trackLabel(raw.text[i], OZ.t('p.track', i + 1)) });
+            out.text.push({ index: raw.text[i].index, label: trackLabel(raw.text[i], QP.t('p.track', i + 1)) });
         }
         return out;
     };

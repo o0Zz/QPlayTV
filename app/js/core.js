@@ -1,12 +1,12 @@
 // Helpers, storage, playlists and the catalogue client (Xtream Codes API or M3U file).
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
-var OZ = window.OZ || {};
+var QP = window.QP || {};
 
 (function () {
     'use strict';
 
     // ---------------------------------------------------------------- util
-    var U = OZ.util = {};
+    var U = QP.util = {};
 
     U.byId = function (id) { return document.getElementById(id); };
 
@@ -37,13 +37,13 @@ var OZ = window.OZ || {};
 
     U.errMsg = function (err) {
         var code = err && err.code;
-        return OZ.i18n.has('err.' + code) ? OZ.t('err.' + code, err.status) : OZ.t('err.unknown');
+        return QP.i18n.has('err.' + code) ? QP.t('err.' + code, err.status) : QP.t('err.unknown');
     };
 
     // French: 31/12/2027. English: 2027-12-31
     U.fmtDate = function (date) {
         var d = U.pad2(date.getDate()), m = U.pad2(date.getMonth() + 1), y = date.getFullYear();
-        return OZ.i18n.get() === 'fr' ? d + '/' + m + '/' + y : y + '-' + m + '-' + d;
+        return QP.i18n.get() === 'fr' ? d + '/' + m + '/' + y : y + '-' + m + '-' + d;
     };
 
     U.trim = function (s) { return String(s === null || s === undefined ? '' : s).replace(/^\s+|\s+$/g, ''); };
@@ -51,8 +51,25 @@ var OZ = window.OZ || {};
     U.host = function (url) { return String(url || '').replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, ''); };
 
     // ---------------------------------------------------------------- store
-    var Store = OZ.store = {};
-    var PREFIX = 'oz.';
+    var Store = QP.store = {};
+    var PREFIX = 'qp.';
+
+    // The keys were named "oz." before the application was renamed: keep what a browser or a TV already holds
+    (function () {
+        var ls, old = [], i, k;
+        try {
+            ls = window.localStorage;
+            for (i = 0; i < ls.length; i++) {
+                k = ls.key(i);
+                if (k && k.indexOf('oz.') === 0) { old.push(k); }
+            }
+            for (i = 0; i < old.length; i++) {
+                k = PREFIX + old[i].substring(3);
+                if (ls.getItem(k) === null) { ls.setItem(k, ls.getItem(old[i])); }
+                ls.removeItem(old[i]);
+            }
+        } catch (e) { /* storage disabled */ }
+    })();
 
     Store.get = function (key, def) {
         try {
@@ -70,7 +87,7 @@ var OZ = window.OZ || {};
     };
 
     // ---------------------------------------------------------------- resume positions
-    var Resume = OZ.resume = {};
+    var Resume = QP.resume = {};
     var RESUME_MAX = 100;
     var resumeKey = 'resume';
 
@@ -114,7 +131,7 @@ var OZ = window.OZ || {};
 
     // ---------------------------------------------------------------- playlists
     // A playlist: { id, type: 'xtream' | 'm3u', name, url, user, pass } (user and pass: xtream only)
-    var Playlists = OZ.playlists = {};
+    var Playlists = QP.playlists = {};
 
     function newId(list) {
         var n = 1, i, used = {};
@@ -128,7 +145,7 @@ var OZ = window.OZ || {};
         if (list) { return list; }
         list = [];
         old = Store.get('account', null); // version 1.0 kept a single Xtream account
-        d = OZ.defaults || {};
+        d = QP.defaults || {};
         if (old && old.url) {
             list.push({ id: 'p1', type: 'xtream', name: '', url: old.url, user: old.user, pass: old.pass });
             Store.set('resume.p1', Store.get('resume', {}));
@@ -137,7 +154,7 @@ var OZ = window.OZ || {};
         } else if (d.m3u) {
             list.push({ id: 'p1', type: 'm3u', name: d.name || '', url: U.trim(d.m3u) });
         } else if (d.url && d.user && d.pass) {
-            list.push({ id: 'p1', type: 'xtream', name: d.name || '', url: OZ.api.normalizeUrl(d.url), user: d.user, pass: d.pass });
+            list.push({ id: 'p1', type: 'xtream', name: d.name || '', url: QP.api.normalizeUrl(d.url), user: d.user, pass: d.pass });
         }
         Store.set('playlists', list);
         return list;
@@ -185,7 +202,7 @@ var OZ = window.OZ || {};
         if (id === null) {
             id = 'g' + bucket.cats.length;
             bucket.catIds[group] = id;
-            bucket.cats.push({ id: id, name: group || OZ.t('pl.nogroup') });
+            bucket.cats.push({ id: id, name: group || QP.t('pl.nogroup') });
             bucket.byCat[id] = [];
         }
         bucket.byCat[id].push(item);
@@ -261,7 +278,7 @@ var OZ = window.OZ || {};
     }
 
     // ---------------------------------------------------------------- catalogue (Xtream Codes API or M3U file)
-    var Api = OZ.api = { account: null, cache: {}, m3u: null, info: null };
+    var Api = QP.api = { account: null, cache: {}, m3u: null, info: null };
 
     function isM3u() { return Api.account && Api.account.type === 'm3u'; }
 

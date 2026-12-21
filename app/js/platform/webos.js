@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    var WebOs = OZ.inherit(OZ.Platform, {
+    var WebOs = QP.inherit(QP.Platform, {
         name: 'webos',
 
         keys: {
@@ -30,5 +30,5 @@
         return !!(window.webOS || window.PalmSystem) || /Web0S|webOS/i.test(String(window.navigator.userAgent || ''));
     };
 
-    OZ.platforms.register(WebOs);
+    QP.platforms.register(WebOs);
 })();

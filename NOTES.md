@@ -250,21 +250,21 @@ app/                 contenu du .wgt
   index.html         tous les écrans
   css/app.css        mise en page absolue en 1920x1080
   js/defaults.js     compte embarqué (vide par défaut)
-  js/core.js         utilitaires, stockage local, positions de lecture, playlists, catalogue (OZ.api :
+  js/core.js         utilitaires, stockage local, positions de lecture, playlists, catalogue (QP.api :
                      API Xtream ou fichier M3U, même interface pour les écrans)
-  js/i18n.js         textes français et anglais, OZ.t('clé')
-  js/icons.js        icônes, OZ.icon('nom', taille) : police Material Icons
+  js/i18n.js         textes français et anglais, QP.t('clé')
+  js/icons.js        icônes, QP.icon('nom', taille) : police Material Icons
   fonts/, img/       police d'icônes réduite et image de fond
 tools/make-font.sh   refait la police d'icônes
 tools/make-bg.js     redessine l'image de fond
   js/platform/       ce qui change d'un appareil à l'autre, derrière deux classes
-    platform.js      OZ.Platform (touches, quitter, infos appareil, moteur de lecture), OZ.PlayerEngine,
-                     OZ.KEY (touches logiques), OZ.platforms (registre, détection)
-    engine-html.js   OZ.HtmlVideoEngine : lecture par <video> (PC, LG)
+    platform.js      QP.Platform (touches, quitter, infos appareil, moteur de lecture), QP.PlayerEngine,
+                     QP.KEY (touches logiques), QP.platforms (registre, détection)
+    engine-html.js   QP.HtmlVideoEngine : lecture par <video> (PC, LG)
     tizen.js         Samsung : touches de la télécommande, moteur AVPlay
     webos.js         LG : touches, direct en m3u8. JAMAIS ESSAYÉ SUR UNE TV
     browser.js       PC : clavier, pour le développement et les tests
-  js/player.js       OZ.player : ce qui est commun à tous les moteurs (un flux à la fois, génération, pause, pistes)
+  js/player.js       QP.player : ce qui est commun à tous les moteurs (un flux à la fois, génération, pause, pistes)
   js/app.js          grille virtuelle, écrans, navigation
 tools/mock-server.js faux serveur Xtream + fichiers de app/ (test dans un navigateur)
 tools/e2e.js         test de bout en bout en Chrome sans fenêtre (96 vérifications, dont une fausse TV Samsung et une fausse TV LG)
@@ -298,11 +298,11 @@ Choix techniques et leur raison :
   **derrière** la page : pendant la lecture le fond passe en transparent (classe `playing` sur `<html>`).
 - `setDisplayRect(0, 0, 1920, 1080)` : coordonnées toujours en 1920x1080 d'après la doc.
 - **Couche plateforme** (`app/js/platform/`) : `app.js` et `player.js` ne nomment aucune marque. Les écrans
-  reçoivent des touches logiques (`OZ.KEY.BACK`...), chaque plateforme donne sa table code de touche vers nom.
-  Ajouter un appareil : un fichier qui hérite de `OZ.Platform` (`OZ.inherit`), s'enregistre avec
-  `OZ.platforms.register`, et sa ligne `<script>` dans `index.html` avant `browser.js` (la première
+  reçoivent des touches logiques (`QP.KEY.BACK`...), chaque plateforme donne sa table code de touche vers nom.
+  Ajouter un appareil : un fichier qui hérite de `QP.Platform` (`QP.inherit`), s'enregistre avec
+  `QP.platforms.register`, et sa ligne `<script>` dans `index.html` avant `browser.js` (la première
   plateforme dont `detect()` répond oui gagne, `browser.js` accepte tout). Un moteur de lecture hérite de
-  `OZ.PlayerEngine` ; `setRect` doit déplacer l'image sans rouvrir le flux (exigence de zapping).
+  `QP.PlayerEngine` ; `setRect` doit déplacer l'image sans rouvrir le flux (exigence de zapping).
   Pour LG il manque : les sous-titres et un essai réel (voir section 1 bis). La ligne `$WEBAPIS/webapis/webapis.js` de
   `index.html` est propre à Samsung : ailleurs elle donne une erreur 404 sans conséquence.
 - Compteur de génération dans `player.js` : les rappels d'un flux précédent sont ignorés (zapping rapide).
@@ -311,20 +311,20 @@ Choix techniques et leur raison :
 - **Aperçu des chaînes** : la couche vidéo (`<object>` AVPlay et `<video>`) est sous tous les écrans.
   Dans l'onglet TV, `#pv-mask` peint tout l'écran sauf une fenêtre de 600x338 en (1280,136), par laquelle on
   voit la vidéo. `PV_RECT` dans `app.js` et les bordures de `#pv-mask` dans `app.css` doivent rester égaux.
-- **Un seul flux, deux présentations** : `OZ.player.setRect()` déplace l'image, `setCallbacks()` change de
+- **Un seul flux, deux présentations** : `QP.player.setRect()` déplace l'image, `setCallbacks()` change de
   propriétaire. L'aperçu et le plein écran se passent le flux (`plAdopt`, `screens.player.leave`) sans
   `stop` ni `open`. C'est ce qui rend OK et Retour instantanés.
 - Un aperçu qui échoue n'est pas relancé (message « Aperçu indisponible ») ; OK lance alors la lecture
   normale avec ses 3 essais.
-- Stockage : `oz.playlists` (liste), `oz.playlist` (dernière ouverte), `oz.lang`, `oz.liveFmt`,
-  `oz.resume.<id de playlist>`. Le compte unique de la version 1.0 (`oz.account`) est converti en
+- Stockage : `qp.playlists` (liste), `qp.playlist` (dernière ouverte), `qp.lang`, `qp.liveFmt`,
+  `qp.resume.<id de playlist>`. Le compte unique de la version 1.0 (`qp.account`) est converti en
   playlist au premier démarrage.
 - Un échec d'ouverture de playlist laisse la précédente active (`openPlaylist`, `cancelOpen`).
 - M3U : tout le fichier est téléchargé et trié en mémoire à l'ouverture (délai 120 s). Un fichier de
   plusieurs dizaines de Mo sur une vieille TV est un risque non mesuré. Les identifiants des entrées sont
   leur rang dans le fichier : si le fichier change, les positions de lecture mémorisées ne correspondent
   plus.
-- Positions de lecture dans `localStorage` (`oz.resume.<id>`, 100 titres max), enregistrées toutes les 10 s, à la
+- Positions de lecture dans `localStorage` (`qp.resume.<id>`, 100 titres max), enregistrées toutes les 10 s, à la
   sortie et à la mise en arrière-plan. Rien en dessous de 30 s, effacées au-delà de 95 %.
 - Champs de saisie : un vrai `<input>` reçoit le focus sur OK, ce qui ouvre le clavier de la TV. Codes
   65376 (terminé) et 65385 (annulé).

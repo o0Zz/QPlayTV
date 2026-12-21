@@ -2,7 +2,7 @@
 // app/fonts/material-icons.otf holds only the glyphs listed here (3 KB). To add one: add its code point below and
 // in tools/make-font.sh, then run that script. Licence: app/fonts/material-icons-LICENSE.txt
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
-var OZ = window.OZ || {};
+var QP = window.QP || {};
 
 (function () {
     'use strict';
@@ -34,7 +34,7 @@ var OZ = window.OZ || {};
     };
 
     // size in pixels of the 1920x1080 layout
-    OZ.icon = function (name, size) {
+    QP.icon = function (name, size) {
         if (!CODES.hasOwnProperty(name)) { return ''; }
         return '<span class="ic" style="font-size:' + size + 'px">&#x' + CODES[name] + ';</span>';
     };

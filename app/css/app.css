@@ -1,5 +1,5 @@
 /* Material Icons, reduced to the glyphs of js/icons.js */
-@font-face { font-family: "OzIcons"; src: url(../fonts/material-icons.otf) format("opentype"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "QpIcons"; src: url(../fonts/material-icons.otf) format("opentype"); font-weight: normal; font-style: normal; }
 
 /* Old Tizen engines (2015-2017): no flexbox gap, no grid, no CSS variables. Layout is absolute, sizes are for 1920x1080. */
 html, body {
@@ -18,7 +18,7 @@ html.playing, html.playing body { background: transparent; }
 /* Background: one black and gray picture (img/bg.jpg, drawn by tools/make-bg.js). The colour shows while it loads. */
 .bg { background: #0a0a0c url(../img/bg.jpg) no-repeat 0 0; background-size: 1920px 1080px; }
 .ic {
-  font-family: "OzIcons"; font-weight: normal; font-style: normal; display: inline-block; width: 1em; height: 1em;
+  font-family: "QpIcons"; font-weight: normal; font-style: normal; display: inline-block; width: 1em; height: 1em;
   line-height: 1; overflow: hidden; vertical-align: middle; text-transform: none; white-space: nowrap;
 }
 .center-msg { position: absolute; left: 0; top: 600px; width: 1920px; text-align: center; font-size: 40px; color: #96969c; }

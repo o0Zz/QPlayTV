@@ -153,13 +153,13 @@ Everything that depends on the device sits in `app/js/platform/`, one class per 
 
 | File | Device |
 |---|---|
-| `platform.js` | base classes `OZ.Platform` and `OZ.PlayerEngine`, logical keys, detection |
+| `platform.js` | base classes `QP.Platform` and `QP.PlayerEngine`, logical keys, detection |
 | `tizen.js` | Samsung: remote keys, AVPlay player |
 | `webos.js` | LG: remote keys |
 | `browser.js` | PC: keyboard |
 | `engine-html.js` | `<video>` player, shared by PC and LG |
 
-A new device is one file that inherits from `OZ.Platform`, registers itself, and gets a
+A new device is one file that inherits from `QP.Platform`, registers itself, and gets a
 `<script>` line in `app/index.html` before `browser.js`. The screens do not change.
 
 The code is ES5 only, with no runtime dependency, because TVs from 2015 and 2016 run an old

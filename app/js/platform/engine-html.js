@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    OZ.HtmlVideoEngine = OZ.inherit(OZ.PlayerEngine, {
+    QP.HtmlVideoEngine = QP.inherit(QP.PlayerEngine, {
         el: function () {
             if (!this.video) { this.video = document.getElementById('html-player'); }
             return this.video;
@@ -23,7 +23,7 @@
             };
             video.ontimeupdate = function () { ev.time(Math.floor(video.currentTime * 1000)); };
             video.onended = function () { ev.end(); };
-            video.onerror = function () { ev.error(OZ.t('p.badformat')); };
+            video.onerror = function () { ev.error(QP.t('p.badformat')); };
             video.onwaiting = function () { ev.buffer(true, 0); };
             video.onplaying = function () { ev.buffer(false, 100); };
             video.src = url;

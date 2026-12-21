@@ -1,17 +1,17 @@
 // What changes from one device to the next sits behind two small classes:
-//   OZ.Platform      one per kind of device: remote control keys, exit, device information, which player engine
-//   OZ.PlayerEngine  one per way of playing a stream: Samsung AVPlay, <video>...
+//   QP.Platform      one per kind of device: remote control keys, exit, device information, which player engine
+//   QP.PlayerEngine  one per way of playing a stream: Samsung AVPlay, <video>...
 // The screens (app.js) and the player (player.js) only talk to these two interfaces.
 //
-// Adding a device: one file in this folder that calls OZ.platforms.register(OZ.inherit(OZ.Platform, {...})),
+// Adding a device: one file in this folder that calls QP.platforms.register(QP.inherit(QP.Platform, {...})),
 // plus its <script> line in index.html, before browser.js (the first platform whose detect() says yes wins).
-var OZ = window.OZ || {};
+var QP = window.QP || {};
 
 (function () {
     'use strict';
 
     // ES5 inheritance: a constructor whose prototype extends the parent's with the given members
-    OZ.inherit = function (Parent, members) {
+    QP.inherit = function (Parent, members) {
         var k;
         function Child() { Parent.apply(this, arguments); }
         function Link() { }
@@ -29,15 +29,15 @@ var OZ = window.OZ || {};
     var NAMES = ['LEFT', 'UP', 'RIGHT', 'DOWN', 'ENTER', 'BACK', 'PLAYPAUSE', 'PLAY', 'PAUSE', 'STOP', 'RW', 'FF',
         'CHUP', 'CHDOWN', 'PREV', 'NEXT', 'RED', 'GREEN', 'YELLOW', 'BLUE', 'INFO', 'TOOLS', 'IME_DONE', 'IME_CANCEL'];
     var i;
-    OZ.KEY = {};
-    for (i = 0; i < NAMES.length; i++) { OZ.KEY[NAMES[i]] = NAMES[i]; }
+    QP.KEY = {};
+    for (i = 0; i < NAMES.length; i++) { QP.KEY[NAMES[i]] = NAMES[i]; }
 
     // Same codes on every device
     var COMMON = { 37: 'LEFT', 38: 'UP', 39: 'RIGHT', 40: 'DOWN', 13: 'ENTER', 27: 'BACK' };
     // A keyboard standing in for the remote (browser, USB keyboard). Ignored while typing in a field.
     var KEYBOARD = { 8: 'BACK', 32: 'PLAYPAUSE', 33: 'CHUP', 34: 'CHDOWN', 73: 'INFO' };
 
-    // ---------------------------------------------------------------- OZ.Platform
+    // ---------------------------------------------------------------- QP.Platform
     function Platform() { }
 
     Platform.prototype = {
@@ -50,7 +50,7 @@ var OZ = window.OZ || {};
         // Called once at start-up
         init: function () { },
 
-        // Key event -> OZ.KEY value, or null when the key means nothing here
+        // Key event -> QP.KEY value, or null when the key means nothing here
         mapKey: function (e, typing) {
             var k = e.keyCode;
             if (this.keys.hasOwnProperty(k)) { return this.keys[k]; }
@@ -71,12 +71,12 @@ var OZ = window.OZ || {};
         // The screen saver must not start during playback
         setScreenSaver: function () { },
 
-        createEngine: function () { return new OZ.HtmlVideoEngine(); }
+        createEngine: function () { return new QP.HtmlVideoEngine(); }
     };
 
-    OZ.Platform = Platform;
+    QP.Platform = Platform;
 
-    // ---------------------------------------------------------------- OZ.PlayerEngine
+    // ---------------------------------------------------------------- QP.PlayerEngine
     // ev, given to open(): ready(), time(ms), buffer(active, percent), end(), error(text), subtitle(text, durationMs),
     // paused() when the device refused to start by itself. An engine never calls ev after stop().
     // Rectangles are {x, y, w, h} in the 1920x1080 layout.
@@ -102,12 +102,12 @@ var OZ = window.OZ || {};
         restore: function () { }
     };
 
-    OZ.PlayerEngine = PlayerEngine;
+    QP.PlayerEngine = PlayerEngine;
 
     // ---------------------------------------------------------------- registry
     var classes = [], current = null;
 
-    OZ.platforms = {
+    QP.platforms = {
         // Cls.detect() -> true when the application runs on that device
         register: function (Cls) { classes.push(Cls); },
 

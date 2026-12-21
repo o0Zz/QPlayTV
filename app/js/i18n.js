@@ -1,6 +1,6 @@
-// Interface texts, French and English. OZ.t('key', a, b) replaces {0} and {1}.
+// Interface texts, French and English. QP.t('key', a, b) replaces {0} and {1}.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
-var OZ = window.OZ || {};
+var QP = window.QP || {};
 
 (function () {
     'use strict';
@@ -173,24 +173,24 @@ var OZ = window.OZ || {};
     };
 
     var LANGS = ['fr', 'en'];
-    var lang = OZ.store.get('lang', null);
+    var lang = QP.store.get('lang', null);
 
     if (LANGS.indexOf(lang) < 0) {
         // First start: the language of the TV, English when it is not French
         lang = /^fr/i.test(String(window.navigator.language || '')) ? 'fr' : 'en';
     }
 
-    OZ.i18n = {
+    QP.i18n = {
         get: function () { return lang; },
         // The choice is kept for the next starts
         next: function () {
             lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
-            OZ.store.set('lang', lang);
+            QP.store.set('lang', lang);
         },
         has: function (key) { return TEXT[lang].hasOwnProperty(key); }
     };
 
-    OZ.t = function (key, a, b) {
+    QP.t = function (key, a, b) {
         var s = TEXT[lang].hasOwnProperty(key) ? TEXT[lang][key] : (TEXT.fr.hasOwnProperty(key) ? TEXT.fr[key] : key);
         if (a !== undefined) { s = s.replace('{0}', a); }
         if (b !== undefined) { s = s.replace('{1}', b); }

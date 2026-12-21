@@ -20,7 +20,7 @@ function edit(file, pattern, replacement) {
 }
 
 console.log('version ' + version);
-edit('app/js/version.js', /OZ\.version = '[^']*';/, "OZ.version = '" + version + "';");
+edit('app/js/version.js', /QP\.version = '[^']*';/, "QP.version = '" + version + "';");
 edit('app/config.xml', /(<widget[^>]*\sversion=")[^"]*(")/, '$1' + version + '$2');
 edit('app/appinfo.json', /("version":\s*")[^"]*(")/, '$1' + version + '$2');
 edit('package.json', /("version":\s*")[^"]*(")/, '$1' + version + '$2');

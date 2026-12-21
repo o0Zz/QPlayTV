@@ -27,9 +27,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const active = () => page.$eval('.screen.active', e => e.id);
 
     // The test reads French texts; the language switch is tested further down
-    await page.evaluateOnNewDocument(() => { if (!localStorage.getItem('oz.lang')) { localStorage.setItem('oz.lang', '"fr"'); } });
+    await page.evaluateOnNewDocument(() => { if (!localStorage.getItem('qp.lang')) { localStorage.setItem('qp.lang', '"fr"'); } });
     await page.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
-    const playlists = () => page.evaluate(() => JSON.parse(localStorage.getItem('oz.playlists') || '[]'));
+    const playlists = () => page.evaluate(() => JSON.parse(localStorage.getItem('qp.playlists') || '[]'));
     check('no playlist: add screen shown', await active() === 's-login' && /Ajouter/.test(await txt('#login-sub')));
     await shot('add');
 
@@ -56,7 +56,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check('home shows the expiry date with the days left', /20 j restants/.test(await txt('#h-info')) && await page.evaluate(() => !!document.querySelector('#h-info .warn')));
     check('home: playlist under the logo, refresh next to the clock', await page.$eval('#h-info', e => e.getBoundingClientRect().top < 260) && await page.$eval('#h-refresh', e => e.getBoundingClientRect().top < 120 && e.getBoundingClientRect().left > 1700));
     check('home footer: name, version, rights', /QPlayTV v\d+\.\d+\.\d+ · © \d{4} o0Zz · Tous droits réservés/.test(await txt('#h-foot')));
-    check('icons drawn', await page.evaluate(() => document.querySelectorAll('#h-tiles .ic').length) === 4 && await page.evaluate(() => document.fonts.check('40px OzIcons')));
+    check('icons drawn', await page.evaluate(() => document.querySelectorAll('#h-tiles .ic').length) === 4 && await page.evaluate(() => document.fonts.check('40px QpIcons')));
     check('background picture loaded', await page.evaluate(() => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth === 1920); i.onerror = () => r(false); i.src = 'img/bg.jpg'; })));
     await shot('home');
     await key('Enter'); await sleep(800);
@@ -135,7 +135,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.$eval('#html-player', v => { v.currentTime = Math.min(40, v.duration * 0.5); }); await sleep(1200);
     await key('Escape'); await sleep(400);
     check('back to detail', await active() === 's-detail');
-    const resume = await page.evaluate(() => localStorage.getItem('oz.resume.p1'));
+    const resume = await page.evaluate(() => localStorage.getItem('qp.resume.p1'));
     console.log('resume', resume);
     check('resume button', dur < 62 || /Reprendre/.test(await txt('#d-btns')));
     await shot('detail-resume');
@@ -188,9 +188,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await key('ArrowDown', 2);
     await shot('settings');
     await key('Enter'); await sleep(200);
-    check('live format toggled', await page.evaluate(() => localStorage.getItem('oz.liveFmt')) === '"m3u8"');
+    check('live format toggled', await page.evaluate(() => localStorage.getItem('qp.liveFmt')) === '"m3u8"');
     await key('ArrowUp'); await key('Enter'); await sleep(200);
-    check('language switched to English', await page.evaluate(() => localStorage.getItem('oz.lang')) === '"en"' && /Settings/.test(await txt('#b-title')) && /Language/.test(await txt('#sett .cur')));
+    check('language switched to English', await page.evaluate(() => localStorage.getItem('qp.lang')) === '"en"' && /Settings/.test(await txt('#b-title')) && /Language/.test(await txt('#sett .cur')));
     await shot('settings-en');
     await key('Escape'); await sleep(200);
     check('home in English', /Live/.test(await txt('#h-tiles')) && /Settings/.test(await txt('#h-tiles .focus')));
@@ -275,7 +275,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await key('Escape');
 
     // ---- platform layer: the same page with a fake Samsung, then a fake LG, in front of it
-    check('browser platform on a PC', await page.evaluate(() => OZ.platforms.current().name) === 'browser');
+    // settings saved under the old "oz." keys are carried over
+    const old = await browser.newPage();
+    await old.evaluateOnNewDocument(() => { localStorage.clear(); localStorage.setItem('oz.lang', '"en"'); });
+    await old.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
+    check('old oz.* settings carried over to qp.*', await old.evaluate(() => localStorage.getItem('qp.lang') === '"en"' && localStorage.getItem('oz.lang') === null && QP.i18n.get() === 'en'));
+    await old.evaluate(() => localStorage.clear());
+    await old.close();
+
+    check('browser platform on a PC', await page.evaluate(() => QP.platforms.current().name) === 'browser');
     const device = async fake => {
         const p = await browser.newPage();
         p.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
@@ -283,7 +291,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await p.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
         return p;
     };
-    const map = (p, code) => p.evaluate(c => OZ.platforms.current().mapKey({ keyCode: c }, false), code);
+    const map = (p, code) => p.evaluate(c => QP.platforms.current().mapKey({ keyCode: c }, false), code);
 
     const tv = await device(() => {
         window.__av = [];
@@ -293,29 +301,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         window.webapis = { avplay: { open: log('open'), setDisplayRect: log('rect'), setDisplayMethod: log('method'), setListener: log('listener'), setSilentSubtitle: log('silent'),
             prepareAsync: function (ok) { window.__av.push('prepare'); setTimeout(ok, 10); }, play: log('play'), pause: log('pause'), stop: log('stop'), close: log('close'), getDuration: function () { return 5000; } } };
     });
-    check('Samsung detected, its keys registered', await tv.evaluate(() => OZ.platforms.current().name === 'tizen' && window.__keys.length === 16 && /tizen/.test(document.documentElement.className)));
+    check('Samsung detected, its keys registered', await tv.evaluate(() => QP.platforms.current().name === 'tizen' && window.__keys.length === 16 && /tizen/.test(document.documentElement.className)));
     check('Samsung keys: BACK, CH+, play/pause', await map(tv, 10009) === 'BACK' && await map(tv, 427) === 'CHUP' && await map(tv, 10252) === 'PLAYPAUSE' && await map(tv, 38) === 'UP');
     const avLog = await tv.evaluate(() => new Promise(done => {
-        OZ.player.open('http://x/1.ts', { rect: { x: 1280, y: 136, w: 600, h: 338 }, onReady: function () {
-            OZ.player.setRect(null);
-            OZ.player.pause();
-            var d = OZ.player.getDuration();
-            OZ.player.stop();
+        QP.player.open('http://x/1.ts', { rect: { x: 1280, y: 136, w: 600, h: 338 }, onReady: function () {
+            QP.player.setRect(null);
+            QP.player.pause();
+            var d = QP.player.getDuration();
+            QP.player.stop();
             done(window.__av.join(' ') + ' d=' + d);
         } });
     }));
     check('Samsung plays through AVPlay, picture moved without reopening', /^open\(http:\/\/x\/1\.ts\) rect\(1280,136,600,338\) .*prepare play\(\) rect\(0,0,1920,1080\) pause\(\) stop\(\) close\(\) d=5000$/.test(avLog) && (avLog.match(/open\(/g) || []).length === 1);
-    check('Samsung exit', await tv.evaluate(() => OZ.platforms.current().exit() && window.__exit === true));
+    check('Samsung exit', await tv.evaluate(() => QP.platforms.current().exit() && window.__exit === true));
     await tv.close();
 
     const lg = await device(() => { window.PalmSystem = {}; });
-    check('LG detected, BACK is 461, <video> engine', await lg.evaluate(() => OZ.platforms.current().name === 'webos' && OZ.platforms.current().createEngine() instanceof OZ.HtmlVideoEngine) && await map(lg, 461) === 'BACK' && await map(lg, 10009) === null);
-    check('LG asks for HLS by default, a PC for TS', await lg.evaluate(() => OZ.platforms.current().liveFormat) === 'm3u8' && await page.evaluate(() => OZ.platforms.current().liveFormat) === 'ts');
+    check('LG detected, BACK is 461, <video> engine', await lg.evaluate(() => QP.platforms.current().name === 'webos' && QP.platforms.current().createEngine() instanceof QP.HtmlVideoEngine) && await map(lg, 461) === 'BACK' && await map(lg, 10009) === null);
+    check('LG asks for HLS by default, a PC for TS', await lg.evaluate(() => QP.platforms.current().liveFormat) === 'm3u8' && await page.evaluate(() => QP.platforms.current().liveFormat) === 'ts');
     const info = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'app', 'appinfo.json'), 'utf8'));
     const appFile = f => require('fs').existsSync(path.join(__dirname, '..', 'app', f));
     check('LG manifest: id, files and version in step with Samsung', /^[a-z0-9.]+$/.test(info.id) && appFile(info.main) && appFile(info.icon) && appFile(info.largeIcon) &&
         require('fs').readFileSync(path.join(__dirname, '..', 'app', 'config.xml'), 'utf8').indexOf('version="' + info.version + '"') > 0 &&
-        await page.evaluate(() => OZ.version) === info.version && require('../package.json').version === info.version);
+        await page.evaluate(() => QP.version) === info.version && require('../package.json').version === info.version);
     await lg.close();
 
     console.log(errors.length ? errors.join('\n') : 'NO PAGE ERRORS');

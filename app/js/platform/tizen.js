@@ -7,9 +7,9 @@
     function errText(e) { return (e && (e.name || e.message)) || String(e || 'error'); }
 
     // ---------------------------------------------------------------- AVPlay
-    var AvPlayEngine = OZ.inherit(OZ.PlayerEngine, {
+    var AvPlayEngine = QP.inherit(QP.PlayerEngine, {
         open: function (url, startMs, rect, ev) {
-            var a = av(), platform = OZ.platforms.current();
+            var a = av(), platform = QP.platforms.current();
             try {
                 a.open(url);
                 a.setDisplayRect(rect.x, rect.y, rect.w, rect.h);
@@ -55,7 +55,7 @@
         stop: function () {
             try { av().stop(); } catch (e1) { /* ignore */ }
             try { av().close(); } catch (e2) { /* ignore */ }
-            OZ.platforms.current().setScreenSaver(true);
+            QP.platforms.current().setScreenSaver(true);
         },
 
         play: function () { av().play(); },
@@ -110,7 +110,7 @@
         'MediaTrackPrevious', 'MediaTrackNext', 'ChannelUp', 'ChannelDown', 'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow',
         'ColorF3Blue', 'Info', 'Tools'];
 
-    var Tizen = OZ.inherit(OZ.Platform, {
+    var Tizen = QP.inherit(QP.Platform, {
         name: 'tizen',
 
         keys: {
@@ -139,7 +139,7 @@
 
         deviceInfo: function () {
             var parts = [];
-            try { parts.push(OZ.t('info.model') + ' ' + window.webapis.productinfo.getRealModel()); } catch (e1) { /* ignore */ }
+            try { parts.push(QP.t('info.model') + ' ' + window.webapis.productinfo.getRealModel()); } catch (e1) { /* ignore */ }
             try { parts.push('Firmware ' + window.webapis.productinfo.getFirmware()); } catch (e2) { /* ignore */ }
             try { parts.push('Tizen ' + window.tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version')); } catch (e3) { /* ignore */ }
             try { parts.push('DUID ' + window.webapis.productinfo.getDuid()); } catch (e4) { /* ignore */ }
@@ -154,10 +154,10 @@
         },
 
         // No AVPlay (a Tizen emulator without it): <video>
-        createEngine: function () { return av() ? new AvPlayEngine() : new OZ.HtmlVideoEngine(); }
+        createEngine: function () { return av() ? new AvPlayEngine() : new QP.HtmlVideoEngine(); }
     });
 
     Tizen.detect = function () { return !!window.tizen; };
 
-    OZ.platforms.register(Tizen);
+    QP.platforms.register(Tizen);
 })();
