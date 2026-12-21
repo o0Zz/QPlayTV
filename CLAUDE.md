@@ -72,6 +72,8 @@ Conséquences :
   tourner sur le port 8090.
 - `npm run es5` : vérifie que le code de `app/js` est de l'ES5 valide.
 - `.\build.ps1` : construit `dist\QPlayTV.wgt`, non signé.
+- `npm run build:lg` : construit le paquet LG `.ipk` dans `dist` avec `ares-package` (téléchargé depuis npm).
+  Jamais lancé jusqu'ici.
 
 ## Organisation
 
@@ -89,9 +91,15 @@ Conséquences :
   fichiers M3U. Une nouvelle source de contenu s'ajoute dans `app/js/core.js`.
 - `tools/` : faux serveur et test de bout en bout.
 - `NOTES.md` : base de connaissances du projet.
+- `README.md` : en anglais, pour le dépôt GitHub. Installation Samsung et LG. Le tenir à jour quand une
+  étape d'installation change.
 
 ## Règles
 
+- Après chaque changement terminé et vérifié (`npm run es5`, `npm test`) : commit puis push sur
+  `origin` (`https://github.com/o0Zz/QPlayTV.git`, branche `main`), sans attendre qu'on le demande.
+  Demandé par l'utilisateur le 21/12/2026. Avant chaque commit, vérifier qu'aucun identifiant n'est parti
+  dans les fichiers, en particulier `app/js/defaults.js`.
 - Ne jamais écrire d'identifiants, de clés ni d'URL de fournisseur dans le dépôt, ni dans
   un log ou un message d'erreur.
 - Ne pas modifier `C:\dev\ozxtreamcodeserver` ni son sous-module `xtreamcodeserver/`

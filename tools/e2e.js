@@ -309,6 +309,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     const lg = await device(() => { window.PalmSystem = {}; });
     check('LG detected, BACK is 461, <video> engine', await lg.evaluate(() => OZ.platforms.current().name === 'webos' && OZ.platforms.current().createEngine() instanceof OZ.HtmlVideoEngine) && await map(lg, 461) === 'BACK' && await map(lg, 10009) === null);
+    check('LG asks for HLS by default, a PC for TS', await lg.evaluate(() => OZ.platforms.current().liveFormat) === 'm3u8' && await page.evaluate(() => OZ.platforms.current().liveFormat) === 'ts');
+    const info = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'app', 'appinfo.json'), 'utf8'));
+    const appFile = f => require('fs').existsSync(path.join(__dirname, '..', 'app', f));
+    check('LG manifest: id, files and version in step with Samsung', /^[a-z0-9.]+$/.test(info.id) && appFile(info.main) && appFile(info.icon) && appFile(info.largeIcon) &&
+        require('fs').readFileSync(path.join(__dirname, '..', 'app', 'config.xml'), 'utf8').indexOf('version="' + info.version + '"') > 0);
     await lg.close();
 
     console.log(errors.length ? errors.join('\n') : 'NO PAGE ERRORS');

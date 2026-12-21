@@ -6,7 +6,7 @@
 
     var U = OZ.util, Api = OZ.api, Store = OZ.store, Resume = OZ.resume, Player = OZ.player, Playlists = OZ.playlists, T = OZ.t;
     var $ = U.byId, Icon = OZ.icon;
-    var VERSION = '1.9.0';
+    var VERSION = '1.10.0';
 
     var K = OZ.KEY, Platform = OZ.platforms.current();
 
@@ -780,7 +780,7 @@
         PV.failed = false;
         pvMsg(T('loading'));
         document.documentElement.classList.add('playing');
-        Player.open(Api.streamUrl('live', channel.id, Store.get('liveFmt', 'ts')), pvCallbacks());
+        Player.open(Api.streamUrl('live', channel.id, Store.get('liveFmt', Platform.liveFormat)), pvCallbacks());
     }
 
     function pvStop() {
@@ -851,7 +851,7 @@
     }
 
     function settingsRender() {
-        var a = Api.account, fmt = Store.get('liveFmt', 'ts'), e = expiry(Api.info ? Api.info.exp : undefined);
+        var a = Api.account, fmt = Store.get('liveFmt', Platform.liveFormat), e = expiry(Api.info ? Api.info.exp : undefined);
         B.sett.setItems([
             { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
             { id: 'exp', label: T('set.exp'), value: e.text },
@@ -871,7 +871,7 @@
             browseDrawZone();
             settingsRender();
         } else if (s.id === 'fmt') {
-            Store.set('liveFmt', Store.get('liveFmt', 'ts') === 'ts' ? 'm3u8' : 'ts');
+            Store.set('liveFmt', Store.get('liveFmt', Platform.liveFormat) === 'ts' ? 'm3u8' : 'ts');
             settingsRender();
         } else if (s.id === 'history') {
             confirmBox(T('set.history.confirm'), function () {
@@ -1221,7 +1221,7 @@
     function plStart(startMs) {
         var it = plItem();
         plReset(startMs, false);
-        Player.open(Api.streamUrl(it.kind, it.id, PL.live ? Store.get('liveFmt', 'ts') : it.ext), plCallbacks(startMs));
+        Player.open(Api.streamUrl(it.kind, it.id, PL.live ? Store.get('liveFmt', Platform.liveFormat) : it.ext), plCallbacks(startMs));
     }
 
     // The channel already plays in the preview window: same stream, full screen, nothing reopened
@@ -1512,19 +1512,24 @@
         if (handled) { e.preventDefault(); }
     }, false);
 
-    document.addEventListener('visibilitychange', function () {
+    // The TV sends the application to the background (Home key, another source) and back
+    function onVisibility() {
+        var hidden = document.hidden === undefined ? document.webkitHidden : document.hidden;
         if (topScreen() === screens.browse) { // the preview does not keep a connection open in the background
-            if (document.hidden) { pvStop(); } else { pvSchedule(); }
+            if (hidden) { pvStop(); } else { pvSchedule(); }
             return;
         }
         if (topScreen() !== screens.player) { return; }
-        if (document.hidden) {
+        if (hidden) {
             plSave();
             Player.suspend();
         } else {
             Player.restore();
         }
-    }, false);
+    }
+
+    // Older WebKit (2015-2016 TVs) only knows the prefixed event
+    document.addEventListener(document.hidden === undefined ? 'webkitvisibilitychange' : 'visibilitychange', onVisibility, false);
 
     // ================================================================ boot
     function fit() {

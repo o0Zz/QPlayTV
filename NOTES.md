@@ -125,6 +125,37 @@ côté serveur, sans toucher aux TV. Le certificat annuel reste à refaire.
 
 ---
 
+## 1 bis. TV LG (webOS) — brouillon, jamais essayé sur une TV
+
+Demande de l'utilisateur (21/12/2026) : un voisin a une TV LG et le même problème d'applications payantes.
+
+- Paquet : `app/appinfo.json` (id `com.qplaytv.app`) + `npm run build:lg`, qui lance `ares-package` de
+  `@webos-tools/cli` (téléchargé depuis npm) et écrit un `.ipk` dans `dist`. **Commande jamais lancée ici.**
+  Le même dossier `app/` sert aux deux marques : LG ignore `config.xml`, Samsung ignore `appinfo.json`.
+  Tenir la version égale dans `config.xml`, `appinfo.json`, `package.json` et `app.js` (le test le vérifie
+  pour les deux premiers).
+- Installation : application « Developer Mode » du LG Content Store, compte développeur LG gratuit,
+  puis `ares-setup-device`, `ares-novacom --getkey`, `ares-install`. Étapes dans `README.md`.
+- **Session du mode développeur : 50 heures d'après la documentation LG** ; à expiration la TV retire les
+  applications installées ainsi. À prolonger dans l'application Developer Mode ou par `ares-extend-dev`.
+  Des outils de la communauté automatisent le renouvellement (non essayés). C'est le point faible pour une
+  TV chez quelqu'un d'autre. Autre voie : TV rootée + Homebrew Channel, hors périmètre.
+- Lecture : pas d'équivalent d'AVPlay, tout passe par `<video>`. Format du direct par défaut `m3u8` sur LG
+  (`liveFormat` de la plateforme) car LG documente HLS, pas le MPEG-TS brut. Le serveur de l'utilisateur
+  annonce `m3u8` et `ts`. Pistes audio par `video.audioTracks` si la TV les donne, pas de sous-titres.
+- `disableBackHistoryAPI: true` pour recevoir la touche Retour (code 461). Un fil du forum LG signale un
+  souci de touche Retour sur des modèles 2022 avec ce réglage : à vérifier.
+- Non vérifié : appels HTTP vers le serveur local depuis l'application (origine `file://`), déplacement de
+  l'aperçu vidéo, délai de zapping, taille des icônes acceptée.
+
+Sources : https://webostv.developer.lge.com/develop/tools/cli-dev-guide ,
+https://webostv.developer.lge.com/develop/references/appinfo-json ,
+https://webostv.developer.lge.com/develop/getting-started/developer-mode-app ,
+https://webostv.developer.lge.com/develop/specifications/streaming-protocol-drm ,
+https://webostv.developer.lge.com/develop/specifications/video-audio-50
+
+---
+
 ## 2. Le protocole (ozxtreamcodeserver)
 
 `C:\dev\ozxtreamcodeserver` agrège des sources (Xtream Codes, m3u, dossiers locaux) et les ressert par une API
@@ -231,12 +262,12 @@ tools/make-bg.js     redessine l'image de fond
                      OZ.KEY (touches logiques), OZ.platforms (registre, détection)
     engine-html.js   OZ.HtmlVideoEngine : lecture par <video> (PC, LG)
     tizen.js         Samsung : touches de la télécommande, moteur AVPlay
-    webos.js         LG : touches. JAMAIS ESSAYÉ SUR UNE TV, pas de paquet LG
+    webos.js         LG : touches, direct en m3u8. JAMAIS ESSAYÉ SUR UNE TV
     browser.js       PC : clavier, pour le développement et les tests
   js/player.js       OZ.player : ce qui est commun à tous les moteurs (un flux à la fois, génération, pause, pistes)
   js/app.js          grille virtuelle, écrans, navigation
 tools/mock-server.js faux serveur Xtream + fichiers de app/ (test dans un navigateur)
-tools/e2e.js         test de bout en bout en Chrome sans fenêtre (94 vérifications, dont une fausse TV Samsung et une fausse TV LG)
+tools/e2e.js         test de bout en bout en Chrome sans fenêtre (96 vérifications, dont une fausse TV Samsung et une fausse TV LG)
 build.ps1            fabrique dist\QPlayTV.wgt (non signé)
 ```
 
@@ -272,8 +303,7 @@ Choix techniques et leur raison :
   `OZ.platforms.register`, et sa ligne `<script>` dans `index.html` avant `browser.js` (la première
   plateforme dont `detect()` répond oui gagne, `browser.js` accepte tout). Un moteur de lecture hérite de
   `OZ.PlayerEngine` ; `setRect` doit déplacer l'image sans rouvrir le flux (exigence de zapping).
-  Pour LG il manque : `appinfo.json`, paquet `.ipk` (`ares-package`), choix des pistes audio et sous-titres
-  (le moteur `<video>` ne les donne pas), et un essai réel. La ligne `$WEBAPIS/webapis/webapis.js` de
+  Pour LG il manque : les sous-titres et un essai réel (voir section 1 bis). La ligne `$WEBAPIS/webapis/webapis.js` de
   `index.html` est propre à Samsung : ailleurs elle donne une erreur 404 sans conséquence.
 - Compteur de génération dans `player.js` : les rappels d'un flux précédent sont ignorés (zapping rapide).
 - Zapping temporisé de 400 ms en plein écran, aperçu temporisé de 300 ms dans la liste (`PV_DELAY`) :

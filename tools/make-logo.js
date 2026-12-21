@@ -1,5 +1,6 @@
 // Draws the QPlayTV logo with headless Chrome. Run: node tools/make-logo.js
-//   app/icon.png      512x512, the application icon shown by the TV
+//   app/icon.png      512x512, the application icon shown by a Samsung TV
+//   app/img/icon-80.png, icon-130.png   the same, at the two sizes an LG TV asks for
 //   app/img/logo.png  mark + name on a transparent background, drawn at twice the displayed size (440x120). The mark is the Q of the name.
 // Drawn here, not downloaded: no third-party artwork in the package.
 const puppeteer = require('puppeteer-core');
@@ -16,7 +17,7 @@ const MARK = `<circle cx="56" cy="56" r="38" fill="none" stroke="url(#g)" stroke
 <line x1="84" y1="84" x2="99" y2="99" stroke="#f59e0b" stroke-width="15" stroke-linecap="round"/>
 <polygon points="46,38 46,74 76,56" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`;
 
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${DEFS}
+const ICON = size => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">${DEFS}
 <rect width="512" height="512" fill="url(#bg)"/>
 <g transform="translate(76,76) scale(3)">${MARK}</g></svg>`;
 
@@ -34,7 +35,9 @@ ${MARK}
         await page.screenshot({ path: path.join(__dirname, '..', 'app', file), type: 'png', omitBackground: transparent });
         console.log('written', file);
     };
-    await shot(ICON, 512, 512, 'icon.png', false);
+    await shot(ICON(512), 512, 512, 'icon.png', false);          // Samsung
+    await shot(ICON(80), 80, 80, 'img/icon-80.png', false);       // LG, appinfo.json "icon"
+    await shot(ICON(130), 130, 130, 'img/icon-130.png', false);   // LG, appinfo.json "largeIcon"
     await shot(LOGO, 880, 240, 'img/logo.png', true);
     await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

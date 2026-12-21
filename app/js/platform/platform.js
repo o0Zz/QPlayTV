@@ -59,6 +59,9 @@ var OZ = window.OZ || {};
             return null;
         },
 
+        // Format asked for live channels until the user chooses one in the settings: 'ts' or 'm3u8'
+        liveFormat: 'ts',
+
         // Leaves the application. false: this device cannot.
         exit: function () { return false; },
 

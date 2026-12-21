@@ -1,5 +1,6 @@
 // Player engine on the HTML5 <video> element: browsers on a PC, LG webOS.
-// It plays what the device's <video> can decode; no choice of audio track or subtitles here.
+// It plays what the device's <video> can decode. Audio tracks: only where the device fills video.audioTracks
+// (LG does, desktop Chrome does not). No subtitles here.
 (function () {
     'use strict';
 
@@ -45,6 +46,21 @@
         getDuration: function () {
             var d = this.el().duration;
             return isFinite(d) ? Math.floor(d * 1000) : 0;
+        },
+
+        getTracks: function () {
+            var out = { audio: [], text: [] }, list = this.el().audioTracks, i;
+            for (i = 0; list && i < list.length; i++) {
+                out.audio.push({ index: i, lang: list[i].language || '', codec: '', channels: 0, current: !!list[i].enabled });
+            }
+            return out;
+        },
+
+        setAudio: function (index) {
+            var list = this.el().audioTracks, i;
+            if (!list || !list[index]) { return false; }
+            for (i = 0; i < list.length; i++) { list[i].enabled = i === index; }
+            return true;
         },
 
         setRect: function (rect) {
