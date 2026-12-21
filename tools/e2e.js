@@ -11,7 +11,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-    const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--autoplay-policy=no-user-gesture-required', '--window-size=1920,1080'] });
+    const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: [...(process.env.CI ? ['--no-sandbox'] : []), '--autoplay-policy=no-user-gesture-required', '--window-size=1920,1080'] });
     const page = await browser.newPage();
     await page.setViewport({ width: 1920, height: 1080 });
     const errors = [];
@@ -22,7 +22,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const shot = async name => { n++; await page.screenshot({ path: path.join(OUT, String(n).padStart(2, '0') + '-' + name + '.png') }); };
     const key = async (k, times = 1, wait = 60) => { for (let i = 0; i < times; i++) { await page.keyboard.press(k); await sleep(wait); } };
     const txt = sel => page.$eval(sel, e => e.innerText);
-    const check = (label, cond) => console.log((cond ? 'PASS ' : 'FAIL ') + label);
+    let failed = 0;
+    const check = (label, cond) => { if (!cond) { failed++; } console.log((cond ? 'PASS ' : 'FAIL ') + label); };
     const active = () => page.$eval('.screen.active', e => e.id);
 
     // The test reads French texts; the language switch is tested further down
@@ -313,9 +314,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const info = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'app', 'appinfo.json'), 'utf8'));
     const appFile = f => require('fs').existsSync(path.join(__dirname, '..', 'app', f));
     check('LG manifest: id, files and version in step with Samsung', /^[a-z0-9.]+$/.test(info.id) && appFile(info.main) && appFile(info.icon) && appFile(info.largeIcon) &&
-        require('fs').readFileSync(path.join(__dirname, '..', 'app', 'config.xml'), 'utf8').indexOf('version="' + info.version + '"') > 0);
+        require('fs').readFileSync(path.join(__dirname, '..', 'app', 'config.xml'), 'utf8').indexOf('version="' + info.version + '"') > 0 &&
+        await page.evaluate(() => OZ.version) === info.version && require('../package.json').version === info.version);
     await lg.close();
 
     console.log(errors.length ? errors.join('\n') : 'NO PAGE ERRORS');
     await browser.close();
+    if (failed || errors.some(e => !/401/.test(e))) { console.log(failed + ' FAILED'); process.exit(1); }
 })().catch(e => { console.error('SCRIPT ERROR', e); process.exit(1); });

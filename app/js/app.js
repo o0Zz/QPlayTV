@@ -6,7 +6,7 @@
 
     var U = OZ.util, Api = OZ.api, Store = OZ.store, Resume = OZ.resume, Player = OZ.player, Playlists = OZ.playlists, T = OZ.t;
     var $ = U.byId, Icon = OZ.icon;
-    var VERSION = '1.10.0';
+    var VERSION = OZ.version;
 
     var K = OZ.KEY, Platform = OZ.platforms.current();
 

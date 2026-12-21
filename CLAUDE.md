@@ -72,6 +72,12 @@ Conséquences :
   tourner sur le port 8090.
 - `npm run es5` : vérifie que le code de `app/js` est de l'ES5 valide.
 - `.\build.ps1` : construit `dist\QPlayTV.wgt`, non signé.
+- Version : un seul numéro, écrit par `node tools/set-version.js X.Y.Z` dans `app/js/version.js`
+  (`OZ.version`, affiché dans l'interface), `app/config.xml`, `app/appinfo.json` et `package.json`. Ne pas
+  le modifier à la main ni l'augmenter à chaque changement : il vient du tag git.
+- CI : `.github/workflows/ci.yml`. À chaque push : ES5, test de bout en bout, paquets Samsung et LG.
+  Sur un tag `vX.Y.Z` : version tirée du tag, puis release GitHub avec les deux paquets. Publier une
+  version = `git tag vX.Y.Z` puis `git push origin vX.Y.Z`, seulement quand l'utilisateur le demande.
 - `npm run build:lg` : construit le paquet LG `.ipk` dans `dist` avec `ares-package` (téléchargé depuis npm).
   Jamais lancé jusqu'ici.
 

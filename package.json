@@ -2,12 +2,13 @@
   "name": "qplaytv",
   "version": "1.10.0",
   "private": true,
-  "description": "Xtream Codes player for Samsung Tizen TVs",
+  "description": "Free IPTV player for Samsung (Tizen) and LG (webOS) TVs",
   "scripts": {
     "dev": "node tools/mock-server.js --port 8090",
     "test": "node tools/e2e.js",
     "build:lg": "npx -y -p @webos-tools/cli ares-package --no-minify -e config.xml -o dist app",
-    "es5": "node tools/es5.js"
+    "es5": "node tools/es5.js",
+    "version:set": "node tools/set-version.js"
   },
   "devDependencies": {
     "puppeteer-core": "^24.0.0"

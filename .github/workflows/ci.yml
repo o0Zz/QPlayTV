@@ -1,0 +1,73 @@
+# Every push and pull request: check and test, then build both packages.
+# A tag vX.Y.Z also writes that version in the interface and the packages, and publishes a release.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node tools/set-version.js "$GITHUB_REF_NAME"
+
+      - name: ES5 check
+        run: npm run es5
+
+      - name: End to end test
+        run: |
+          node tools/mock-server.js --port 8090 > mock.log 2>&1 &
+          sleep 2
+          CHROME="$(which google-chrome)" npm test
+
+      - name: Test screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: dist/e2e
+
+      - name: Samsung package (.wgt, not signed)
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: LG package (.ipk)
+        run: npm run build:lg
+
+      - name: Name the packages
+        id: pkg
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          mkdir out
+          cp dist/QPlayTV.wgt "out/QPlayTV-$version-samsung.wgt"
+          cp dist/*.ipk "out/QPlayTV-$version-lg.ipk"
+          ls -l out
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QPlayTV-${{ steps.pkg.outputs.version }}
+          path: out
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "QPlayTV ${{ steps.pkg.outputs.version }}" --generate-notes
