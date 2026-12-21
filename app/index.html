@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, user-scalable=no">
+<title>QPlayTV</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Video layer, under every screen: the picture shows through the transparent parts of the page -->
+  <object id="av-player" type="application/avplayer"></object>
+  <video id="html-player"></video>
+
+  <div id="s-boot" class="bg screen active">
+    <img id="boot-logo" src="img/logo.png" alt="QPlayTV">
+    <div class="center-msg" id="boot-msg"></div>
+  </div>
+
+  <div id="s-login" class="bg screen">
+    <div class="login-box">
+      <img class="login-title" src="img/logo.png" alt="QPlayTV">
+      <div class="login-sub" id="login-sub"></div>
+      <div class="field" id="fw-type"><label id="fl-type"></label><div id="f-type"></div></div>
+      <div class="field" id="fw-name"><label id="fl-name"></label><input id="f-name" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="field" id="fw-url"><label id="fl-url"></label><input id="f-url" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="field" id="fw-user"><label id="fl-user"></label><input id="f-user" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="field" id="fw-pass"><label id="fl-pass"></label><input id="f-pass" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="btn" id="f-go"></div>
+      <div id="login-msg"></div>
+    </div>
+  </div>
+
+  <div id="s-playlists" class="bg screen">
+    <div class="pl-title" id="pl-title"></div>
+    <div id="pl-list"></div>
+    <div id="pl-msg"></div>
+    <div class="hint" id="pl-hint"></div>
+  </div>
+
+  <div id="s-home" class="bg screen">
+    <img id="h-logo" src="img/logo.png" alt="QPlayTV">
+    <div id="h-clock"></div>
+    <div id="h-refresh"></div>
+    <div id="h-tiles"></div>
+    <div id="h-info"></div>
+    <div id="h-foot"></div>
+  </div>
+
+  <div id="s-browse" class="screen">
+    <div class="bg" id="b-bg"></div>
+    <div class="pvm bg" id="pvm-t"></div><div class="pvm bg" id="pvm-b"></div><div class="pvm bg" id="pvm-l"></div><div class="pvm bg" id="pvm-r"></div>
+    <div id="pv-msg"></div>
+    <div id="b-title" class="ell"></div>
+    <div id="clock"></div>
+    <div id="cats"></div>
+    <div id="grid"></div>
+    <div id="list"></div>
+    <div id="epg"></div>
+    <div id="sett"></div>
+    <div id="sett-info"></div>
+    <div id="b-msg"></div>
+  </div>
+
+  <div id="s-detail" class="bg screen">
+    <img id="d-bg" alt="">
+    <div id="d-shade"></div>
+    <img id="d-poster" alt="">
+    <div id="d-title"></div>
+    <div id="d-meta"></div>
+    <div id="d-plot"></div>
+    <div id="d-cast"></div>
+    <div id="d-btns"></div>
+  </div>
+
+  <div id="s-series" class="bg screen">
+    <img id="se-poster" alt="">
+    <div id="se-title"></div>
+    <div id="se-meta"></div>
+    <div id="se-plot"></div>
+    <div id="se-seasons"></div>
+    <div id="se-episodes"></div>
+    <div id="se-msg"></div>
+  </div>
+
+  <div id="s-player" class="screen">
+    <div id="p-subs"></div>
+    <div id="p-osd">
+      <div id="p-top">
+        <div id="p-title"></div>
+        <div id="p-sub"></div>
+      </div>
+      <div id="p-bottom">
+        <div id="p-state"></div>
+        <div id="p-cur"></div>
+        <div id="p-bar"><div id="p-fill"></div></div>
+        <div id="p-dur"></div>
+        <div id="p-hint"></div>
+      </div>
+    </div>
+    <div id="p-msg"></div>
+    <div id="p-menu"></div>
+  </div>
+
+  <div id="overlay">
+    <div id="ov-box">
+      <div id="ov-text"></div>
+      <input id="ov-input" type="text" autocomplete="off" spellcheck="false">
+      <div id="ov-btns"><span class="btn" id="ov-yes"></span><span class="btn" id="ov-no"></span></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script src="js/defaults.js"></script>
+<script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/platform/platform.js"></script>
+<script src="js/platform/engine-html.js"></script>
+<script src="js/platform/tizen.js"></script>
+<script src="js/platform/webos.js"></script>
+<script src="js/platform/browser.js"></script>
+<script src="js/player.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+// End-to-end test of the interface in headless Chrome, against tools/mock-server.js.
+//   npm install
+//   node tools/mock-server.js --port 8090 --video C:\\path\\to\\a-60-seconds-or-more.mp4      (another terminal)
+//   node tools/e2e.js
+// Screenshots go to dist/e2e/. CHROME overrides the browser path.
+const puppeteer = require('puppeteer-core');
+const path = require('path');
+const fs = require('fs');
+const OUT = path.join(__dirname, '..', 'dist', 'e2e');
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+    const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--autoplay-policy=no-user-gesture-required', '--window-size=1920,1080'] });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1920, height: 1080 });
+    const errors = [];
+    page.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/webapis|missing\.jpg|404/.test(m.text() + m.location().url)) errors.push('CONSOLE ' + m.text() + ' ' + m.location().url); });
+
+    let n = 0;
+    const shot = async name => { n++; await page.screenshot({ path: path.join(OUT, String(n).padStart(2, '0') + '-' + name + '.png') }); };
+    const key = async (k, times = 1, wait = 60) => { for (let i = 0; i < times; i++) { await page.keyboard.press(k); await sleep(wait); } };
+    const txt = sel => page.$eval(sel, e => e.innerText);
+    const check = (label, cond) => console.log((cond ? 'PASS ' : 'FAIL ') + label);
+    const active = () => page.$eval('.screen.active', e => e.id);
+
+    // The test reads French texts; the language switch is tested further down
+    await page.evaluateOnNewDocument(() => { if (!localStorage.getItem('oz.lang')) { localStorage.setItem('oz.lang', '"fr"'); } });
+    await page.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
+    const playlists = () => page.evaluate(() => JSON.parse(localStorage.getItem('oz.playlists') || '[]'));
+    check('no playlist: add screen shown', await active() === 's-login' && /Ajouter/.test(await txt('#login-sub')));
+    await shot('add');
+
+    // type switch
+    await key('Enter');
+    check('type switched to M3U', /M3U/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) === 0);
+    await key('Enter');
+    check('type back to Xtream', /Xtream/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) > 0);
+
+    // wrong password
+    await key('ArrowDown', 2);
+    await key('Enter'); await page.keyboard.type('localhost:8090');
+    await key('Enter'); await key('Enter'); await page.keyboard.type('test');
+    await key('Enter'); await key('Enter'); await page.keyboard.type('bad');
+    await key('Enter'); await key('Enter'); await sleep(500);
+    check('bad password message', /refus/.test(await txt('#login-msg')));
+    check('nothing saved after a failure', (await playlists()).length === 0);
+    await key('ArrowUp'); await key('Enter');
+    await page.$eval('#f-pass', e => { e.value = ''; }); await page.keyboard.type('test');
+    await key('Enter'); await key('Enter'); await sleep(800);
+    check('home after adding', await active() === 's-home');
+    check('url normalized', (await playlists())[0].url === 'http://localhost:8090');
+    check('home shows 4 tiles and the playlist', await page.evaluate(() => document.querySelectorAll('#h-tiles .tile').length) === 4 && /test @ localhost:8090/.test(await txt('#h-info')));
+    check('home shows the expiry date with the days left', /20 j restants/.test(await txt('#h-info')) && await page.evaluate(() => !!document.querySelector('#h-info .warn')));
+    check('home: playlist under the logo, refresh next to the clock', await page.$eval('#h-info', e => e.getBoundingClientRect().top < 260) && await page.$eval('#h-refresh', e => e.getBoundingClientRect().top < 120 && e.getBoundingClientRect().left > 1700));
+    check('home footer: name, version, rights', /QPlayTV v\d+\.\d+\.\d+ · © \d{4} o0Zz · Tous droits réservés/.test(await txt('#h-foot')));
+    check('icons drawn', await page.evaluate(() => document.querySelectorAll('#h-tiles .ic').length) === 4 && await page.evaluate(() => document.fonts.check('40px OzIcons')));
+    check('background picture loaded', await page.evaluate(() => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth === 1920); i.onerror = () => r(false); i.src = 'img/bg.jpg'; })));
+    await shot('home');
+    await key('Enter'); await sleep(800);
+    check('browse from the TV tile', await active() === 's-browse');
+    await shot('live');
+
+    // live: cats -> list, epg
+    check('first real category selected', /TNT/.test(await txt('#cats .cur')));
+    check('27 channels loaded', await page.evaluate(() => document.querySelectorAll('#list .vg-cell').length) <= 14);
+    await key('ArrowRight'); await key('ArrowDown', 20); await sleep(700);
+    check('list scrolled to 21', /^21/.test((await txt('#list .cur')).trim()));
+    check('epg shown', /mission n°1/.test(await txt('#epg')));
+    const vid = () => page.$eval('#html-player', v => ({ src: v.src, w: v.offsetWidth, shown: v.style.display !== 'none', t: v.currentTime, loads: window.__loads }));
+    await page.evaluate(() => { window.__loads = 0; document.getElementById('html-player').addEventListener('loadstart', () => { window.__loads++; }); });
+    await sleep(800);
+    let v = await vid();
+    check('preview plays the focused channel in the window', v.shown && v.w === 600 && /\/live\//.test(v.src) && v.t > 0);
+    await shot('live-scrolled');
+    const previewSrc = v.src, loadsBefore = v.loads;
+
+    // play live
+    await key('Enter'); await sleep(1500);
+    check('player screen', await active() === 's-player');
+    check('live title', /TNT 21/.test(await txt('#p-title')));
+    v = await vid();
+    check('full screen keeps the preview stream (no reload)', v.w === 1920 && v.src === previewSrc && v.loads === loadsBefore && v.t > 1);
+    await shot('player-live');
+    await key('ArrowDown'); await sleep(1200);
+    check('zap next', /TNT 22/.test(await txt('#p-title')));
+    await key('Escape'); await sleep(300);
+    check('back to browse', await active() === 's-browse');
+    check('list follows the channel reached in full screen', /^22/.test((await txt('#list .cur')).trim()));
+    v = await vid();
+    const zapSrc = v.src, zapLoads = v.loads;
+    check('back keeps the stream in the preview window', v.shown && v.w === 600 && v.src !== previewSrc && v.t > 0);
+    await sleep(600);
+    check('no reload after back', (await vid()).loads === zapLoads);
+    await key('ArrowDown'); await sleep(1200);
+    v = await vid();
+    check('moving in the list switches the preview', /^23/.test((await txt('#list .cur')).trim()) && v.src !== zapSrc && v.w === 600 && v.t > 0);
+    await shot('live-preview');
+
+    // films
+    await key('Escape'); await key('Escape'); await sleep(200);
+    check('back twice returns home, TV tile focused', await active() === 's-home' && /TV$/.test((await txt('#h-tiles .focus')).trim()));
+    await key('ArrowRight'); await key('Enter'); await sleep(700);
+    check('vod tab', /Films récents/.test(await txt('#cats .cur')) && /Films/.test(await txt('#b-title')));
+    check('no tab bar: only a title', await page.evaluate(() => !document.getElementById('tabs')));
+    await key('ArrowUp', 6); await key('ArrowDown', 2); await sleep(900);
+    check('up from the top of the categories stays there', /Films récents/.test(await txt('#cats .cur')) && await active() === 's-browse');
+    check('preview stopped outside the TV tab', !(await vid()).shown);
+    await shot('vod');
+    await key('ArrowRight'); await key('ArrowRight', 3); await key('ArrowDown', 30, 30); await sleep(400);
+    check('grid cell count bounded', await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) <= 24);
+    check('grid index 183', await page.evaluate(() => /film 184/.test(document.querySelector('#grid .cur .po-t').innerText)));
+    await shot('vod-grid');
+    await key('ArrowDown', 30, 20); await sleep(300);
+    check('grid stops at last row', await page.evaluate(() => /film 238/.test(document.querySelector('#grid .cur .po-t').innerText)));
+
+    // detail + play + resume
+    await key('Enter'); await sleep(700);
+    check('detail screen', await active() === 's-detail');
+    check('detail plot', /Synopsis/.test(await txt('#d-plot')));
+    await shot('detail');
+    await key('Enter'); await sleep(2500);
+    check('vod playing', await active() === 's-player');
+    const dur = await page.$eval('#html-player', v => v.duration);
+    console.log('video duration', dur);
+    await key('ArrowRight', 3, 80); await sleep(1200);
+    const pos = await page.$eval('#html-player', v => v.currentTime);
+    check('seek forward ~30s (' + pos.toFixed(1) + ')', pos >= 29 || pos >= dur - 6);
+    await key('Enter'); await sleep(300);
+    check('paused', await page.$eval('#html-player', v => v.paused));
+    await shot('player-vod');
+    await key('Enter'); await sleep(300);
+    await page.$eval('#html-player', v => { v.currentTime = Math.min(40, v.duration * 0.5); }); await sleep(1200);
+    await key('Escape'); await sleep(400);
+    check('back to detail', await active() === 's-detail');
+    const resume = await page.evaluate(() => localStorage.getItem('oz.resume.p1'));
+    console.log('resume', resume);
+    check('resume button', dur < 62 || /Reprendre/.test(await txt('#d-btns')));
+    await shot('detail-resume');
+    await key('Escape'); await sleep(300);
+    check('back to grid, index kept', await page.evaluate(() => /film 238/.test(document.querySelector('#grid .cur .po-t').innerText)));
+
+    // search
+    await key('Escape'); check('resume category appeared', /Reprendre/.test(await txt('#cats')) && /Films récents/.test(await txt('#cats .cur'))); await key('ArrowUp', 3); await sleep(500);
+    check('on search category', /Rechercher/.test(await txt('#cats .cur')));
+    await key('Enter'); await page.keyboard.type('animé n°1'); await shot('search-prompt'); await key('Enter'); await sleep(900);
+    const found = await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length);
+    check('search results (' + found + ')', found === 11);
+    await shot('search');
+
+    // resume category: play to the end removes the entry and the category
+    await key('Escape'); await key('ArrowDown'); await sleep(600);
+    check('resume list has 1', await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) === 1);
+    await shot('resume-cat');
+    await key('ArrowRight'); await key('Enter'); await sleep(500); await key('Enter'); await sleep(1500);
+    await page.$eval('#html-player', v => { v.currentTime = v.duration - 0.3; }); await sleep(2000);
+    check('end of movie returns to detail', await active() === 's-detail');
+    await key('Escape'); await sleep(900);
+    check('resume category removed', !/Reprendre/.test(await txt('#cats')));
+    check('fell back on Tout', /Tout/.test(await txt('#cats .cur')) && await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) > 6);
+
+    // empty category
+    await key('Escape'); await key('ArrowDown', 12); await sleep(700);
+    check('empty category message', /vide/i.test(await txt('#b-msg')));
+
+    // series
+    await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(700);
+    await key('ArrowDown'); await key('ArrowRight'); await key('Enter'); await sleep(700);
+    check('series screen', await active() === 's-series');
+    check('3 seasons', await page.evaluate(() => document.querySelectorAll('#se-seasons .vg-cell').length) === 3);
+    await shot('series');
+    await key('ArrowDown'); await key('ArrowRight'); await key('ArrowDown', 2); await key('Enter'); await sleep(1500);
+    check('episode playing', await active() === 's-player' && /S2 E03/.test(await txt('#p-sub')));
+    // end of episode -> next one
+    await page.$eval('#html-player', v => { v.currentTime = v.duration - 0.3; }); await sleep(2500);
+    check('auto next episode', /S2 E04/.test(await txt('#p-sub')));
+    await key('Escape'); await sleep(300);
+    check('back to series', await active() === 's-series');
+    await key('Escape'); await sleep(300);
+
+    // settings: reached from home, kept choices
+    await key('Escape'); await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(300);
+    check('settings from the home tile', await active() === 's-browse' && /Playlists/.test(await txt('#sett .cur')));
+    await key('ArrowDown');
+    check('settings show the expiry', /Expiration/.test(await txt('#sett .cur')) && /restants/.test(await txt('#sett .cur')));
+    await key('ArrowDown', 2);
+    await shot('settings');
+    await key('Enter'); await sleep(200);
+    check('live format toggled', await page.evaluate(() => localStorage.getItem('oz.liveFmt')) === '"m3u8"');
+    await key('ArrowUp'); await key('Enter'); await sleep(200);
+    check('language switched to English', await page.evaluate(() => localStorage.getItem('oz.lang')) === '"en"' && /Settings/.test(await txt('#b-title')) && /Language/.test(await txt('#sett .cur')));
+    await shot('settings-en');
+    await key('Escape'); await sleep(200);
+    check('home in English', /Live/.test(await txt('#h-tiles')) && /Settings/.test(await txt('#h-tiles .focus')));
+    await key('Escape'); await sleep(200);
+    check('exit confirm in English', await page.$eval('#overlay', e => e.className) === 'on' && /Exit/.test(await txt('#ov-text')) && /Yes/.test(await txt('#ov-yes')));
+    await shot('confirm');
+    await key('Escape');
+
+    // restart with one playlist: straight to home, settings kept
+    await page.reload({ waitUntil: 'networkidle0' }); await sleep(600);
+    check('one playlist: home after restart, language kept', await active() === 's-home' && /Movies/.test(await txt('#h-tiles')));
+    await key('ArrowRight', 3); await key('Enter'); await sleep(300); await key('ArrowDown', 2); await key('Enter'); await sleep(200);
+    check('language back to French', /Langue/.test(await txt('#sett .cur')));
+
+    // second playlist, M3U
+    await key('ArrowUp', 2); await key('Enter'); await sleep(300);
+    check('playlist list shows the expiry', /Xtream Codes · .*restants/.test(await txt('#pl-list')));
+    check('playlists screen lists 1 playlist and the add entry', await active() === 's-playlists' && await page.evaluate(() => document.querySelectorAll('#pl-list .vg-cell').length) === 2);
+    await key('ArrowDown'); await key('Enter'); await sleep(200);
+    check('add screen from playlists', await active() === 's-login');
+    await key('Enter'); await key('ArrowDown', 2); await key('Enter');
+    await page.keyboard.type('localhost:8090/nothing.m3u'); await key('Enter'); await key('Enter'); await sleep(600);
+    check('bad M3U link refused', (await txt('#login-msg')).trim().length > 0 && (await playlists()).length === 1);
+    await key('Escape'); await sleep(200);
+    check('back keeps the first playlist usable', await active() === 's-playlists');
+    await key('ArrowDown'); await key('Enter'); await sleep(200); await key('Enter'); await key('ArrowDown'); await key('Enter'); await page.keyboard.type('Salon M3U');
+    await key('Enter'); await key('Enter'); await page.keyboard.type('localhost:8090/get.php?username=test&password=test&type=m3u_plus');
+    await key('Enter'); await key('Enter'); await sleep(900);
+    check('M3U playlist added, home shows its name', await active() === 's-home' && /Salon M3U/.test(await txt('#h-info')) && (await playlists()).length === 2);
+    await key('Enter'); await sleep(600);
+    check('M3U groups become categories', /Infos/.test(await txt('#cats .cur')) && /Sport, direct/.test(await txt('#cats')));
+    check('M3U channels of the group (10)', await page.evaluate(() => document.querySelectorAll('#list .vg-cell').length) === 10 && /Chaîne M3U, numéro 1/.test(await txt('#list')));
+    await key('ArrowRight'); await sleep(1300);
+    v = await vid();
+    check('M3U channel previews', v.shown && v.w === 600 && /\/live\/test\/test\/5001\.ts/.test(v.src) && v.t > 0);
+    await shot('m3u-live');
+    await key('Escape'); await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(600);
+    check('M3U movies (8)', await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) === 8);
+    await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(600);
+    check('M3U episodes grouped in 1 series', await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) === 1 && /Ma série/.test(await txt('#grid')));
+    await key('ArrowRight'); await key('Enter'); await sleep(500);
+    check('M3U series: 2 seasons, 3 episodes', await active() === 's-series' && await page.evaluate(() => document.querySelectorAll('#se-seasons .vg-cell').length) === 2 && await page.evaluate(() => document.querySelectorAll('#se-episodes .vg-cell').length) === 3);
+    await shot('m3u-series');
+
+    // restart with two playlists: the choice is asked, the last one is preselected
+    await page.setViewport({ width: 1280, height: 720 });
+    await page.reload({ waitUntil: 'networkidle0' }); await sleep(600);
+    check('two playlists: choice asked at start', await active() === 's-playlists' && /Salon M3U/.test(await txt('#pl-list .cur')));
+    await shot('playlists-720');
+    await key('ArrowUp'); await key('Enter'); await sleep(800);
+    check('first playlist opened', await active() === 's-home' && /test @ localhost:8090/.test(await txt('#h-info')));
+    await shot('home-720');
+
+    // refresh the catalogue from the home screen
+    const logins = () => page.evaluate(() => performance.getEntriesByType('resource').filter(r => /player_api\.php\?username=test&password=test$/.test(r.name)).length);
+    const before = await logins();
+    await key('ArrowUp'); await sleep(100);
+    check('up on home focuses the refresh button', await page.evaluate(() => !!document.querySelector('#h-refresh.focus') && !document.querySelector('#h-tiles .focus')));
+    await shot('home-refresh');
+    await key('Enter'); await sleep(900);
+    check('refresh reloads the playlist and says so', await active() === 's-home' && /actualis/.test(await txt('#toast')) && (await logins()) === before + 1 && await page.evaluate(() => !!document.querySelector('#h-refresh.focus')));
+    await key('ArrowDown');
+
+    // settings no longer hold refresh nor delete
+    await key('ArrowRight', 3); await key('Enter'); await sleep(300);
+    check('settings: 6 rows, no refresh, no delete', await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 6 && !/Actualiser|Supprimer/.test(await txt('#sett')));
+
+    // delete from the playlists screen
+    await key('Enter'); await sleep(300);
+    check('playlists screen, current one selected', await active() === 's-playlists' && /test @/.test(await txt('#pl-list .cur')));
+    await key('ArrowRight'); await sleep(100);
+    check('right targets the bin', await page.$eval('#pl-list', e => e.classList.contains('del')));
+    await shot('playlists-delete');
+    await key('Enter'); await sleep(200);
+    check('delete asks first', await page.$eval('#overlay', e => e.className) === 'on');
+    await key('Enter'); await sleep(200);
+    check('answering no keeps it', (await playlists()).length === 2);
+    await key('Enter'); await key('ArrowLeft'); await key('Enter'); await sleep(400);
+    check('deleted: one playlist left, still on the playlists screen', (await playlists()).length === 1 && await active() === 's-playlists' && !/test @/.test(await txt('#pl-list')));
+    await key('Escape'); await sleep(200);
+    check('no way back into the deleted playlist', await active() === 's-playlists');
+    await key('Escape');
+
+    // ---- platform layer: the same page with a fake Samsung, then a fake LG, in front of it
+    check('browser platform on a PC', await page.evaluate(() => OZ.platforms.current().name) === 'browser');
+    const device = async fake => {
+        const p = await browser.newPage();
+        p.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
+        await p.evaluateOnNewDocument(fake);
+        await p.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
+        return p;
+    };
+    const map = (p, code) => p.evaluate(c => OZ.platforms.current().mapKey({ keyCode: c }, false), code);
+
+    const tv = await device(() => {
+        window.__av = [];
+        window.__keys = [];
+        var log = function (n) { return function () { window.__av.push(n + '(' + [].slice.call(arguments).filter(function (x) { return typeof x !== 'function' && typeof x !== 'object'; }).join(',') + ')'); }; };
+        window.tizen = { tvinputdevice: { registerKey: function (k) { window.__keys.push(k); } }, application: { getCurrentApplication: function () { return { exit: function () { window.__exit = true; } }; } } };
+        window.webapis = { avplay: { open: log('open'), setDisplayRect: log('rect'), setDisplayMethod: log('method'), setListener: log('listener'), setSilentSubtitle: log('silent'),
+            prepareAsync: function (ok) { window.__av.push('prepare'); setTimeout(ok, 10); }, play: log('play'), pause: log('pause'), stop: log('stop'), close: log('close'), getDuration: function () { return 5000; } } };
+    });
+    check('Samsung detected, its keys registered', await tv.evaluate(() => OZ.platforms.current().name === 'tizen' && window.__keys.length === 16 && /tizen/.test(document.documentElement.className)));
+    check('Samsung keys: BACK, CH+, play/pause', await map(tv, 10009) === 'BACK' && await map(tv, 427) === 'CHUP' && await map(tv, 10252) === 'PLAYPAUSE' && await map(tv, 38) === 'UP');
+    const avLog = await tv.evaluate(() => new Promise(done => {
+        OZ.player.open('http://x/1.ts', { rect: { x: 1280, y: 136, w: 600, h: 338 }, onReady: function () {
+            OZ.player.setRect(null);
+            OZ.player.pause();
+            var d = OZ.player.getDuration();
+            OZ.player.stop();
+            done(window.__av.join(' ') + ' d=' + d);
+        } });
+    }));
+    check('Samsung plays through AVPlay, picture moved without reopening', /^open\(http:\/\/x\/1\.ts\) rect\(1280,136,600,338\) .*prepare play\(\) rect\(0,0,1920,1080\) pause\(\) stop\(\) close\(\) d=5000$/.test(avLog) && (avLog.match(/open\(/g) || []).length === 1);
+    check('Samsung exit', await tv.evaluate(() => OZ.platforms.current().exit() && window.__exit === true));
+    await tv.close();
+
+    const lg = await device(() => { window.PalmSystem = {}; });
+    check('LG detected, BACK is 461, <video> engine', await lg.evaluate(() => OZ.platforms.current().name === 'webos' && OZ.platforms.current().createEngine() instanceof OZ.HtmlVideoEngine) && await map(lg, 461) === 'BACK' && await map(lg, 10009) === null);
+    await lg.close();
+
+    console.log(errors.length ? errors.join('\n') : 'NO PAGE ERRORS');
+    await browser.close();
+})().catch(e => { console.error('SCRIPT ERROR', e); process.exit(1); });

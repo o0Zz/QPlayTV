@@ -1,0 +1,41 @@
+// Icons: Material Icons (Google), a font used by a very large number of applications.
+// app/fonts/material-icons.otf holds only the glyphs listed here (3 KB). To add one: add its code point below and
+// in tools/make-font.sh, then run that script. Licence: app/fonts/material-icons-LICENSE.txt
+// ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
+var OZ = window.OZ || {};
+
+(function () {
+    'use strict';
+
+    // our name -> code point of the Material icon (its Material name in the comment)
+    var CODES = {
+        live: 'e387',       // live_tv
+        vod: 'e40d',        // movie
+        series: 'e6a5',     // video_library
+        settings: 'e57f',   // settings
+        search: 'e567',     // search
+        resume: 'e4cc',     // play_circle
+        all: 'e08f',        // apps
+        folder: 'e2a3',     // folder
+        playlists: 'e4d4',  // playlist_play
+        lang: 'e366',       // language
+        fmt: 'e30f',        // high_quality
+        refresh: 'e514',    // refresh
+        history: 'e314',    // history
+        'delete': 'e1b9',   // delete
+        exit: 'e4e3',       // power_settings_new
+        add: 'e047',        // add
+        exp: 'e23e',        // event
+        play: 'e4cb',       // play_arrow
+        replay: 'e523',     // replay
+        conn: 'e486',       // people
+        type: 'e1e5',       // dns
+        link: 'e380'        // link
+    };
+
+    // size in pixels of the 1920x1080 layout
+    OZ.icon = function (name, size) {
+        if (!CODES.hasOwnProperty(name)) { return ''; }
+        return '<span class="ic" style="font-size:' + size + 'px">&#x' + CODES[name] + ';</span>';
+    };
+})();

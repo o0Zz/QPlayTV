@@ -1,0 +1,522 @@
+// Helpers, storage, playlists and the catalogue client (Xtream Codes API or M3U file).
+// ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
+var OZ = window.OZ || {};
+
+(function () {
+    'use strict';
+
+    // ---------------------------------------------------------------- util
+    var U = OZ.util = {};
+
+    U.byId = function (id) { return document.getElementById(id); };
+
+    U.esc = function (s) {
+        if (s === null || s === undefined) { return ''; }
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+
+    U.pad2 = function (n) { return n < 10 ? '0' + n : String(n); };
+
+    U.fmtTime = function (sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        return (h ? h + ':' + U.pad2(m) : String(m)) + ':' + U.pad2(s);
+    };
+
+    U.fmtClock = function (date) { return U.pad2(date.getHours()) + ':' + U.pad2(date.getMinutes()); };
+
+    U.b64utf8 = function (s) {
+        if (!s) { return ''; }
+        try { return decodeURIComponent(escape(window.atob(s))); } catch (e) { return String(s); }
+    };
+
+    var ACCENTS = { 'à': 'a', 'â': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'î': 'i', 'ï': 'i', 'ô': 'o', 'ö': 'o', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c' };
+    U.fold = function (s) {
+        return String(s || '').toLowerCase().replace(/[àâäéèêëîïôöùûüç]/g, function (c) { return ACCENTS[c]; });
+    };
+
+    U.errMsg = function (err) {
+        var code = err && err.code;
+        return OZ.i18n.has('err.' + code) ? OZ.t('err.' + code, err.status) : OZ.t('err.unknown');
+    };
+
+    // French: 31/12/2027. English: 2027-12-31
+    U.fmtDate = function (date) {
+        var d = U.pad2(date.getDate()), m = U.pad2(date.getMonth() + 1), y = date.getFullYear();
+        return OZ.i18n.get() === 'fr' ? d + '/' + m + '/' + y : y + '-' + m + '-' + d;
+    };
+
+    U.trim = function (s) { return String(s === null || s === undefined ? '' : s).replace(/^\s+|\s+$/g, ''); };
+
+    U.host = function (url) { return String(url || '').replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, ''); };
+
+    // ---------------------------------------------------------------- store
+    var Store = OZ.store = {};
+    var PREFIX = 'oz.';
+
+    Store.get = function (key, def) {
+        try {
+            var raw = window.localStorage.getItem(PREFIX + key);
+            return raw === null ? def : JSON.parse(raw);
+        } catch (e) { return def; }
+    };
+
+    Store.set = function (key, value) {
+        try { window.localStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch (e) { /* storage full or disabled */ }
+    };
+
+    Store.del = function (key) {
+        try { window.localStorage.removeItem(PREFIX + key); } catch (e) { /* ignore */ }
+    };
+
+    // ---------------------------------------------------------------- resume positions
+    var Resume = OZ.resume = {};
+    var RESUME_MAX = 100;
+    var resumeKey = 'resume';
+
+    // One set of positions per playlist: the same id is another title in another playlist
+    Resume.setScope = function (playlistId) { resumeKey = 'resume.' + playlistId; };
+
+    Resume.all = function () { return Store.get(resumeKey, {}); };
+
+    Resume.get = function (kind, id) { return Resume.all()[kind + ':' + id] || null; };
+
+    Resume.set = function (entry) {
+        var all = Resume.all(), keys, i;
+        entry.ts = new Date().getTime();
+        all[entry.kind + ':' + entry.id] = entry;
+        keys = Object.keys(all);
+        if (keys.length > RESUME_MAX) {
+            keys.sort(function (a, b) { return all[a].ts - all[b].ts; });
+            for (i = 0; i < keys.length - RESUME_MAX; i++) { delete all[keys[i]]; }
+        }
+        Store.set(resumeKey, all);
+    };
+
+    Resume.remove = function (kind, id) {
+        var all = Resume.all();
+        if (all[kind + ':' + id]) {
+            delete all[kind + ':' + id];
+            Store.set(resumeKey, all);
+        }
+    };
+
+    Resume.list = function (kind) {
+        var all = Resume.all(), out = [], k;
+        for (k in all) {
+            if (all.hasOwnProperty(k) && all[k].kind === kind) { out.push(all[k]); }
+        }
+        out.sort(function (a, b) { return b.ts - a.ts; });
+        return out;
+    };
+
+    Resume.clear = function () { Store.del(resumeKey); };
+
+    // ---------------------------------------------------------------- playlists
+    // A playlist: { id, type: 'xtream' | 'm3u', name, url, user, pass } (user and pass: xtream only)
+    var Playlists = OZ.playlists = {};
+
+    function newId(list) {
+        var n = 1, i, used = {};
+        for (i = 0; i < list.length; i++) { used[list[i].id] = true; }
+        while (used['p' + n]) { n++; }
+        return 'p' + n;
+    }
+
+    Playlists.all = function () {
+        var list = Store.get('playlists', null), old, d;
+        if (list) { return list; }
+        list = [];
+        old = Store.get('account', null); // version 1.0 kept a single Xtream account
+        d = OZ.defaults || {};
+        if (old && old.url) {
+            list.push({ id: 'p1', type: 'xtream', name: '', url: old.url, user: old.user, pass: old.pass });
+            Store.set('resume.p1', Store.get('resume', {}));
+            Store.del('account');
+            Store.del('resume');
+        } else if (d.m3u) {
+            list.push({ id: 'p1', type: 'm3u', name: d.name || '', url: U.trim(d.m3u) });
+        } else if (d.url && d.user && d.pass) {
+            list.push({ id: 'p1', type: 'xtream', name: d.name || '', url: OZ.api.normalizeUrl(d.url), user: d.user, pass: d.pass });
+        }
+        Store.set('playlists', list);
+        return list;
+    };
+
+    Playlists.add = function (playlist) {
+        var list = Playlists.all();
+        playlist.id = newId(list);
+        list.push(playlist);
+        Store.set('playlists', list);
+        return playlist;
+    };
+
+    Playlists.update = function (id, fields) {
+        var list = Playlists.all(), i, k;
+        for (i = 0; i < list.length; i++) {
+            if (list[i].id === id) {
+                for (k in fields) { if (fields.hasOwnProperty(k)) { list[i][k] = fields[k]; } }
+            }
+        }
+        Store.set('playlists', list);
+    };
+
+    Playlists.remove = function (id) {
+        var list = Playlists.all(), out = [], i;
+        for (i = 0; i < list.length; i++) { if (list[i].id !== id) { out.push(list[i]); } }
+        Store.set('playlists', out);
+        Store.del('resume.' + id);
+    };
+
+    Playlists.label = function (p) {
+        if (p.name) { return p.name; }
+        return p.type === 'm3u' ? U.host(p.url) : p.user + ' @ ' + U.host(p.url);
+    };
+
+    // ---------------------------------------------------------------- M3U playlist
+    // Everything comes from one file: it is loaded and sorted once, then served from memory.
+    var VIDEO_EXT = /\.(mp4|mkv|avi|mov|wmv|flv|webm|mpg|mpeg|m4v)$/i;
+    var EPISODE = /^(.*?)[\s._-]*S(\d{1,2})[\s._-]*E(\d{1,3})\b[\s._-]*(.*)$/i;
+
+    function m3uBucket() { return { cats: [], byCat: {}, all: [], catIds: {} }; }
+
+    function m3uAdd(bucket, group, item) {
+        var id = bucket.catIds.hasOwnProperty(group) ? bucket.catIds[group] : null;
+        if (id === null) {
+            id = 'g' + bucket.cats.length;
+            bucket.catIds[group] = id;
+            bucket.cats.push({ id: id, name: group || OZ.t('pl.nogroup') });
+            bucket.byCat[id] = [];
+        }
+        bucket.byCat[id].push(item);
+        bucket.all.push(item);
+    }
+
+    function m3uParse(text) {
+        var lines = String(text || '').split(/\r?\n/), m = { live: m3uBucket(), vod: m3uBucket(), series: m3uBucket(), urls: [], shows: {} };
+        var i, line, info = null, group = '', cut, path, ext, ep, name, key, show, season, s, id, isVideo;
+        var attr = /([a-zA-Z0-9_-]+)="([^"]*)"/g, match;
+
+        for (i = 0; i < lines.length; i++) {
+            line = U.trim(lines[i]);
+            if (!line) { continue; }
+            if (line.indexOf('#EXTINF') === 0) {
+                info = { name: '', icon: '', group: '' };
+                attr.lastIndex = 0;
+                while ((match = attr.exec(line)) !== null) {
+                    if (match[1] === 'tvg-logo') { info.icon = match[2]; } else if (match[1] === 'group-title') { info.group = match[2]; } else if (match[1] === 'tvg-name' && !info.name) { info.name = match[2]; }
+                }
+                cut = line.lastIndexOf('",');
+                cut = cut >= 0 ? cut + 2 : line.indexOf(',') + 1;
+                if (cut > 0 && U.trim(line.substr(cut))) { info.name = U.trim(line.substr(cut)); }
+                continue;
+            }
+            if (line.indexOf('#EXTGRP:') === 0) {
+                group = U.trim(line.substr(8));
+                continue;
+            }
+            if (line.charAt(0) === '#') { continue; }
+
+            // A line without '#' is the address of the entry described just above
+            if (!info) { info = { name: '', icon: '', group: '' }; }
+            path = line.replace(/[?#].*$/, '');
+            ext = VIDEO_EXT.exec(path);
+            name = info.name || path.replace(/^.*\//, '');
+            id = m.urls.length;
+            m.urls.push(line);
+            isVideo = !!ext || /\/(movie|series)\//i.test(path);
+            ep = isVideo ? EPISODE.exec(name) : null;
+
+            if (/\/series\//i.test(path) || ep) {
+                key = (info.group || group) + '\n' + (ep ? U.trim(ep[1]) || name : name);
+                show = m.shows.hasOwnProperty(key) ? m.shows[key] : null;
+                if (!show) {
+                    show = m.shows[key] = { item: { id: 's' + id, name: ep ? U.trim(ep[1]) || name : name, icon: info.icon, rating: 0, plot: '', genre: '', year: '' }, seasons: {} };
+                    m.shows['#' + show.item.id] = show;
+                    m3uAdd(m.series, info.group || group, show.item);
+                }
+                season = ep ? parseInt(ep[2], 10) : 1;
+                s = show.seasons[season] = show.seasons[season] || [];
+                s.push({ id: id, num: ep ? parseInt(ep[3], 10) : s.length + 1, title: ep ? U.trim(ep[4]) : '', ext: ext ? ext[1].toLowerCase() : 'mp4', duration: 0 });
+            } else if (isVideo) {
+                m3uAdd(m.vod, info.group || group, { id: id, name: name, icon: info.icon, rating: 0, ext: ext ? ext[1].toLowerCase() : 'mp4' });
+            } else {
+                m3uAdd(m.live, info.group || group, { id: id, name: name, icon: info.icon, num: m.live.all.length + 1 });
+            }
+            info = null;
+        }
+        return m;
+    }
+
+    function m3uSeasons(show) {
+        var out = [], k;
+        for (k in show.seasons) {
+            if (show.seasons.hasOwnProperty(k)) {
+                show.seasons[k].sort(function (a, b) { return a.num - b.num; });
+                out.push({ num: parseInt(k, 10) || 0, episodes: show.seasons[k] });
+            }
+        }
+        out.sort(function (a, b) { return a.num - b.num; });
+        return out;
+    }
+
+    // ---------------------------------------------------------------- catalogue (Xtream Codes API or M3U file)
+    var Api = OZ.api = { account: null, cache: {}, m3u: null, info: null };
+
+    function isM3u() { return Api.account && Api.account.type === 'm3u'; }
+
+    function get(url, timeoutMs, cb) {
+        var xhr = new XMLHttpRequest(), done = false, timer;
+
+        function finish(err, text) {
+            if (done) { return; }
+            done = true;
+            clearTimeout(timer);
+            cb(err, text);
+        }
+
+        timer = setTimeout(function () {
+            finish({ code: 'timeout' });
+            try { xhr.abort(); } catch (e) { /* ignore */ }
+        }, timeoutMs);
+
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) { return; }
+            if (xhr.status === 200) { return finish(null, xhr.responseText); }
+            if (xhr.status === 401 || xhr.status === 403) { return finish({ code: 'auth' }); }
+            if (xhr.status === 429) { return finish({ code: 'locked' }); }
+            if (xhr.status === 0) { return finish({ code: 'network' }); }
+            finish({ code: 'http', status: xhr.status });
+        };
+
+        try {
+            xhr.open('GET', url, true);
+            xhr.send(null);
+        } catch (e) {
+            finish({ code: 'network' });
+        }
+    }
+
+    // Checks the playlist and makes it ready: login for Xtream, download and sorting for M3U
+    Api.connect = function (cb) {
+        var account = Api.account;
+        if (!isM3u()) { return Api.login(cb); }
+        get(account.url, 120000, function (err, text) {
+            var m;
+            if (err) { return cb(err); }
+            try { m = m3uParse(text); } catch (e) { return cb({ code: 'parse' }); }
+            if (!m.urls.length) { return cb({ code: 'empty' }); }
+            if (Api.account === account) { Api.m3u = m; }
+            cb(null);
+        });
+    };
+
+    Api.normalizeUrl = function (url) {
+        url = String(url || '').replace(/^\s+|\s+$/g, '');
+        if (!url) { return ''; }
+        if (!/^https?:\/\//i.test(url)) { url = 'http://' + url; }
+        url = url.replace(/\/(player_api|get|xmltv)\.php.*$/i, '');
+        return url.replace(/\/+$/, '');
+    };
+
+    Api.setAccount = function (account) {
+        Api.account = account;
+        Api.cache = {};
+        Api.m3u = null;
+        Api.info = null;
+    };
+
+    Api.clearCache = function () { Api.cache = {}; };
+
+    Api.request = function (params, cb, timeoutMs) {
+        var a = Api.account, k, xhr, timer, done = false;
+        var qs = 'username=' + encodeURIComponent(a.user) + '&password=' + encodeURIComponent(a.pass);
+        for (k in params) {
+            if (params.hasOwnProperty(k) && params[k] !== null && params[k] !== undefined) {
+                qs += '&' + k + '=' + encodeURIComponent(params[k]);
+            }
+        }
+
+        function finish(err, data) {
+            if (done) { return; }
+            done = true;
+            clearTimeout(timer);
+            cb(err, data);
+        }
+
+        xhr = new XMLHttpRequest();
+        timer = setTimeout(function () {
+            finish({ code: 'timeout' });
+            try { xhr.abort(); } catch (e) { /* ignore */ }
+        }, timeoutMs || 30000);
+
+        xhr.onreadystatechange = function () {
+            var data;
+            if (xhr.readyState !== 4) { return; }
+            if (xhr.status === 200) {
+                try { data = JSON.parse(xhr.responseText); } catch (e) { return finish({ code: 'parse' }); }
+                return finish(null, data);
+            }
+            if (xhr.status === 401 || xhr.status === 403) { return finish({ code: 'auth' }); }
+            if (xhr.status === 429) { return finish({ code: 'locked' }); }
+            if (xhr.status === 0) { return finish({ code: 'network' }); }
+            finish({ code: 'http', status: xhr.status });
+        };
+
+        try {
+            xhr.open('GET', a.url + '/player_api.php?' + qs, true);
+            xhr.send(null);
+        } catch (e) {
+            finish({ code: 'network' });
+        }
+    };
+
+    Api.cached = function (key, params, map, cb, timeoutMs) {
+        if (Api.cache[key]) { return cb(null, Api.cache[key]); }
+        var account = Api.account;
+        Api.request(params, function (err, data) {
+            if (err) { return cb(err); }
+            var value;
+            try { value = map(data); } catch (e) { return cb({ code: 'parse' }); }
+            if (Api.account === account) { Api.cache[key] = value; }
+            cb(null, value);
+        }, timeoutMs);
+    };
+
+    Api.login = function (cb) {
+        Api.request({}, function (err, data) {
+            if (err) { return cb(err); }
+            var u = data && data.user_info;
+            if (!u || String(u.auth) === '0') { return cb({ code: 'auth' }); }
+            // exp: end of the subscription in seconds since 1970, 0 when the server gives none
+            Api.info = { exp: parseInt(u.exp_date, 10) || 0, status: String(u.status || ''), max: parseInt(u.max_connections, 10) || 0, active: parseInt(u.active_cons, 10) || 0 };
+            cb(null, data);
+        }, 15000);
+    };
+
+    var ACTIONS = {
+        live: { cats: 'get_live_categories', streams: 'get_live_streams' },
+        vod: { cats: 'get_vod_categories', streams: 'get_vod_streams' },
+        series: { cats: 'get_series_categories', streams: 'get_series' }
+    };
+
+    function asArray(data) {
+        var out = [], k;
+        if (Object.prototype.toString.call(data) === '[object Array]') { return data; }
+        if (data && typeof data === 'object') {
+            for (k in data) { if (data.hasOwnProperty(k)) { out.push(data[k]); } }
+        }
+        return out;
+    }
+
+    function rating(v) {
+        var n = parseFloat(v);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function mapStreams(type, data) {
+        var list = asArray(data), out = [], i, s;
+        for (i = 0; i < list.length; i++) {
+            s = list[i];
+            if (!s) { continue; }
+            if (type === 'series') {
+                out.push({ id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), plot: s.plot || '', genre: s.genre || '', year: String(s.releaseDate || s.release_date || '').substr(0, 4) });
+            } else if (type === 'vod') {
+                out.push({ id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), ext: s.container_extension || 'mp4' });
+            } else {
+                out.push({ id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', num: s.num || (i + 1) });
+            }
+        }
+        return out;
+    }
+
+    Api.categories = function (type, cb) {
+        if (isM3u()) { return cb(null, Api.m3u[type].cats); }
+        Api.cached('cats:' + type, { action: ACTIONS[type].cats }, function (data) {
+            var list = asArray(data), out = [], i;
+            for (i = 0; i < list.length; i++) {
+                if (list[i]) { out.push({ id: String(list[i].category_id), name: list[i].category_name || '' }); }
+            }
+            return out;
+        }, cb);
+    };
+
+    // categoryId null: every stream of this type (can be large, longer timeout)
+    Api.streams = function (type, categoryId, cb) {
+        if (isM3u()) { return cb(null, categoryId === null ? Api.m3u[type].all : (Api.m3u[type].byCat[categoryId] || [])); }
+        var params = { action: ACTIONS[type].streams };
+        if (categoryId !== null) { params.category_id = categoryId; }
+        Api.cached('streams:' + type + ':' + (categoryId === null ? '*' : categoryId), params, function (data) {
+            return mapStreams(type, data);
+        }, cb, categoryId === null ? 90000 : 45000);
+    };
+
+    Api.vodInfo = function (id, cb) {
+        if (isM3u()) { return cb(null, { plot: '', genre: '', cast: '', director: '', year: '', rating: 0, duration: 0, poster: '', backdrop: '', ext: '' }); }
+        Api.cached('vod:' + id, { action: 'get_vod_info', vod_id: id }, function (data) {
+            var info = (data && data.info) || {}, movie = (data && data.movie_data) || {};
+            var backdrop = info.backdrop_path;
+            if (backdrop && typeof backdrop !== 'string') { backdrop = backdrop[0]; }
+            return {
+                plot: info.plot || info.description || '',
+                genre: info.genre || '',
+                cast: info.cast || info.actors || '',
+                director: info.director || '',
+                year: /^(19[0-9]{2}|20[0-9]{2})/.test(String(info.releasedate || '')) && String(info.releasedate).substr(0, 4) !== '1970' ? String(info.releasedate).substr(0, 4) : '',
+                rating: rating(info.rating),
+                duration: parseInt(info.duration_secs, 10) || 0,
+                poster: info.cover_big || info.movie_image || '',
+                backdrop: backdrop || '',
+                ext: movie.container_extension || ''
+            };
+        }, cb);
+    };
+
+    Api.seriesInfo = function (id, cb) {
+        var show;
+        if (isM3u()) {
+            show = Api.m3u.shows['#' + id];
+            return cb(null, { plot: '', genre: '', cast: '', rating: 0, poster: '', seasons: show ? m3uSeasons(show) : [] });
+        }
+        Api.cached('series:' + id, { action: 'get_series_info', series_id: id }, function (data) {
+            var info = (data && data.info) || {}, eps = (data && data.episodes) || {}, seasons = [], k, i, list, e, einfo, episodes;
+            for (k in eps) {
+                if (!eps.hasOwnProperty(k)) { continue; }
+                list = asArray(eps[k]);
+                episodes = [];
+                for (i = 0; i < list.length; i++) {
+                    e = list[i];
+                    if (!e) { continue; }
+                    einfo = (e.info && typeof e.info === 'object') ? e.info : {};
+                    episodes.push({ id: e.id, num: parseInt(e.episode_num, 10) || (i + 1), title: e.title || '', ext: e.container_extension || 'mp4', duration: parseInt(einfo.duration_secs, 10) || 0 });
+                }
+                episodes.sort(function (a, b) { return a.num - b.num; });
+                if (episodes.length) { seasons.push({ num: parseInt(k, 10) || 0, episodes: episodes }); }
+            }
+            seasons.sort(function (a, b) { return a.num - b.num; });
+            return { plot: info.plot || '', genre: info.genre || '', cast: info.cast || '', rating: rating(info.rating), poster: info.cover || '', seasons: seasons };
+        }, cb);
+    };
+
+    // Not cached here: the caller keeps what it needs, programmes change with time
+    Api.shortEpg = function (streamId, cb) {
+        if (isM3u()) { return cb(null, []); } // an M3U file carries no programme guide
+        Api.request({ action: 'get_short_epg', stream_id: streamId, limit: 6 }, function (err, data) {
+            if (err) { return cb(err); }
+            var list = asArray(data && data.epg_listings), out = [], i, p;
+            for (i = 0; i < list.length; i++) {
+                p = list[i];
+                if (!p) { continue; }
+                out.push({ title: U.b64utf8(p.title), desc: U.b64utf8(p.description), start: parseInt(p.start_timestamp, 10) || 0, stop: parseInt(p.stop_timestamp, 10) || 0 });
+            }
+            cb(null, out);
+        }, 15000);
+    };
+
+    // kind: 'live', 'vod' or 'series' (an episode)
+    Api.streamUrl = function (kind, id, ext) {
+        var a = Api.account, folder = kind === 'vod' ? 'movie' : kind;
+        if (isM3u()) { return Api.m3u.urls[id]; }
+        return a.url + '/' + folder + '/' + encodeURIComponent(a.user) + '/' + encodeURIComponent(a.pass) + '/' + id + '.' + (ext || 'ts');
+    };
+})();

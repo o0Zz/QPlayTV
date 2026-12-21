@@ -1,0 +1,14 @@
+{
+  "name": "qplaytv",
+  "version": "1.9.0",
+  "private": true,
+  "description": "Xtream Codes player for Samsung Tizen TVs",
+  "scripts": {
+    "dev": "node tools/mock-server.js --port 8090",
+    "test": "node tools/e2e.js",
+    "es5": "node tools/es5.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

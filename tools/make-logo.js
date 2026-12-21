@@ -1,0 +1,40 @@
+// Draws the QPlayTV logo with headless Chrome. Run: node tools/make-logo.js
+//   app/icon.png      512x512, the application icon shown by the TV
+//   app/img/logo.png  mark + name on a transparent background, drawn at twice the displayed size (440x120). The mark is the Q of the name.
+// Drawn here, not downloaded: no third-party artwork in the package.
+const puppeteer = require('puppeteer-core');
+const path = require('path');
+
+const DEFS = `<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".5" stop-color="#ec4899"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  <linearGradient id="gt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ec4899"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a31"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient>
+</defs>`;
+
+// The mark on a 120x120 grid: a Q whose bowl holds a play triangle
+const MARK = `<circle cx="56" cy="56" r="38" fill="none" stroke="url(#g)" stroke-width="15"/>
+<line x1="84" y1="84" x2="99" y2="99" stroke="#f59e0b" stroke-width="15" stroke-linecap="round"/>
+<polygon points="46,38 46,74 76,56" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`;
+
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${DEFS}
+<rect width="512" height="512" fill="url(#bg)"/>
+<g transform="translate(76,76) scale(3)">${MARK}</g></svg>`;
+
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="240" viewBox="0 0 440 120">${DEFS}
+${MARK}
+<text x="116" y="82" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="74" font-weight="700" letter-spacing="-1">
+<tspan fill="#ffffff">Play</tspan><tspan fill="url(#gt)" font-weight="400">TV</tspan></text></svg>`;
+
+(async () => {
+    const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new' });
+    const page = await browser.newPage();
+    const shot = async (svg, w, h, file, transparent) => {
+        await page.setViewport({ width: w, height: h });
+        await page.setContent('<body style="margin:0;background:transparent">' + svg + '</body>');
+        await page.screenshot({ path: path.join(__dirname, '..', 'app', file), type: 'png', omitBackground: transparent });
+        console.log('written', file);
+    };
+    await shot(ICON, 512, 512, 'icon.png', false);
+    await shot(LOGO, 880, 240, 'img/logo.png', true);
+    await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
