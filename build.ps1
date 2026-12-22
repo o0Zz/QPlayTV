@@ -1,5 +1,5 @@
 # Builds dist\QPlayTV.wgt from app\ (a .wgt is a zip whose entry names use forward slashes).
-# The package is NOT signed: a TV refuses it as is. Sign it with a Samsung certificate, see NOTES.md.
+# The package is NOT signed: a TV refuses it as is. Sign it with a Samsung certificate, see docs/samsung.md.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem

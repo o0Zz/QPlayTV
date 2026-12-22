@@ -1,0 +1,55 @@
+# Content sources: Xtream Codes and M3U
+
+QPlayTV reads two kinds of playlists. The screens only know `QP.api` (`app/js/core.js`): the same
+interface serves both, and a new kind of source is added there.
+
+## Xtream Codes API
+
+All requests are `GET`, with the credentials in clear in the URL.
+
+| Request | Answer |
+|---|---|
+| `/player_api.php?username=U&password=P` | `{user_info:{auth,status,exp_date,max_connections,active_cons,allowed_output_formats}, server_info}` |
+| `…&action=get_live_categories` / `get_vod_categories` / `get_series_categories` | `[{category_id, category_name, parent_id}]` |
+| `…&action=get_live_streams[&category_id=N]` | `[{num, name, stream_id, stream_icon, epg_channel_id, category_id}]` |
+| `…&action=get_vod_streams[&category_id=N]` | `[{name, stream_id, stream_icon, rating, container_extension, category_id}]` |
+| `…&action=get_series[&category_id=N]` | `[{name, series_id, cover, plot, genre, releaseDate, rating}]` |
+| `…&action=get_vod_info&vod_id=N` | `{info:{plot, genre, cast, director, releasedate, rating, duration_secs, cover_big, backdrop_path:[url]}, movie_data:{container_extension}}` |
+| `…&action=get_series_info&series_id=N` | `{seasons:[], info:{…}, episodes:{"1":[{id, episode_num, title, container_extension, info:{duration_secs}}]}}` |
+| `…&action=get_short_epg&stream_id=N&limit=L` | `{epg_listings:[{title, description, start_timestamp, stop_timestamp}]}`, with `title` and `description` in **base64** UTF-8 |
+| `/live/U/P/<id>.ts` or `.m3u8`, `/movie/U/P/<id>.<ext>`, `/series/U/P/<id>.<ext>` | the stream |
+| `/get.php`, `/xmltv.php` | M3U playlist, full programme guide (not used by QPlayTV) |
+
+How QPlayTV uses it:
+
+- Content is loaded **one category at a time** (`category_id`) and cached in memory. "All" and the
+  search load the full list of the section (timeout raised to 90 s).
+- To list everything, QPlayTV omits `category_id`. Some servers also accept `category_id=*`.
+- `user_info.exp_date` gives the end of the subscription shown on the home screen.
+- Expect 401 for wrong credentials. Some servers answer 429 when the address is blocked after
+  failed logins or when `max_connections` is reached.
+- In a browser, the server must send `access-control-allow-origin`. On a TV the packaged
+  application is not subject to it.
+- Providers often allow a single connection: the preview and the zapping wait a few hundred
+  milliseconds after the last key press, so that ten presses open one connection.
+
+## M3U link
+
+The whole file is downloaded and sorted in memory when the playlist opens (timeout 120 s).
+
+- `group-title` gives the categories.
+- An address containing `/movie/` or ending in a video extension (mp4, mkv…) is a film.
+- `/series/` or a name like "S01 E02" is an episode, grouped by show and by season.
+- Everything else is a live channel.
+- No programme guide and no film details: the file holds none.
+
+Limits:
+
+- A file of several tens of megabytes on an old TV is an unmeasured risk.
+- Entries are identified by their rank in the file: if the file changes, saved playback positions
+  no longer match.
+
+## Test server
+
+`tools/mock-server.js` is a fake Xtream Codes server with fake channels, films and one series, an
+M3U playlist on `/get.php`, and `tools/sample.mp4` as the stream. Account `test` / `test`.

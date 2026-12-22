@@ -1,0 +1,147 @@
+# Architecture
+
+How QPlayTV is built and why. Device specifics are in [samsung.md](samsung.md) and [lg.md](lg.md),
+content sources in [protocol.md](protocol.md).
+
+## What the application does
+
+- **Playlists**: several, of two kinds, Xtream Codes (server, user, password) or M3U link. At
+  start-up: no playlist, the add screen; one, it opens; several, a chooser with the last one
+  preselected. The Playlists screen adds and deletes (Right targets the bin of a row).
+  `app/js/defaults.js` can build one into the package to spare the typing on a remote.
+- **Home**: four tiles, Live / Films / Series / Settings. Under the logo, the playlist name and
+  the end of the subscription (orange under 30 days, red when passed). Next to the clock, a small
+  button that reloads the catalogue.
+- **Live**: channel list with a **video preview** of the focused channel and its programme guide.
+  OK sends that same stream to full screen without reopening it. Back returns to the list while
+  the stream keeps playing in the preview.
+- **Films**: posters, rating, details, resume. **Series**: seasons, episodes, next episode
+  automatically, resume.
+- Pseudo categories: Search, Resume (appears once a position is saved), All.
+- **Player**: pause, seeking (10 s, faster when held), audio tracks, embedded subtitles, automatic
+  reconnection on live (3 tries).
+- **Settings**: playlists, language (French, English), live format (MPEG-TS or HLS), clear
+  positions, exit. Shows the model, firmware and device identifier.
+
+### Remote control
+
+| Key | Browsing | Film or episode | Live |
+|---|---|---|---|
+| Arrows | move | left/right: ±10 s. Up: tracks. Down: show information | up/down: previous/next channel |
+| OK | select | pause / resume | show information, then audio tracks |
+| Back | content, categories, home, then exit | stop | back to the list, the stream goes on in the preview |
+| CH+ / CH- | previous/next page | | next/previous channel |
+| Play, Pause, Stop, Forward, Rewind | | same (forward/rewind: ±60 s) | Stop |
+| Info, Tools, Yellow | | track menu | track menu |
+
+Keyboard in a browser: Escape = Back, space = play/pause, Page Up / Down = CH+ / CH-, I = Info.
+
+## Files
+
+```
+app/                    the application, packed as is for both brands
+  config.xml            Samsung manifest
+  appinfo.json          LG manifest
+  index.html            every screen
+  css/app.css           absolute layout in 1920x1080
+  js/version.js         QP.version, written by tools/set-version.js
+  js/defaults.js        built-in playlist (empty by default)
+  js/core.js            utilities, storage, playback positions, playlists, QP.api
+  js/i18n.js            French and English texts, QP.t('key')
+  js/icons.js           QP.icon('name', size), Material Icons font
+  js/platform/          what changes from one device to the next
+    platform.js         QP.Platform, QP.PlayerEngine, QP.KEY, QP.platforms
+    engine-html.js      QP.HtmlVideoEngine: <video> (PC, LG)
+    tizen.js            Samsung: remote keys, AVPlay engine
+    webos.js            LG: remote keys, HLS by default
+    browser.js          PC: keyboard
+  js/player.js          QP.player: what every engine shares
+  js/app.js             virtual grid, screens, navigation
+  fonts/, img/          icon font, background, logo, icons
+tools/
+  mock-server.js        fake Xtream server, also serves app/
+  e2e.js                end to end test in headless Chrome, with a fake Samsung and a fake LG
+  es5.js                checks that app/js is valid ES5
+  set-version.js        writes the version everywhere
+  make-logo.js, make-bg.js, make-font.sh    redraw the artwork
+build.ps1               Samsung package, not signed
+.github/workflows/ci.yml   checks, packages, release on a tag
+```
+
+## Design choices
+
+### One code for TVs from 2015 to today
+
+- **ES5, no library, no build step.** Forbidden: `let`/`const`, arrow functions, `Promise`,
+  `fetch`, template strings, `Object.assign`, `Array.find`/`includes`. `npm run es5` checks it.
+- **CSS without flexbox or grid.** Everything is absolutely positioned on a 1920x1080 canvas.
+  `#app` is scaled with `transform: scale()` for other sizes (HD TVs, browser windows).
+- **Virtual grid (`VGrid`).** Only the visible cells exist in the DOM, so a category of several
+  thousand entries stays smooth on an old TV.
+
+### Platform layer
+
+`app.js` and `player.js` name no brand. Screens receive logical keys (`QP.KEY.BACK`…); each
+platform gives its table from key code to key name, how to exit, device information, and which
+player engine to use.
+
+Adding a device: one file that inherits from `QP.Platform` (`QP.inherit`), registers with
+`QP.platforms.register`, and gets a `<script>` line in `index.html` before `browser.js`. The first
+platform whose `detect()` answers yes wins; `browser.js` accepts everything. A player engine
+inherits from `QP.PlayerEngine`; its `setRect` must move the picture **without reopening the
+stream**.
+
+### Fast zapping
+
+This is the first requirement of the project.
+
+- **One stream, two presentations.** The video layer sits under every screen. In the Live section,
+  four mask pieces (`.pvm`) paint the screen except a 600x338 window at (1280,136), through which
+  the video shows. `PV_RECT` in `app.js` and the `.pvm` rules in `app.css` must stay equal.
+- `QP.player.setRect()` moves the picture and `setCallbacks()` changes its owner: the preview and
+  the full screen hand the stream to each other without `stop` or `open`. This is what makes OK
+  and Back instant.
+- A generation counter in `player.js` drops the events of a stream that was replaced.
+- The preview waits 300 ms (`PV_DELAY`) and full screen zapping 400 ms after the last key press
+  before opening a stream. These are settings to measure on a real TV, not validated values.
+- A preview that fails is not retried; OK then starts normal playback with its 3 tries.
+- Nothing blocks the zapping path: the programme guide and images load afterwards.
+
+### Storage
+
+`localStorage`, keys `qp.playlists`, `qp.playlist` (last opened), `qp.lang`, `qp.liveFmt`,
+`qp.resume.<playlist id>`. Keys of older versions (`oz.*`) are carried over at start-up.
+
+Playback positions: 100 titles at most, saved every 10 s, on exit and when the TV sends the
+application to the background. Nothing under 30 s; cleared beyond 95 %.
+
+A playlist that fails to open leaves the previous one active.
+
+### Interface
+
+- Text fields are real `<input>` elements that take the focus on OK, which opens the TV keyboard.
+- Every text goes through `QP.t('key')` and exists in French and English.
+- **Icons**: a subset of Google's Material Icons with the glyphs in use
+  (`app/fonts/material-icons.otf`, 3 KB). `tools/make-font.sh` rebuilds it from a local Flutter
+  SDK when an icon is added. The licence file must stay in the package.
+- **Background and logo** are drawn by `tools/make-bg.js` and `tools/make-logo.js` (SVG rendered
+  by Chrome, no third-party artwork). The four sections take their colour from the logo; blue is
+  the focus colour.
+- The play/pause symbol is drawn in CSS: the symbol fonts of old models are not known.
+
+## Version and release
+
+One version number, written by `tools/set-version.js` in `app/js/version.js`, `app/config.xml`,
+`app/appinfo.json` and `package.json`. The CI takes it from the git tag `vX.Y.Z`, runs the checks,
+builds both packages and publishes a release.
+
+## Ideas not done
+
+- A remote loader, so that fixes do not need a new install (see [samsung.md](samsung.md)).
+- Favourites, channel number on the numeric pad, last channel watched.
+- Entering the playlist from a phone with a QR code, without an external web site. A TV web
+  application cannot open a port: it needs either a device service or a small page hosted on the
+  local network that the TV polls.
+- Programme guide for M3U playlists (XMLTV file, large), and a guide in grid form.
+- External subtitles (`.srt`), and subtitles on LG.
+- One file per screen instead of a single `app.js`.

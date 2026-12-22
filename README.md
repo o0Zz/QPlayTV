@@ -45,14 +45,6 @@ QPlayTV asks for nothing: add your Xtream Codes server or your M3U link and watc
 
 Screenshots show the demo data of the test server.
 
-## Project status
-
-QPlayTV is young. It is tested automatically in Chrome on a PC, against the test server of this
-repository. **It has not been run on a real TV yet**, Samsung or LG: the install steps below come
-from the documentation of the manufacturers and of the install tools. The LG version is a first
-draft, see [Known limits on LG](#known-limits-on-lg). Feedback from real TVs is welcome in the
-[issues](https://github.com/o0Zz/QPlayTV/issues).
-
 QPlayTV is a player. It comes with no channels and no content: you bring your own server or playlist.
 
 ## Install
@@ -197,7 +189,16 @@ A new device is one file that inherits from `QP.Platform`, registers itself, and
 `<script>` line in `app/index.html` before `browser.js`. The screens do not change.
 
 The code is ES5 only, with no runtime dependency, because TVs from 2015 and 2016 run an old
-WebKit. `NOTES.md` (in French) holds the detailed project notes.
+WebKit.
+
+## Documentation
+
+| | |
+|---|---|
+| [Samsung](docs/samsung.md) | Tizen, the store, developer mode, certificates, what to check on a TV |
+| [LG](docs/lg.md) | webOS, developer mode, the LG store, limits |
+| [Content sources](docs/protocol.md) | Xtream Codes API and M3U |
+| [Architecture](docs/architecture.md) | files, design choices, remote control keys |
 
 ## Icons
 
