@@ -174,6 +174,10 @@ QPlayTV ships no channels. It plays what you give it:
 - **Demo playlist.** On the "Add a playlist" screen, set the type to "Demo (free content)": four
   open films of the Blender Foundation (Creative Commons licence) and one test stream. No server
   needed. Good for a first try.
+- **Free-TV USA.** Same screen, type "Free-TV USA": about thirty free American channels (news,
+  business, classic TV). The list is kept by the [Free-TV/IPTV](https://github.com/Free-TV/IPTV)
+  project and downloaded from GitHub each time, so it stays current. QPlayTV does not check the
+  rights of each channel, and some only work in the United States.
 - **Your own library.** Films, series and recordings you own, served on your home network by an
   Xtream Codes compatible server or listed in an M3U file. The TV reads them straight from your
   server.

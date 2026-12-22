@@ -31,7 +31,8 @@ var QP = window.QP || {};
             'pl.choose': 'Playlists',
             'pl.add': 'Ajouter une playlist',
             'pl.hint': 'OK ouvrir · ▶ supprimer · RETOUR revenir',
-            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'Lien M3U', 'pl.demo': 'Démo (contenu libre)',
+            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'Lien M3U', 'pl.demo': 'Démo (contenu libre)', 'pl.freetv': 'Free-TV USA',
+            'add.freetv.note': 'Chaînes américaines gratuites, liste tenue par le projet Free-TV/IPTV et téléchargée depuis GitHub. Des chaînes peuvent ne pas marcher hors des États-Unis.',
             'add.demo.note': 'Films libres de la Blender Foundation (licence Creative Commons), pour essayer l\'application sans serveur.',
             'pl.nogroup': 'Sans catégorie',
 
@@ -114,7 +115,8 @@ var QP = window.QP || {};
             'pl.choose': 'Playlists',
             'pl.add': 'Add a playlist',
             'pl.hint': 'OK open · ▶ delete · BACK go back',
-            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'M3U link', 'pl.demo': 'Demo (free content)',
+            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'M3U link', 'pl.demo': 'Demo (free content)', 'pl.freetv': 'Free-TV USA',
+            'add.freetv.note': 'Free American channels, a list kept by the Free-TV/IPTV project and downloaded from GitHub. Some channels may not work outside the United States.',
             'add.demo.note': 'Open films of the Blender Foundation (Creative Commons licence), to try the application without a server.',
             'pl.nogroup': 'Uncategorised',
 

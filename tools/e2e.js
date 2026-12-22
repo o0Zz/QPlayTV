@@ -39,6 +39,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await key('Enter');
     check('type switched to the demo: no field left', /mo/.test(await txt('#f-type')) && await page.$eval('#fw-url', e => e.offsetHeight) === 0 && /Blender/.test(await txt('#login-note')));
     await key('Enter');
+    check('type switched to Free-TV USA', /Free-TV USA/.test(await txt('#f-type')) && /Free-TV\/IPTV/.test(await txt('#login-note')));
+    await key('Enter');
     check('type back to Xtream', /Xtream/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) > 0);
 
     // wrong password
@@ -290,6 +292,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const demo = await browser.newPage();
     await demo.evaluateOnNewDocument(() => { localStorage.clear(); localStorage.setItem('qp.lang', '"en"'); });
     await demo.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
+    await demo.keyboard.press('ArrowLeft'); await sleep(100);
+    check('Free-TV preset points to the project on GitHub', await demo.evaluate(() => /^https:\/\/raw\.githubusercontent\.com\/Free-TV\/IPTV\//.test(QP.presets.freetv.url)));
     await demo.keyboard.press('ArrowLeft'); await sleep(100);
     await demo.keyboard.press('ArrowDown'); await sleep(100);
     await demo.keyboard.press('Enter'); await sleep(600);

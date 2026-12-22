@@ -57,6 +57,12 @@ Archive, and one public HLS test stream. It is stored like an M3U playlist whose
 `demo:` (`QP.api.DEMO_URL`); `core.js` answers that address from memory, without a request.
 It also gives a store reviewer something legal to play.
 
+`QP.presets`, in the same file, lists the ready-made playlists offered on the add screen: the demo
+and **Free-TV USA**, which is an ordinary M3U playlist whose address is `playlist_usa.m3u8` of the
+Free-TV/IPTV project on GitHub. The file is not copied into this repository: the TV downloads it
+when the playlist opens. A new preset is one line in `QP.presets`, its name and note in
+`i18n.js`, and its row list in `LG_ROWS` / `LG_TYPES` (`app.js`).
+
 ## Test server
 
 `tools/mock-server.js` is a fake Xtream Codes server with fake channels, films and one series, an

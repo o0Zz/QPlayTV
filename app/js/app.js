@@ -291,8 +291,8 @@
 
     // ================================================================ add a playlist
     var LG = { idx: 0, busy: false, type: 'xtream', rows: [] };
-    var LG_ROWS = { xtream: ['type', 'name', 'url', 'user', 'pass', 'go'], m3u: ['type', 'name', 'url', 'go'], demo: ['type', 'go'] };
-    var LG_TYPES = ['xtream', 'm3u', 'demo'];
+    var LG_ROWS = { xtream: ['type', 'name', 'url', 'user', 'pass', 'go'], m3u: ['type', 'name', 'url', 'go'], demo: ['type', 'go'], freetv: ['type', 'go'] };
+    var LG_TYPES = ['xtream', 'm3u', 'demo', 'freetv'];
 
     function loginTexts() {
         $('login-sub').innerHTML = U.esc(T('add.title'));
@@ -303,7 +303,7 @@
         $('fl-pass').innerHTML = U.esc(T('add.pass'));
         $('f-go').innerHTML = Icon('add', 34) + U.esc(T('add.go'));
         $('f-type').innerHTML = U.esc(T('pl.' + LG.type));
-        $('login-note').innerHTML = U.esc(T('add.demo.note'));
+        $('login-note').innerHTML = QP.presets[LG.type] ? U.esc(T('add.' + LG.type + '.note')) : '';
         $('f-url').placeholder = LG.type === 'm3u' ? 'http://192.168.1.10/playlist.m3u' : 'http://192.168.1.10:8081';
     }
 
@@ -326,8 +326,8 @@
     function loginSubmit() {
         var p = { type: LG.type, name: U.trim($('f-name').value), url: U.trim($('f-url').value) };
         if (LG.busy) { return; }
-        if (p.type === 'demo') {
-            p = { type: 'm3u', name: T('pl.demo'), url: Api.DEMO_URL };
+        if (QP.presets[p.type]) { // a ready-made playlist: nothing to type
+            p = { type: 'm3u', name: T(QP.presets[p.type].name), url: QP.presets[p.type].url };
         } else if (p.type === 'm3u') {
             if (!p.url) { return loginMsg(T('add.missing.m3u')); }
             if (!/^https?:\/\//i.test(p.url)) { p.url = 'http://' + p.url; }

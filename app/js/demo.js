@@ -17,3 +17,11 @@ QP.demoPlaylist = [
     '#EXTINF:-1 group-title="Blender open films",Cosmos Laundromat - First Cycle (2015)',
     'https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4'
 ].join('\n');
+
+// Ready-made playlists offered on the "add a playlist" screen, next to Xtream Codes and M3U link.
+// "freetv" is not copied here: the TV downloads the list from the Free-TV/IPTV project each time, so it
+// stays up to date. That project lists free-to-air channels; QPlayTV does not check the rights of each one.
+QP.presets = {
+    demo: { name: 'pl.demo', url: 'demo:' },
+    freetv: { name: 'pl.freetv', url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_usa.m3u8' }
+};
