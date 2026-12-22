@@ -8,7 +8,11 @@ const path = require('path');
 const fs = require('fs');
 const OUT = path.join(__dirname, '..', 'dist', 'e2e');
 fs.mkdirSync(OUT, { recursive: true });
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Pauses are written for a slow machine. E2E_PACE scales the short ones (interface reactions): 1 on the CI,
+// 0.5 by default on a PC. Pauses of 700 ms and more wait for video or network and keep their length.
+const PACE = parseFloat(process.env.E2E_PACE || (process.env.CI ? '1' : '0.5'));
+const sleep = ms => new Promise(r => setTimeout(r, ms < 700 ? Math.max(20, ms * PACE) : ms));
+const T0 = Date.now();
 
 (async () => {
     const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: [...(process.env.CI ? ['--no-sandbox'] : []), '--autoplay-policy=no-user-gesture-required', '--window-size=1920,1080'] });
@@ -19,7 +23,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     page.on('console', m => { if (m.type() === 'error' && !/webapis|missing\.jpg|404/.test(m.text() + m.location().url)) errors.push('CONSOLE ' + m.text() + ' ' + m.location().url); });
 
     let n = 0;
-    const shot = async name => { n++; await page.screenshot({ path: path.join(OUT, String(n).padStart(2, '0') + '-' + name + '.png') }); };
+    // Screenshots cost 6 s a run: taken on the CI (kept when a run fails) or with E2E_SHOTS=1
+    const SHOTS = process.env.E2E_SHOTS ? process.env.E2E_SHOTS !== '0' : !!process.env.CI;
+    const shot = async name => { n++; if (!SHOTS) { return; } await page.screenshot({ path: path.join(OUT, String(n).padStart(2, '0') + '-' + name + '.png') }); };
     const key = async (k, times = 1, wait = 60) => { for (let i = 0; i < times; i++) { await page.keyboard.press(k); await sleep(wait); } };
     const txt = sel => page.$eval(sel, e => e.innerText);
     let failed = 0;
@@ -298,7 +304,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check('Free-TV button focused, with its note', await demo.evaluate(() => document.getElementById('f-freetv').className === 'btn focus' && /Free-TV\/IPTV/.test(document.getElementById('login-note').innerText)));
     await demo.keyboard.press('ArrowLeft'); await sleep(100);
     check('demo button focused, with its note', await demo.evaluate(() => document.getElementById('f-demo').className === 'btn focus' && /Blender/.test(document.getElementById('login-note').innerText)));
-    await demo.screenshot({ path: path.join(OUT, 'add-buttons.png') });
+    if (SHOTS) { await demo.screenshot({ path: path.join(OUT, 'add-buttons.png') }); }
     await demo.keyboard.press('Enter'); await sleep(600);
     check('demo playlist opens without a server', await demo.$eval('.screen.active', e => e.id) === 's-home' && /Free movies/.test(await demo.$eval('#h-info', e => e.innerText)));
     check('demo playlist: 1 live stream and 4 films, all https', await demo.evaluate(() => new Promise(done => {
@@ -354,5 +360,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     console.log(errors.length ? errors.join('\n') : 'NO PAGE ERRORS');
     await browser.close();
+    console.log('done in ' + Math.round((Date.now() - T0) / 1000) + ' s');
     if (failed || errors.some(e => !/401/.test(e))) { console.log(failed + ' FAILED'); process.exit(1); }
 })().catch(e => { console.error('SCRIPT ERROR', e); process.exit(1); });

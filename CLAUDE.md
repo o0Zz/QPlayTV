@@ -34,7 +34,9 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 ## Commandes
 
 - `npm run dev` : faux serveur Xtream + application sur `http://localhost:8090` (`test` / `test`).
-- `npm test` : test de bout en bout, Chrome sans fenêtre. Le faux serveur doit tourner.
+- `npm test` : test de bout en bout, Chrome sans fenêtre, environ 1 min. Le faux serveur doit tourner.
+  Le lancer une seule fois, à la fin d'un changement ; pour un contrôle visuel, une capture d'un seul
+  écran suffit. `E2E_SHOTS=1` garde les captures dans `dist\e2e`.
 - `npm run es5` : vérifie que `app/js` est de l'ES5 valide.
 - `.\build.ps1` : paquet Samsung `dist\QPlayTV.wgt`, non signé. `npm run build:lg` : paquet LG.
 - Version : `node tools/set-version.js X.Y.Z`. Elle vient du tag git, ne pas l'augmenter à chaque
