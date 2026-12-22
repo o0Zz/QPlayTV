@@ -55,7 +55,13 @@ html.playing, html.playing body { background: transparent; }
 /* on the line of the Add button, so that the free content block below does not move */
 #login-msg { display: inline-block; vertical-align: middle; width: 600px; color: #f0883e; font-size: 26px; }
 #f-type { font-size: 32px; }
-.m3u #fw-user, .m3u #fw-pass { display: none; }
+.m3u #fw-user, .m3u #fw-pass, .m3u #fw-server, .xtream #fw-url { display: none; }
+/* server: protocol, address and port side by side, 200 + 12 + 496 + 12 + 180 = 900 */
+#fw-server .field { display: inline-block; vertical-align: top; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#fw-proto { width: 200px; margin-right: 12px; }
+#fw-host { width: 496px; margin-right: 12px; }
+#fw-port { width: 180px; }
+#f-proto { font-size: 32px; line-height: 38px; }
 /* ready-made playlists: under the form, behind a line, so that they read as another way in */
 #login-free { margin-top: 30px; padding-top: 22px; border-top: 2px solid #2c2c31; }
 #fl-free { font-size: 26px; color: #96969c; margin-bottom: 18px; }

@@ -345,6 +345,28 @@ var QP = window.QP || {};
         return url.replace(/\/+$/, '');
     };
 
+    // Server address from the three fields of the add screen. An empty port is the default one of the
+    // protocol (80 for http, 443 for https). An address typed or pasted whole ("https://host:8443/") wins.
+    Api.buildUrl = function (proto, host, port) {
+        var m;
+        host = String(host || '').replace(/^\s+|\s+$/g, '');
+        port = String(port || '').replace(/[^0-9]/g, '');
+        m = /^(https?):\/\//i.exec(host);
+        if (m) {
+            proto = m[1].toLowerCase();
+            host = host.substring(m[0].length);
+        }
+        host = host.replace(/\/.*$/, '');
+        m = /:(\d+)$/.exec(host);
+        if (m) {
+            port = m[1];
+            host = host.substring(0, host.length - m[0].length);
+        }
+        if (!host) { return ''; }
+        if (port === (proto === 'https' ? '443' : '80')) { port = ''; }
+        return proto + '://' + host + (port ? ':' + port : '');
+    };
+
     Api.setAccount = function (account) {
         Api.account = account;
         Api.cache = {};

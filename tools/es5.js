@@ -1,5 +1,5 @@
 // Checks that every script of the application is valid ES5 (the 2015-2016 TVs run nothing newer).
-const { execFileSync } = require('child_process');
+const acorn = require('acorn');
 const fs = require('fs');
 const path = require('path');
 
@@ -15,10 +15,10 @@ const files = [];
 let bad = 0;
 files.forEach(f => {
     try {
-        execFileSync('npx', ['-y', 'acorn@8', '--ecma5', '--silent', f], { stdio: 'pipe', shell: true });
+        acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 5 });
     } catch (e) {
         bad++;
-        console.error('NOT ES5: ' + path.relative(root, f) + '\n' + String(e.stderr || e.message).trim());
+        console.error('NOT ES5: ' + path.relative(root, f) + ': ' + e.message);
     }
 });
 console.log(files.length + ' files checked, ' + bad + ' not ES5');

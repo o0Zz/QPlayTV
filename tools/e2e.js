@@ -45,6 +45,20 @@ const T0 = Date.now();
     await key('Enter');
     check('type back to Xtream', /Xtream/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) > 0);
 
+    // server: protocol, address and port are three fields, the port defaults to the one of the protocol
+    check('server address built from its parts', await page.evaluate(() => {
+        var b = QP.api.buildUrl;
+        return b('http', 'box.lan', '') === 'http://box.lan' && b('http', 'box.lan', '80') === 'http://box.lan' && b('http', ' box.lan ', '8081') === 'http://box.lan:8081' &&
+            b('https', 'box.lan', '') === 'https://box.lan' && b('https', 'box.lan', '443') === 'https://box.lan' && b('https', 'box.lan', '8443') === 'https://box.lan:8443' &&
+            b('http', 'https://box.lan:8443/player_api.php', '') === 'https://box.lan:8443' && b('http', 'box.lan:8081', '') === 'http://box.lan:8081' && b('http', '', '80') === '';
+    }));
+    await key('ArrowDown', 2);
+    check('server row: address focused, port shows 80', await page.evaluate(() => /focus/.test(document.getElementById('fw-host').className) && document.getElementById('f-port').placeholder === '80' && document.getElementById('f-proto').innerText === 'http://'));
+    await key('ArrowLeft'); await key('Enter');
+    check('protocol switched to https, port shows 443', await page.evaluate(() => /focus/.test(document.getElementById('fw-proto').className) && document.getElementById('f-proto').innerText === 'https://' && document.getElementById('f-port').placeholder === '443'));
+    await key('Enter'); await key('ArrowRight');
+    await key('ArrowUp', 2);
+
     // wrong password
     await key('ArrowDown', 2);
     await key('Enter'); await page.keyboard.type('localhost:8090');
