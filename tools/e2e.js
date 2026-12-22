@@ -283,6 +283,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await old.evaluate(() => localStorage.clear());
     await old.close();
 
+    check('favicon served', await page.evaluate(() => fetch(document.querySelector('link[rel=icon]').href).then(r => r.ok && /png/.test(r.headers.get('content-type')))));
     check('browser platform on a PC', await page.evaluate(() => QP.platforms.current().name) === 'browser');
     const device = async fake => {
         const p = await browser.newPage();
