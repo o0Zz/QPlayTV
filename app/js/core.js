@@ -280,6 +280,9 @@ var QP = window.QP || {};
     // ---------------------------------------------------------------- catalogue (Xtream Codes API or M3U file)
     var Api = QP.api = { account: null, cache: {}, m3u: null, info: null };
 
+    // Address of the built-in demo playlist (js/demo.js), stored like any M3U link
+    Api.DEMO_URL = 'demo:';
+
     function isM3u() { return Api.account && Api.account.type === 'm3u'; }
 
     function get(url, timeoutMs, cb) {
@@ -290,6 +293,12 @@ var QP = window.QP || {};
             done = true;
             clearTimeout(timer);
             cb(err, text);
+        }
+
+        // The demo playlist is inside the package: no request
+        if (url === Api.DEMO_URL) {
+            setTimeout(function () { finish(null, QP.demoPlaylist || ''); }, 0);
+            return;
         }
 
         timer = setTimeout(function () {

@@ -49,6 +49,14 @@ Limits:
 - Entries are identified by their rank in the file: if the file changes, saved playback positions
   no longer match.
 
+## Demo playlist
+
+`app/js/demo.js` holds a small M3U text built into the package (`QP.demoPlaylist`): open films of
+the Blender Foundation under a Creative Commons Attribution licence, hosted by the Internet
+Archive, and one public HLS test stream. It is stored like an M3U playlist whose address is
+`demo:` (`QP.api.DEMO_URL`); `core.js` answers that address from memory, without a request.
+It also gives a store reviewer something legal to play.
+
 ## Test server
 
 `tools/mock-server.js` is a fake Xtream Codes server with fake channels, films and one series, an

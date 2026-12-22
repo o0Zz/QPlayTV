@@ -37,6 +37,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await key('Enter');
     check('type switched to M3U', /M3U/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) === 0);
     await key('Enter');
+    check('type switched to the demo: no field left', /mo/.test(await txt('#f-type')) && await page.$eval('#fw-url', e => e.offsetHeight) === 0 && /Blender/.test(await txt('#login-note')));
+    await key('Enter');
     check('type back to Xtream', /Xtream/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) > 0);
 
     // wrong password
@@ -284,6 +286,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await old.close();
 
     check('favicon served', await page.evaluate(() => fetch(document.querySelector('link[rel=icon]').href).then(r => r.ok && /png/.test(r.headers.get('content-type')))));
+    // built-in demo playlist: no server, no request for the list
+    const demo = await browser.newPage();
+    await demo.evaluateOnNewDocument(() => { localStorage.clear(); localStorage.setItem('qp.lang', '"en"'); });
+    await demo.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
+    await demo.keyboard.press('ArrowLeft'); await sleep(100);
+    await demo.keyboard.press('ArrowDown'); await sleep(100);
+    await demo.keyboard.press('Enter'); await sleep(600);
+    check('demo playlist opens without a server', await demo.$eval('.screen.active', e => e.id) === 's-home' && /Demo/.test(await demo.$eval('#h-info', e => e.innerText)));
+    check('demo playlist: 1 live stream and 4 films, all https', await demo.evaluate(() => new Promise(done => {
+        QP.api.streams('live', null, function (e1, live) { QP.api.streams('vod', null, function (e2, vod) {
+            done(live.length === 1 && vod.length === 4 && QP.demoPlaylist.split('\n').filter(function (l) { return l.charAt(0) !== '#'; }).every(function (l) { return /^https:\/\//.test(l); }));
+        }); });
+    })));
+    await demo.evaluate(() => localStorage.clear());
+    await demo.close();
+
     check('browser platform on a PC', await page.evaluate(() => QP.platforms.current().name) === 'browser');
     const device = async fake => {
         const p = await browser.newPage();

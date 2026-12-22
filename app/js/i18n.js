@@ -31,7 +31,8 @@ var QP = window.QP || {};
             'pl.choose': 'Playlists',
             'pl.add': 'Ajouter une playlist',
             'pl.hint': 'OK ouvrir · ▶ supprimer · RETOUR revenir',
-            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'Lien M3U',
+            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'Lien M3U', 'pl.demo': 'Démo (contenu libre)',
+            'add.demo.note': 'Films libres de la Blender Foundation (licence Creative Commons), pour essayer l\'application sans serveur.',
             'pl.nogroup': 'Sans catégorie',
 
             'add.title': 'Ajouter une playlist',
@@ -113,7 +114,8 @@ var QP = window.QP || {};
             'pl.choose': 'Playlists',
             'pl.add': 'Add a playlist',
             'pl.hint': 'OK open · ▶ delete · BACK go back',
-            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'M3U link',
+            'pl.xtream': 'Xtream Codes', 'pl.m3u': 'M3U link', 'pl.demo': 'Demo (free content)',
+            'add.demo.note': 'Open films of the Blender Foundation (Creative Commons licence), to try the application without a server.',
             'pl.nogroup': 'Uncategorised',
 
             'add.title': 'Add a playlist',

@@ -55,6 +55,9 @@ html.playing, html.playing body { background: transparent; }
 #login-msg { margin-top: 24px; min-height: 40px; color: #f0883e; }
 #f-type { font-size: 32px; }
 .m3u #fw-user, .m3u #fw-pass { display: none; }
+.demo #fw-name, .demo #fw-url, .demo #fw-user, .demo #fw-pass { display: none; }
+#login-note { font-size: 28px; color: #96969c; margin: 0 0 26px 0; display: none; }
+.demo #login-note { display: block; }
 .hint { position: absolute; left: 0; bottom: 40px; width: 1920px; text-align: center; font-size: 24px; color: #96969c; }
 
 /* ---------- playlists ---------- */

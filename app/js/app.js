@@ -291,7 +291,8 @@
 
     // ================================================================ add a playlist
     var LG = { idx: 0, busy: false, type: 'xtream', rows: [] };
-    var LG_ROWS = { xtream: ['type', 'name', 'url', 'user', 'pass', 'go'], m3u: ['type', 'name', 'url', 'go'] };
+    var LG_ROWS = { xtream: ['type', 'name', 'url', 'user', 'pass', 'go'], m3u: ['type', 'name', 'url', 'go'], demo: ['type', 'go'] };
+    var LG_TYPES = ['xtream', 'm3u', 'demo'];
 
     function loginTexts() {
         $('login-sub').innerHTML = U.esc(T('add.title'));
@@ -302,6 +303,7 @@
         $('fl-pass').innerHTML = U.esc(T('add.pass'));
         $('f-go').innerHTML = Icon('add', 34) + U.esc(T('add.go'));
         $('f-type').innerHTML = U.esc(T('pl.' + LG.type));
+        $('login-note').innerHTML = U.esc(T('add.demo.note'));
         $('f-url').placeholder = LG.type === 'm3u' ? 'http://192.168.1.10/playlist.m3u' : 'http://192.168.1.10:8081';
     }
 
@@ -309,7 +311,8 @@
         var all = LG_ROWS.xtream, i, row, active = document.activeElement;
         LG.rows = LG_ROWS[LG.type];
         LG.idx = Math.min(LG.idx, LG.rows.length - 1);
-        if (LG.type === 'm3u') { screens.login.el.classList.add('m3u'); } else { screens.login.el.classList.remove('m3u'); }
+        for (i = 0; i < LG_TYPES.length; i++) { screens.login.el.classList.remove(LG_TYPES[i]); }
+        screens.login.el.classList.add(LG.type);
         for (i = 0; i < all.length; i++) {
             row = all[i];
             if (row === 'go') { continue; }
@@ -323,7 +326,9 @@
     function loginSubmit() {
         var p = { type: LG.type, name: U.trim($('f-name').value), url: U.trim($('f-url').value) };
         if (LG.busy) { return; }
-        if (p.type === 'm3u') {
+        if (p.type === 'demo') {
+            p = { type: 'm3u', name: T('pl.demo'), url: Api.DEMO_URL };
+        } else if (p.type === 'm3u') {
             if (!p.url) { return loginMsg(T('add.missing.m3u')); }
             if (!/^https?:\/\//i.test(p.url)) { p.url = 'http://' + p.url; }
         } else {
@@ -381,7 +386,7 @@
             } else if (k === K.DOWN) {
                 LG.idx = Math.min(last, LG.idx + 1);
             } else if (row === 'type' && (k === K.ENTER || k === K.LEFT || k === K.RIGHT)) {
-                if (!LG.busy) { LG.type = LG.type === 'xtream' ? 'm3u' : 'xtream'; }
+                if (!LG.busy) { LG.type = LG_TYPES[(LG_TYPES.indexOf(LG.type) + (k === K.LEFT ? LG_TYPES.length - 1 : 1)) % LG_TYPES.length]; }
                 loginTexts();
             } else if (k === K.ENTER) {
                 if (row === 'go') { loginSubmit(); } else { $('f-' + row).focus(); }

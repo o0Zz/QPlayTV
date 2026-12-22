@@ -167,6 +167,25 @@ git push origin v1.2.3
 
 Every push to `main` runs the same checks and keeps the packages as a build artifact.
 
+## What to watch
+
+QPlayTV ships no channels. It plays what you give it:
+
+- **Demo playlist.** On the "Add a playlist" screen, set the type to "Demo (free content)": four
+  open films of the Blender Foundation (Creative Commons licence) and one test stream. No server
+  needed. Good for a first try.
+- **Your own library.** Films, series and recordings you own, served on your home network by an
+  Xtream Codes compatible server or listed in an M3U file. The TV reads them straight from your
+  server.
+- **Free, ad-supported TV.** Services such as Pluto TV, Samsung TV Plus or Plex offer free
+  channels. M3U lists of their channels exist, but they are made by volunteers, not by the
+  services, and they break often. The official apps of these services are the reliable way.
+- **Your TV provider.** Some internet providers and broadcasters give their subscribers an M3U
+  link or an Xtream account.
+
+Community lists of "publicly available" channels (iptv-org and similar) are not checked for
+rights: a stream that is reachable is not always licensed. You are responsible for what you load.
+
 ## Prefill the playlist
 
 To spare the family the typing with a remote, fill `app/js/defaults.js` before building. The
