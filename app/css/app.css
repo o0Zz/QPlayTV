@@ -44,20 +44,22 @@ html.playing, html.playing body { background: transparent; }
 .vg.focused .cur > div { background: #2f81f7; border-color: #fff; color: #fff; }
 
 /* ---------- login ---------- */
-.login-box { position: absolute; left: 510px; top: 60px; width: 900px; }
+.login-box { position: absolute; left: 510px; top: 24px; width: 900px; }
 .login-title { display: block; width: 367px; height: 100px; margin-left: -8px; }
-.login-sub { color: #96969c; margin-bottom: 24px; }
-.field { margin-bottom: 16px; padding: 10px 20px; border-radius: 10px; border: 3px solid transparent; background: #18181b; }
+.login-sub { color: #96969c; margin-bottom: 16px; }
+.field { margin-bottom: 12px; padding: 8px 20px; border-radius: 10px; border: 3px solid transparent; background: #18181b; }
 .field label { display: block; font-size: 22px; color: #96969c; margin-bottom: 6px; }
 .field input { width: 100%; background: transparent; border: 0; outline: 0; color: #ececf0; font-size: 32px; font-family: inherit; }
 .field.focus { border-color: #2f81f7; }
 .field.edit { border-color: #fff; background: #232327; }
-#login-msg { margin-top: 24px; min-height: 40px; color: #f0883e; }
+/* on the line of the Add button, so that the free content block below does not move */
+#login-msg { display: inline-block; vertical-align: middle; width: 600px; color: #f0883e; font-size: 26px; }
 #f-type { font-size: 32px; }
 .m3u #fw-user, .m3u #fw-pass { display: none; }
-.demo #fw-name, .demo #fw-url, .demo #fw-user, .demo #fw-pass, .freetv #fw-name, .freetv #fw-url, .freetv #fw-user, .freetv #fw-pass { display: none; }
-#login-note { font-size: 28px; color: #96969c; margin: 0 0 26px 0; display: none; }
-.demo #login-note, .freetv #login-note { display: block; }
+/* ready-made playlists: under the form, behind a line, so that they read as another way in */
+#login-free { margin-top: 30px; padding-top: 22px; border-top: 2px solid #2c2c31; }
+#fl-free { font-size: 26px; color: #96969c; margin-bottom: 18px; }
+#login-note { font-size: 24px; color: #96969c; margin-top: 16px; height: 30px; white-space: nowrap; }
 .hint { position: absolute; left: 0; bottom: 40px; width: 1920px; text-align: center; font-size: 24px; color: #96969c; }
 
 /* ---------- playlists ---------- */

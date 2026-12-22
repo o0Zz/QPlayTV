@@ -37,10 +37,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await key('Enter');
     check('type switched to M3U', /M3U/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) === 0);
     await key('Enter');
-    check('type switched to the demo: no field left', /mo/.test(await txt('#f-type')) && await page.$eval('#fw-url', e => e.offsetHeight) === 0 && /Blender/.test(await txt('#login-note')));
-    await key('Enter');
-    check('type switched to Free-TV USA', /Free-TV USA/.test(await txt('#f-type')) && /Free-TV\/IPTV/.test(await txt('#login-note')));
-    await key('Enter');
     check('type back to Xtream', /Xtream/.test(await txt('#f-type')) && await page.$eval('#fw-user', e => e.offsetHeight) > 0);
 
     // wrong password
@@ -75,8 +71,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check('epg shown', /mission n°1/.test(await txt('#epg')));
     const vid = () => page.$eval('#html-player', v => ({ src: v.src, w: v.offsetWidth, shown: v.style.display !== 'none', t: v.currentTime, loads: window.__loads }));
     await page.evaluate(() => { window.__loads = 0; document.getElementById('html-player').addEventListener('loadstart', () => { window.__loads++; }); });
+    // the picture starts when the machine lets it: wait for it instead of a fixed delay
+    const playing = async () => { for (let i = 0; i < 30 && !((await vid()).t > 0); i++) { await sleep(200); } return vid(); };
     await sleep(800);
-    let v = await vid();
+    let v = await playing();
     check('preview plays the focused channel in the window', v.shown && v.w === 600 && /\/live\//.test(v.src) && v.t > 0);
     await shot('live-scrolled');
     const previewSrc = v.src, loadsBefore = v.loads;
@@ -228,7 +226,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check('M3U groups become categories', /Infos/.test(await txt('#cats .cur')) && /Sport, direct/.test(await txt('#cats')));
     check('M3U channels of the group (10)', await page.evaluate(() => document.querySelectorAll('#list .vg-cell').length) === 10 && /Chaîne M3U, numéro 1/.test(await txt('#list')));
     await key('ArrowRight'); await sleep(1300);
-    v = await vid();
+    v = await playing();
     check('M3U channel previews', v.shown && v.w === 600 && /\/live\/test\/test\/5001\.ts/.test(v.src) && v.t > 0);
     await shot('m3u-live');
     await key('Escape'); await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(600);
@@ -292,12 +290,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const demo = await browser.newPage();
     await demo.evaluateOnNewDocument(() => { localStorage.clear(); localStorage.setItem('qp.lang', '"en"'); });
     await demo.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
-    await demo.keyboard.press('ArrowLeft'); await sleep(100);
     check('Free-TV preset points to the project on GitHub', await demo.evaluate(() => /^https:\/\/raw\.githubusercontent\.com\/Free-TV\/IPTV\//.test(QP.presets.freetv.url)));
+    for (let i = 0; i < 6; i++) { await demo.keyboard.press('ArrowDown'); await sleep(60); }
+    check('free content buttons sit under Add', await demo.evaluate(() => /Free movies/.test(document.getElementById('f-demo').innerText) && /Free-TV USA/.test(document.getElementById('f-freetv').innerText) && document.getElementById('f-demo').className === 'btn focus' &&
+        document.getElementById('f-demo').getBoundingClientRect().top > document.getElementById('f-go').getBoundingClientRect().bottom + 40));
+    await demo.keyboard.press('ArrowRight'); await sleep(100);
+    check('Free-TV button focused, with its note', await demo.evaluate(() => document.getElementById('f-freetv').className === 'btn focus' && /Free-TV\/IPTV/.test(document.getElementById('login-note').innerText)));
     await demo.keyboard.press('ArrowLeft'); await sleep(100);
-    await demo.keyboard.press('ArrowDown'); await sleep(100);
+    check('demo button focused, with its note', await demo.evaluate(() => document.getElementById('f-demo').className === 'btn focus' && /Blender/.test(document.getElementById('login-note').innerText)));
+    await demo.screenshot({ path: path.join(OUT, 'add-buttons.png') });
     await demo.keyboard.press('Enter'); await sleep(600);
-    check('demo playlist opens without a server', await demo.$eval('.screen.active', e => e.id) === 's-home' && /Demo/.test(await demo.$eval('#h-info', e => e.innerText)));
+    check('demo playlist opens without a server', await demo.$eval('.screen.active', e => e.id) === 's-home' && /Free movies/.test(await demo.$eval('#h-info', e => e.innerText)));
     check('demo playlist: 1 live stream and 4 films, all https', await demo.evaluate(() => new Promise(done => {
         QP.api.streams('live', null, function (e1, live) { QP.api.streams('vod', null, function (e2, vod) {
             done(live.length === 1 && vod.length === 4 && QP.demoPlaylist.split('\n').filter(function (l) { return l.charAt(0) !== '#'; }).every(function (l) { return /^https:\/\//.test(l); }));

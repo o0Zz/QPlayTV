@@ -291,8 +291,10 @@
 
     // ================================================================ add a playlist
     var LG = { idx: 0, busy: false, type: 'xtream', rows: [] };
-    var LG_ROWS = { xtream: ['type', 'name', 'url', 'user', 'pass', 'go'], m3u: ['type', 'name', 'url', 'go'], demo: ['type', 'go'], freetv: ['type', 'go'] };
-    var LG_TYPES = ['xtream', 'm3u', 'demo', 'freetv'];
+    var LG_ROWS = { xtream: ['type', 'name', 'url', 'user', 'pass', 'go', 'free'], m3u: ['type', 'name', 'url', 'go', 'free'] };
+    var LG_TYPES = ['xtream', 'm3u'];
+    // Last row, set apart from the form: ready-made playlists (QP.presets), nothing to type
+    var LG_BTNS = ['demo', 'freetv'];
 
     function loginTexts() {
         $('login-sub').innerHTML = U.esc(T('add.title'));
@@ -302,8 +304,10 @@
         $('fl-user').innerHTML = U.esc(T('add.user'));
         $('fl-pass').innerHTML = U.esc(T('add.pass'));
         $('f-go').innerHTML = Icon('add', 34) + U.esc(T('add.go'));
+        $('fl-free').innerHTML = U.esc(T('add.free'));
+        $('f-demo').innerHTML = Icon('vod', 34) + U.esc(T('add.demo'));
+        $('f-freetv').innerHTML = Icon('live', 34) + U.esc(T('pl.freetv'));
         $('f-type').innerHTML = U.esc(T('pl.' + LG.type));
-        $('login-note').innerHTML = QP.presets[LG.type] ? U.esc(T('add.' + LG.type + '.note')) : '';
         $('f-url').placeholder = LG.type === 'm3u' ? 'http://192.168.1.10/playlist.m3u' : 'http://192.168.1.10:8081';
     }
 
@@ -315,19 +319,24 @@
         screens.login.el.classList.add(LG.type);
         for (i = 0; i < all.length; i++) {
             row = all[i];
-            if (row === 'go') { continue; }
+            if (row === 'go' || row === 'free') { continue; }
             $('fw-' + row).className = 'field' + (LG.rows[LG.idx] === row ? ' focus' : '') + (row !== 'type' && active === $('f-' + row) ? ' edit' : '');
         }
         $('f-go').className = 'btn' + (LG.rows[LG.idx] === 'go' ? ' focus' : '');
+        for (i = 0; i < LG_BTNS.length; i++) {
+            $('f-' + LG_BTNS[i]).className = 'btn' + (LG.rows[LG.idx] === 'free' && LG.btn === i ? ' focus' : '');
+        }
+        row = LG.rows[LG.idx] === 'free' ? LG_BTNS[LG.btn] : '';
+        $('login-note').innerHTML = QP.presets[row] ? U.esc(T('add.' + row + '.note')) : '';
     }
 
     function loginMsg(text) { $('login-msg').innerHTML = U.esc(text || ''); }
 
-    function loginSubmit() {
+    function loginSubmit(preset) {
         var p = { type: LG.type, name: U.trim($('f-name').value), url: U.trim($('f-url').value) };
         if (LG.busy) { return; }
-        if (QP.presets[p.type]) { // a ready-made playlist: nothing to type
-            p = { type: 'm3u', name: T(QP.presets[p.type].name), url: QP.presets[p.type].url };
+        if (preset) { // a ready-made playlist: nothing to type
+            p = { type: 'm3u', name: T(QP.presets[preset].name), url: QP.presets[preset].url };
         } else if (p.type === 'm3u') {
             if (!p.url) { return loginMsg(T('add.missing.m3u')); }
             if (!/^https?:\/\//i.test(p.url)) { p.url = 'http://' + p.url; }
@@ -350,6 +359,7 @@
         enter: function (arg) {
             LG.type = 'xtream';
             LG.idx = 0;
+            LG.btn = 0;
             LG.busy = false;
             $('f-name').value = '';
             $('f-url').value = '';
@@ -386,10 +396,12 @@
             } else if (k === K.DOWN) {
                 LG.idx = Math.min(last, LG.idx + 1);
             } else if (row === 'type' && (k === K.ENTER || k === K.LEFT || k === K.RIGHT)) {
-                if (!LG.busy) { LG.type = LG_TYPES[(LG_TYPES.indexOf(LG.type) + (k === K.LEFT ? LG_TYPES.length - 1 : 1)) % LG_TYPES.length]; }
+                if (!LG.busy) { LG.type = LG.type === 'xtream' ? 'm3u' : 'xtream'; }
                 loginTexts();
+            } else if (row === 'free' && (k === K.LEFT || k === K.RIGHT)) {
+                LG.btn = Math.max(0, Math.min(LG_BTNS.length - 1, LG.btn + (k === K.LEFT ? -1 : 1)));
             } else if (k === K.ENTER) {
-                if (row === 'go') { loginSubmit(); } else { $('f-' + row).focus(); }
+                if (row === 'go') { loginSubmit(null); } else if (row === 'free') { loginSubmit(LG_BTNS[LG.btn]); } else { $('f-' + row).focus(); }
             } else if (k === K.BACK) {
                 if (stack.length > 1) {
                     back();

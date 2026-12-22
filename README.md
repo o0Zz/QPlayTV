@@ -171,10 +171,10 @@ Every push to `main` runs the same checks and keeps the packages as a build arti
 
 QPlayTV ships no channels. It plays what you give it:
 
-- **Demo playlist.** On the "Add a playlist" screen, set the type to "Demo (free content)": four
+- **Free movies.** On the "Add a playlist" screen, press "Free movies" under the form: four
   open films of the Blender Foundation (Creative Commons licence) and one test stream. No server
   needed. Good for a first try.
-- **Free-TV USA.** Same screen, type "Free-TV USA": about thirty free American channels (news,
+- **Free-TV USA.** Same screen, button "Free-TV USA": about thirty free American channels (news,
   business, classic TV). The list is kept by the [Free-TV/IPTV](https://github.com/Free-TV/IPTV)
   project and downloaded from GitHub each time, so it stays current. QPlayTV does not check the
   rights of each channel, and some only work in the United States.
