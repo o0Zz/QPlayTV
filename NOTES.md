@@ -1,10 +1,10 @@
 # QPlayTV — notes de projet
 
-Lecteur IPTV gratuit pour TV Samsung (Tizen), client du protocole Xtream Codes servi par
-`C:\dev\ozxtreamcodeserver`. Ce fichier rassemble tout ce qui a été appris et décidé, pour reprendre plus tard.
+Lecteur IPTV gratuit pour TV Samsung (Tizen), client du protocole Xtream Codes servi par le
+serveur de l'utilisateur. Ce fichier rassemble tout ce qui a été appris et décidé, pour reprendre plus tard.
 
 État au 21/12/2026 : l'application est écrite et testée dans Chrome contre un faux serveur. Elle n'a
-**jamais tourné sur une vraie TV** et n'a pas été essayée contre le vrai `ozxtreamcodeserver`. Le paquet
+**jamais tourné sur une vraie TV** et n'a pas été essayée contre le vrai serveur. Le paquet
 `dist\QPlayTV.wgt` est construit mais **non signé**.
 
 Légende des sources : **[doc]** documentation Samsung, **[communauté]** forums et dépôts GitHub (non vérifié),
@@ -120,7 +120,7 @@ signalés sur Tizen 8+).
 ### Pistes pour ne pas refaire le tour des maisons à chaque mise à jour
 
 Non fait, à envisager : réduire le `.wgt` à un **chargeur** qui ouvre l'interface hébergée sur le serveur de
-la maison (par exemple servie par `ozxtreamcodeserver` ou un nginx à côté). Les corrections se déploient alors
+la maison (par exemple servie par le serveur Xtream ou un nginx à côté). Les corrections se déploient alors
 côté serveur, sans toucher aux TV. Le certificat annuel reste à refaire.
 
 ---
@@ -156,11 +156,10 @@ https://webostv.developer.lge.com/develop/specifications/video-audio-50
 
 ---
 
-## 2. Le protocole (ozxtreamcodeserver)
+## 2. Le protocole (Xtream Codes)
 
-`C:\dev\ozxtreamcodeserver` agrège des sources (Xtream Codes, m3u, dossiers locaux) et les ressert par une API
-compatible **Xtream Codes**, via la bibliothèque `xtreamcodeserver` (sous-module git, port 8081 par défaut).
-Lu dans `xtreamcodeserver/xtreamcodeserver/server.py` et `httprequesthandler.py`.
+Le serveur de l'utilisateur agrège des sources (Xtream Codes, m3u, dossiers locaux) et les ressert par une API
+compatible **Xtream Codes** (port 8081 par défaut). Ce qui suit a été lu dans le code de ce serveur.
 
 Toutes les requêtes sont des `GET`. Identifiants en clair dans l'URL.
 
@@ -329,7 +328,7 @@ Choix techniques et leur raison :
 - Champs de saisie : un vrai `<input>` reçoit le focus sur OK, ce qui ouvre le clavier de la TV. Codes
   65376 (terminé) et 65385 (annulé).
 - **Icônes : police Material Icons** (Google), réduite aux 22 glyphes utilisés (`app/fonts/material-icons.otf`,
-  3 Ko). Source : le SDK Flutter déjà présent sur le PC (`C:\dev\flutter`), rien n'a été téléchargé.
+  3 Ko). Source : le SDK Flutter déjà présent sur le PC, rien n'a été téléchargé.
   `tools/make-font.sh` refait le fichier quand on ajoute une icône ; les codes sont ceux de
   `icons.dart` de Flutter (variante pleine, tous sous U+FFFF). Licence jointe :
   `app/fonts/material-icons-LICENSE.txt`, à laisser dans le paquet.

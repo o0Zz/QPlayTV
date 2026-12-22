@@ -1,7 +1,7 @@
 # QPlayTV
 
 Application IPTV gratuite pour TV Samsung (Tizen), cliente du serveur Xtream Codes
-de l'utilisateur (`C:\dev\ozxtreamcodeserver`). Tout le contexte appris (store Samsung,
+de l'utilisateur. Tout le contexte appris (store Samsung,
 certificats, sideload, protocole, choix de code, points à vérifier) est dans `NOTES.md` :
 le lire avant de travailler, et le tenir à jour.
 
@@ -50,7 +50,7 @@ Conséquences :
   par l'utilisateur seul, jamais sur la TV.
 - Toutes les TV Samsung de la famille (maison, mère, beau-père), donc Tizen 2015 à
   aujourd'hui. Modèles et années pas encore connus.
-- Protocole Xtream Codes tel que servi par `ozxtreamcodeserver`. Un autre protocole est
+- Protocole Xtream Codes tel que servi par le serveur de l'utilisateur. Un autre protocole est
   acceptable si l'utilisateur peut le coder côté serveur et si le zapping reste rapide.
 - Parcourir la bibliothèque de la maison : TV en direct, films, séries.
 
@@ -108,8 +108,8 @@ Conséquences :
   dans les fichiers, en particulier `app/js/defaults.js`.
 - Ne jamais écrire d'identifiants, de clés ni d'URL de fournisseur dans le dépôt, ni dans
   un log ou un message d'erreur.
-- Ne pas modifier `C:\dev\ozxtreamcodeserver` ni son sous-module `xtreamcodeserver/`
-  sans demande explicite.
+- Ne rien modifier en dehors de ce dépôt sans demande explicite, en particulier le projet du serveur
+  Xtream Codes de l'utilisateur.
 - Ne pas lire les fichiers de configuration réels de l'utilisateur (`config\*.yaml`,
   `.env`). Utiliser le faux serveur pour les essais.
 
