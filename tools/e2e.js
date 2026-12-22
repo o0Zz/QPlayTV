@@ -65,7 +65,7 @@ const T0 = Date.now();
     await key('Enter'); await key('Enter'); await page.keyboard.type('test');
     await key('Enter'); await key('Enter'); await page.keyboard.type('bad');
     await key('Enter'); await key('Enter'); await sleep(500);
-    check('bad password message', /refus/.test(await txt('#login-msg')));
+    check('bad password message names the step and the cause', /Connexion au serveur : .*refus.*\(auth/.test(await txt('#login-msg')));
     check('nothing saved after a failure', (await playlists()).length === 0);
     await key('ArrowUp'); await key('Enter');
     await page.$eval('#f-pass', e => { e.value = ''; }); await page.keyboard.type('test');
@@ -278,7 +278,16 @@ const T0 = Date.now();
 
     // settings no longer hold refresh nor delete
     await key('ArrowRight', 3); await key('Enter'); await sleep(300);
-    check('settings: 6 rows, no refresh, no delete', await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 6 && !/Actualiser|Supprimer/.test(await txt('#sett')));
+    check('settings: 7 rows, no refresh, no delete', await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 7 && !/Actualiser|Supprimer/.test(await txt('#sett')));
+
+    // connection test: every step with its result, and the journal, without address nor credentials
+    await key('ArrowDown', 4); await key('Enter'); await sleep(1500);
+    await shot('diag');
+    check('connection test: 7 steps, all OK', await active() === 's-diag' && await page.evaluate(() => document.querySelectorAll('#dg-steps .dg-row.ok').length) === 7 && /Films/.test(await txt('#dg-steps')));
+    check('journal shows the requests, no address nor credentials', await page.evaluate(() => /get_live_streams: OK/.test(QP.logs.join('|')) && !/localhost|8090|username|password|test/.test(QP.logs.join('|'))));
+    await key('Escape'); await sleep(200);
+    check('back from the test to settings', await active() === 's-browse' && /Tester/.test(await txt('#sett .cur')));
+    await key('ArrowUp', 4);
 
     // delete from the playlists screen
     await key('Enter'); await sleep(300);

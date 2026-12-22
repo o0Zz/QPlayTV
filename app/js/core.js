@@ -35,6 +35,14 @@ var QP = window.QP || {};
         return String(s || '').toLowerCase().replace(/[àâäéèêëîïôöùûüç]/g, function (c) { return ACCENTS[c]; });
     };
 
+    // Technical part of an error, for the connection test: "timeout, 15002 ms", "http 404, 120 ms"
+    U.errDetail = function (err) {
+        var out = String((err && err.code) || '?');
+        if (err && err.status) { out += ' ' + err.status; }
+        if (err && err.ms !== undefined) { out += ', ' + err.ms + ' ms'; }
+        return out;
+    };
+
     U.errMsg = function (err) {
         var code = err && err.code;
         return QP.i18n.has('err.' + code) ? QP.t('err.' + code, err.status) : QP.t('err.unknown');
@@ -285,13 +293,29 @@ var QP = window.QP || {};
 
     function isM3u() { return Api.account && Api.account.type === 'm3u'; }
 
+    // Journal of the requests, shown by the connection test. Never an address, a user name nor a password:
+    // only the name of the request, its result, its size and its duration.
+    QP.logs = [];
+    QP.log = function (text) {
+        var d = new Date();
+        QP.logs.push(U.pad2(d.getHours()) + ':' + U.pad2(d.getMinutes()) + ':' + U.pad2(d.getSeconds()) + '  ' + text);
+        if (QP.logs.length > 40) { QP.logs.shift(); }
+    };
+
+    function logRequest(what, t0, err, size) {
+        var ms = new Date().getTime() - t0;
+        if (err) { err.ms = ms; }
+        QP.log(what + ': ' + (err ? 'ERROR ' + U.errDetail(err) : 'OK, ' + (size >= 1048576 ? (size / 1048576).toFixed(1) + ' MB' : Math.ceil(size / 1024) + ' kB') + ', ' + ms + ' ms'));
+    }
+
     function get(url, timeoutMs, cb) {
-        var xhr = new XMLHttpRequest(), done = false, timer;
+        var xhr = new XMLHttpRequest(), done = false, timer, t0 = new Date().getTime();
 
         function finish(err, text) {
             if (done) { return; }
             done = true;
             clearTimeout(timer);
+            logRequest(url === Api.DEMO_URL ? 'built-in playlist' : 'playlist file', t0, err, text ? text.length : 0);
             cb(err, text);
         }
 
@@ -337,6 +361,51 @@ var QP = window.QP || {};
         });
     };
 
+    // Steps of a connection, in order: the account (or the M3U file), then the categories of each section.
+    // deep: also every channel, film and series, for the connection test. run(cb) gives cb(err, count).
+    Api.steps = function (deep) {
+        var out = [], types = ['live', 'vod', 'series'], i;
+        function cats(type) {
+            return function (cb) { Api.categories(type, function (err, list) { cb(err, list ? list.length : 0); }); };
+        }
+        function streams(type) {
+            return function (cb) { Api.streams(type, null, function (err, list) { cb(err, list ? list.length : 0); }); };
+        }
+        out.push({ key: isM3u() ? 'm3u' : 'login', run: function (cb) {
+            Api.connect(function (err) { cb(err, isM3u() && Api.m3u ? Api.m3u.urls.length : null); });
+        } });
+        for (i = 0; i < types.length; i++) {
+            out.push({ key: 'cats.' + types[i], run: cats(types[i]) });
+            if (deep) { out.push({ key: 'streams.' + types[i], run: streams(types[i]) }); }
+        }
+        return out;
+    };
+
+    // Runs the steps one after the other. onStep(index) at each change: a step has state 'run', 'ok' or
+    // 'fail', then err, count and ms. A failure of the first step stops everything: nothing else can work.
+    // alive(): false once the caller gave up, nothing is called any more.
+    Api.runSteps = function (steps, alive, onStep, cb) {
+        var i = 0;
+        function next() {
+            var step = steps[i], t0 = new Date().getTime();
+            if (!step) { return cb(); }
+            step.state = 'run';
+            onStep(i);
+            step.run(function (err, count) {
+                if (!alive()) { return; }
+                step.state = err ? 'fail' : 'ok';
+                step.err = err;
+                step.count = count;
+                step.ms = new Date().getTime() - t0;
+                onStep(i);
+                if (err && i === 0) { return cb(); }
+                i++;
+                next();
+            });
+        }
+        next();
+    };
+
     Api.normalizeUrl = function (url) {
         url = String(url || '').replace(/^\s+|\s+$/g, '');
         if (!url) { return ''; }
@@ -377,7 +446,7 @@ var QP = window.QP || {};
     Api.clearCache = function () { Api.cache = {}; };
 
     Api.request = function (params, cb, timeoutMs) {
-        var a = Api.account, k, xhr, timer, done = false;
+        var a = Api.account, k, xhr, timer, done = false, t0 = new Date().getTime();
         var qs = 'username=' + encodeURIComponent(a.user) + '&password=' + encodeURIComponent(a.pass);
         for (k in params) {
             if (params.hasOwnProperty(k) && params[k] !== null && params[k] !== undefined) {
@@ -385,10 +454,11 @@ var QP = window.QP || {};
             }
         }
 
-        function finish(err, data) {
+        function finish(err, data, size) {
             if (done) { return; }
             done = true;
             clearTimeout(timer);
+            logRequest('player_api.php ' + (params.action || 'login') + (params.category_id ? ' (category)' : ''), t0, err, size || 0);
             cb(err, data);
         }
 
@@ -403,7 +473,7 @@ var QP = window.QP || {};
             if (xhr.readyState !== 4) { return; }
             if (xhr.status === 200) {
                 try { data = JSON.parse(xhr.responseText); } catch (e) { return finish({ code: 'parse' }); }
-                return finish(null, data);
+                return finish(null, data, xhr.responseText.length);
             }
             if (xhr.status === 401 || xhr.status === 403) { return finish({ code: 'auth' }); }
             if (xhr.status === 429) { return finish({ code: 'locked' }); }

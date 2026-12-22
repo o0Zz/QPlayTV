@@ -253,14 +253,21 @@
     }
 
     // Checks the playlist then shows the home screen. A failure leaves the previous playlist active.
-    function openPlaylist(playlist, isNew, onError, onDone) {
+    // onStep(text): what the connection is doing, shown while a new playlist is added. A new playlist
+    // also loads its categories, so that a server which answers badly shows at once.
+    function openPlaylist(playlist, isNew, onError, onDone, onStep) {
+        var steps;
         opening = { account: Api.account, cache: Api.cache, m3u: Api.m3u, info: Api.info };
         Api.setAccount(playlist);
-        Api.connect(function (err) {
-            if (Api.account !== playlist) { return; } // cancelled
+        steps = Api.steps(false);
+        if (!isNew) { steps = [steps[0]]; }
+        Api.runSteps(steps, function () { return Api.account === playlist; }, function (i) {
+            if (onStep && steps[i].state === 'run') { onStep(T('step.' + steps[i].key) + '…'); }
+        }, function () {
+            var err = steps[0].err;
             if (err) {
                 cancelOpen();
-                return onError(U.errMsg(err));
+                return onError(T('step.' + steps[0].key) + ' : ' + U.errMsg(err) + ' (' + U.errDetail(err) + ')');
             }
             opening = null;
             if (isNew) { Playlists.add(playlist); }
@@ -366,7 +373,7 @@
         openPlaylist(p, true, function (message) {
             LG.busy = false;
             loginMsg(message);
-        });
+        }, null, loginMsg);
     }
 
     screens.login = {
@@ -886,6 +893,62 @@
         }, 400);
     }
 
+    // ---------------------------------------------------------------- connection test
+    // Every step of a connection, one line each, with its result, and the journal of the requests under it.
+    var DG = { run: 0, steps: [], busy: false };
+
+    function diagLine(step) {
+        var res = '', cls = '';
+        if (step.state === 'run') {
+            res = T('diag.run');
+        } else if (step.state === 'ok') {
+            cls = 'ok';
+            res = 'OK' + (step.count === null || step.count === undefined ? '' : ' · ' + T('diag.count', step.count)) + ' · ' + step.ms + ' ms';
+        } else if (step.state === 'fail') {
+            cls = 'bad';
+            res = U.errMsg(step.err) + ' (' + U.errDetail(step.err) + ')';
+        }
+        return '<div class="dg-row ' + cls + '"><span class="dg-l">' + U.esc(T('step.' + step.key)) + '</span><span class="dg-r">' + U.esc(res) + '</span></div>';
+    }
+
+    function diagDraw() {
+        var html = '', i, logs = QP.logs.slice(-9);
+        for (i = 0; i < DG.steps.length; i++) { html += diagLine(DG.steps[i]); }
+        $('dg-steps').innerHTML = html;
+        html = '';
+        for (i = 0; i < logs.length; i++) { html += '<div>' + U.esc(logs[i]) + '</div>'; }
+        $('dg-log').innerHTML = html;
+        $('dg-hint').innerHTML = U.esc(T(DG.busy ? 'diag.hint.busy' : 'diag.hint'));
+    }
+
+    function diagStart() {
+        var id = ++DG.run;
+        Api.clearCache(); // the test asks the server again, it does not read what is kept in memory
+        DG.steps = Api.steps(true);
+        DG.busy = true;
+        Api.runSteps(DG.steps, function () { return DG.run === id; }, diagDraw, function () {
+            DG.busy = false;
+            diagDraw();
+        });
+    }
+
+    screens.diag = {
+        el: $('s-diag'),
+        enter: function () {
+            $('dg-title').innerHTML = U.esc(T('diag.title'));
+            $('dg-sub').innerHTML = U.esc(Playlists.label(Api.account) + ' · ' + (Api.account.type === 'm3u' ? T('diag.m3u') : T('diag.xtream')));
+            diagStart();
+        },
+        leave: function () {
+            DG.run++; // gives up the test in progress
+            DG.busy = false;
+        },
+        onKey: function (k) {
+            if (k === K.BACK) { back(); } else if (k === K.ENTER && !DG.busy) { diagStart(); }
+            return true;
+        }
+    };
+
     // ---------------------------------------------------------------- settings
     function deviceInfo() {
         return ['QPlayTV ' + VERSION].concat(Platform.deviceInfo()).join('<br>');
@@ -898,6 +961,7 @@
             { id: 'exp', label: T('set.exp'), value: e.text },
             { id: 'lang', label: T('set.lang'), value: T('lang.name') },
             { id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' },
+            { id: 'diag', label: T('set.diag'), value: '' },
             { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) },
             { id: 'exit', label: T('set.exit'), value: '' }
         ], B.sett.index);
@@ -914,6 +978,8 @@
         } else if (s.id === 'fmt') {
             Store.set('liveFmt', Store.get('liveFmt', Platform.liveFormat) === 'ts' ? 'm3u8' : 'ts');
             settingsRender();
+        } else if (s.id === 'diag') {
+            go('diag', {});
         } else if (s.id === 'history') {
             confirmBox(T('set.history.confirm'), function () {
                 Resume.clear();

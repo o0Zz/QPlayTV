@@ -33,6 +33,20 @@ How QPlayTV uses it:
 - Providers often allow a single connection: the preview and the zapping wait a few hundred
   milliseconds after the last key press, so that ten presses open one connection.
 
+### Requests made, and the connection test
+
+For an Xtream playlist QPlayTV only talks to `player_api.php` (JSON). It never downloads the `get.php`
+M3U export of the server: on a large catalogue that file weighs tens of megabytes and would have to be
+read whole before the first channel shows.
+
+Settings, "Test the connection" (`screens.diag` in `app/js/app.js`) runs every step in order and shows
+the result of each, with the number of items and the duration: account, then categories and full list
+for live TV, movies and series (`Api.steps(true)`, `Api.runSteps`). When a playlist is added, the same
+steps without the full lists run and their name is shown while they run.
+
+Under the steps the screen shows the journal of the last requests (`QP.log`, `QP.logs`): request name,
+result, size, duration. The journal never holds an address, a user name nor a password.
+
 ## M3U link
 
 The whole file is downloaded and sorted in memory when the playlist opens (timeout 120 s).
