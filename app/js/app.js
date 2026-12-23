@@ -949,6 +949,25 @@
         }
     };
 
+    // ---------------------------------------------------------------- terms and conditions
+    // Short form of TERMS.md, which holds the full text. Keep the two in step.
+    screens.terms = {
+        el: $('s-terms'),
+        enter: function () {
+            var html = '', i;
+            for (i = 1; i <= 5; i++) {
+                html += '<div class="tm-h">' + U.esc(T('terms.h' + i)) + '</div><div class="tm-p">' + U.esc(T('terms.p' + i)) + '</div>';
+            }
+            $('tm-title').innerHTML = U.esc(T('set.terms'));
+            $('tm-text').innerHTML = html;
+            $('tm-hint').innerHTML = U.esc(T('terms.hint'));
+        },
+        onKey: function (k) {
+            if (k === K.BACK || k === K.ENTER) { back(); }
+            return true;
+        }
+    };
+
     // ---------------------------------------------------------------- settings
     function deviceInfo() {
         return ['QPlayTV ' + VERSION].concat(Platform.deviceInfo()).join('<br>');
@@ -963,6 +982,7 @@
             { id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' },
             { id: 'diag', label: T('set.diag'), value: '' },
             { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) },
+            { id: 'terms', label: T('set.terms'), value: '' },
             { id: 'exit', label: T('set.exit'), value: '' }
         ], B.sett.index);
         $('sett-info').innerHTML = deviceInfo();
@@ -980,6 +1000,8 @@
             settingsRender();
         } else if (s.id === 'diag') {
             go('diag', {});
+        } else if (s.id === 'terms') {
+            go('terms', {});
         } else if (s.id === 'history') {
             confirmBox(T('set.history.confirm'), function () {
                 Resume.clear();

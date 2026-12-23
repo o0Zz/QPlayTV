@@ -54,6 +54,12 @@ html.playing, html.playing body { background: transparent; }
 .dg-row.bad .dg-r { color: #f85149; }
 #dg-log { position: absolute; left: 360px; top: 660px; width: 1200px; height: 306px; overflow: hidden; font-family: monospace; font-size: 22px; line-height: 34px; color: #96969c; white-space: nowrap; }
 
+/* ---------- terms and conditions ---------- */
+#s-terms .pl-title { left: 260px; top: 60px; width: 1400px; }
+#tm-text { position: absolute; left: 260px; top: 160px; width: 1400px; }
+.tm-h { font-size: 28px; font-weight: bold; margin-top: 22px; }
+.tm-p { font-size: 25px; line-height: 36px; color: #b4b4ba; margin-top: 4px; }
+
 /* ---------- login ---------- */
 .login-box { position: absolute; left: 510px; top: 24px; width: 900px; }
 .login-title { display: block; width: 367px; height: 100px; margin-left: -8px; }

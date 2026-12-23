@@ -278,7 +278,7 @@ const T0 = Date.now();
 
     // settings no longer hold refresh nor delete
     await key('ArrowRight', 3); await key('Enter'); await sleep(300);
-    check('settings: 7 rows, no refresh, no delete', await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 7 && !/Actualiser|Supprimer/.test(await txt('#sett')));
+    check('settings: 8 rows, no refresh, no delete', await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 8 && !/Actualiser|Supprimer/.test(await txt('#sett')));
 
     // connection test: every step with its result, and the journal, without address nor credentials
     await key('ArrowDown', 4); await key('Enter'); await sleep(1500);
@@ -287,7 +287,10 @@ const T0 = Date.now();
     check('journal shows the requests, no address nor credentials', await page.evaluate(() => /get_live_streams: OK/.test(QP.logs.join('|')) && !/localhost|8090|username|password|test/.test(QP.logs.join('|'))));
     await key('Escape'); await sleep(200);
     check('back from the test to settings', await active() === 's-browse' && /Tester/.test(await txt('#sett .cur')));
-    await key('ArrowUp', 4);
+    await key('ArrowDown', 2); await key('Enter'); await sleep(200);
+    check('terms and conditions screen fits', await active() === 's-terms' && /responsabilit/.test(await txt('#tm-text')) && await page.$eval('#tm-text', e => e.offsetTop + e.offsetHeight) < 1000);
+    await key('Escape'); await sleep(200);
+    await key('ArrowUp', 6);
 
     // delete from the playlists screen
     await key('Enter'); await sleep(300);
