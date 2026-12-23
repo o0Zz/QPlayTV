@@ -4,7 +4,7 @@ Lecteur IPTV gratuit pour TV Samsung (Tizen), brouillon pour LG (webOS). Client 
 Xtream Codes ou d'un lien M3U. Dépôt public : `https://github.com/o0Zz/QPlayTV`.
 
 Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`, `docs/samsung.md`,
-`docs/lg.md`, `docs/protocol.md`. `README.md` : présentation et installation, en anglais.
+`docs/lg.md`, `docs/android.md`, `docs/protocol.md`. `README.md` : présentation et installation, en anglais.
 
 ## Exigences
 
@@ -29,7 +29,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 - Listes longues : grille virtuelle (`VGrid`).
 - Tout texte affiché passe par `QP.t('clé')`, en français et en anglais (`app/js/i18n.js`).
 - Les écrans ne connaissent que `QP.api` (`app/js/core.js`) : Xtream et M3U, même interface.
-- Rien de propre à une marque hors de `app/js/platform/` (`tizen.js`, `webos.js`, `browser.js`).
+- Rien de propre à une marque hors de `app/js/platform/` (`tizen.js`, `webos.js`, `android.js`,
+  `browser.js`) et de `android/` (coquille Android : WebView + lecteur ExoPlayer, Java).
 
 ## Commandes
 
@@ -39,6 +40,7 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
   écran suffit. `E2E_SHOTS=1` garde les captures dans `dist\e2e`.
 - `npm run es5` : vérifie que `app/js` est de l'ES5 valide.
 - `.\build.ps1` : paquet Samsung `dist\QPlayTV.wgt`, non signé. `npm run build:lg` : paquet LG.
+  Android : `gradle -p android assembleRelease` (Gradle 8.9, SDK Android).
 - Version : `node tools/set-version.js X.Y.Z`. Elle vient du tag git, ne pas l'augmenter à chaque
   changement. La CI (`.github/workflows/ci.yml`) publie une release sur un tag `vX.Y.Z`.
 
@@ -57,4 +59,4 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 ## État
 
 Testé seulement dans Chrome contre le faux serveur. Jamais installé sur une vraie TV, Samsung ou
-LG, ni essayé contre un vrai serveur.
+LG, ni sur un appareil Android, ni essayé contre un vrai serveur. Le paquet Android compile, rien de plus.

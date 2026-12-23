@@ -53,6 +53,7 @@ app/                    the application, packed as is for both brands
     platform.js         QP.Platform, QP.PlayerEngine, QP.KEY, QP.platforms
     engine-html.js      QP.HtmlVideoEngine: <video> (PC, LG)
     tizen.js            Samsung: remote keys, AVPlay engine
+    android.js          Android TV, Fire TV: remote keys, engine that drives the native player of android/
     webos.js            LG: remote keys, HLS by default
     browser.js          PC: keyboard
   js/player.js          QP.player: what every engine shares

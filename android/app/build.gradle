@@ -1,0 +1,74 @@
+// Android TV, Google TV and Fire TV. The interface is the web application of ../../app, copied into the
+// package and shown in a WebView; the video is played by ExoPlayer under that WebView (MainActivity.java).
+plugins {
+    id 'com.android.application'
+}
+
+// The one version number of the project: package.json, written by tools/set-version.js
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def parts = appVersion.tokenize('.').collect { it as int }
+def webDir = layout.buildDirectory.dir('web')
+
+android {
+    namespace 'com.qplaytv.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.qplaytv.app'
+        minSdk 22        // Fire OS 5, Android TV 5.1
+        targetSdk 34
+        versionCode parts[0] * 10000 + parts[1] * 100 + parts[2]
+        versionName appVersion
+    }
+
+    // A new version installs over the previous one only when both carry the same signature. The key is
+    // never in the repository: the CI gives it through these variables (docs/android.md). Without them the
+    // package is signed with the debug key of the machine that builds, different on every machine.
+    def keystore = System.getenv('QPLAYTV_KEYSTORE')
+    signingConfigs {
+        if (keystore) {
+            shared {
+                storeFile file(keystore)
+                storePassword System.getenv('QPLAYTV_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('QPLAYTV_KEY_ALIAS')
+                keyPassword System.getenv('QPLAYTV_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig keystore ? signingConfigs.shared : signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main.assets.srcDirs = [webDir]
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// The web application, without the files that only a Samsung or an LG TV reads
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from '../../app'
+    into webDir.map { it.dir('www') }
+    exclude 'config.xml', 'appinfo.json', 'icon.png'
+}
+tasks.named('preBuild') { dependsOn copyWeb }
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+}

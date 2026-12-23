@@ -1,4 +1,4 @@
-# Every push and pull request: check and test, then build both packages.
+# Every push and pull request: check and test, then build the three packages (Samsung, LG, Android).
 # A tag vX.Y.Z also writes that version in the interface and the packages, and publishes a release.
 name: CI
 
@@ -51,6 +51,28 @@ jobs:
       - name: LG package (.ipk)
         run: npm run build:lg
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      # Signed with the key of the repository secrets when they exist (docs/android.md), else with a debug key
+      - name: Android package (.apk)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          QPLAYTV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          QPLAYTV_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/qplaytv.keystore"
+            export QPLAYTV_KEYSTORE="$RUNNER_TEMP/qplaytv.keystore"
+          fi
+          gradle -p android assembleRelease --no-daemon
+
       - name: Name the packages
         id: pkg
         run: |
@@ -58,6 +80,7 @@ jobs:
           mkdir out
           cp dist/QPlayTV.wgt "out/QPlayTV-$version-samsung.wgt"
           cp dist/*.ipk "out/QPlayTV-$version-lg.ipk"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/QPlayTV-$version-android.apk"
           ls -l out
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

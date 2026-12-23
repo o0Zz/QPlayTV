@@ -5,7 +5,7 @@
 <h1 align="center">QPlayTV</h1>
 
 <p align="center">
-  <b>The free IPTV player for your Samsung and LG TV.</b><br>
+  <b>The free IPTV player for your Samsung TV, LG TV and Android TV or Fire TV stick.</b><br>
   Your playlist, your TV, nothing in between. No licence, no MAC address activation, no subscription.
 </p>
 
@@ -56,10 +56,11 @@ Download the package for your TV from the
 |---|---|---|
 | Samsung (Tizen, 2015 and later) | `QPlayTV-<version>-samsung.wgt` | [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) |
 | LG (webOS) | `QPlayTV-<version>-lg.ipk` | [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) |
+| Android TV, Google TV, Fire TV | `QPlayTV-<version>-android.apk` | `adb install`, or a downloader application on the device |
 
-Both tools are free programs for the PC, made by other people. The PC and the TV must be on the
-same network. Neither manufacturer lets an individual install an application without a free
-account of theirs; QPlayTV itself never asks for an account.
+The two tools are free programs for the PC, made by other people. The PC and the TV must be on the
+same network. Samsung and LG do not let an individual install an application without a free
+account of theirs; Android asks for none. QPlayTV itself never asks for an account.
 
 ### Samsung
 
@@ -133,6 +134,23 @@ npx -p @webos-tools/cli ares-launch --device tv com.qplaytv.app
 - Not verified: whether the TV lets the application call a server on the local network, the Back
   key on every model, the zapping delay.
 
+### Android TV, Google TV and Fire TV
+
+First draft, never run on a device. No account, and the installation does not expire.
+
+1. On a Fire TV stick: Settings, My Fire TV, About, press OK seven times on the device name, then
+   in Developer options turn on "ADB debugging".
+2. From a PC on the same network:
+
+```
+adb connect <address of the device>:5555
+adb install -r QPlayTV-<version>-android.apk
+```
+
+The video is played by a native player (ExoPlayer) under the interface, so MPEG-TS, HLS, MKV and
+MP4 play. Until a signing key is set up, a new version needs the previous one to be uninstalled
+first. Details: [docs/android.md](docs/android.md).
+
 ## Build it yourself
 
 You need [Node.js](https://nodejs.org).
@@ -152,6 +170,7 @@ npm test            end to end test in headless Chrome (the fake server must be 
 npm run es5         checks that the code is valid ES5 (TVs from 2015 run nothing newer)
 .\build.ps1         Samsung package, dist\QPlayTV.wgt, not signed (PowerShell)
 npm run build:lg    LG package, dist\com.qplaytv.app_<version>_all.ipk
+gradle -p android assembleRelease    Android package (JDK, Android SDK and Gradle 8.9 needed)
 ```
 
 ### Releases and version number
@@ -205,6 +224,7 @@ Everything that depends on the device sits in `app/js/platform/`, one class per 
 | `platform.js` | base classes `QP.Platform` and `QP.PlayerEngine`, logical keys, detection |
 | `tizen.js` | Samsung: remote keys, AVPlay player |
 | `webos.js` | LG: remote keys |
+| `android.js` | Android TV and Fire TV: remote keys, native player of the `android/` package |
 | `browser.js` | PC: keyboard |
 | `engine-html.js` | `<video>` player, shared by PC and LG |
 
@@ -220,6 +240,7 @@ WebKit.
 |---|---|
 | [Samsung](docs/samsung.md) | Tizen, the store, developer mode, certificates, what to check on a TV |
 | [LG](docs/lg.md) | webOS, developer mode, the LG store, limits |
+| [Android](docs/android.md) | Android TV and Fire TV: how the package is made, signature, install |
 | [Content sources](docs/protocol.md) | Xtream Codes API and M3U |
 | [Architecture](docs/architecture.md) | files, design choices, remote control keys |
 
