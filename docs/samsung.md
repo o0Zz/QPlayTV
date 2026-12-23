@@ -71,7 +71,10 @@ below are what happens underneath, with Samsung's own tools.
 Every Tizen TV has a **developer mode** [doc]:
 
 1. On the TV: Apps, type `12345` on the remote, "Developer mode" On, enter the IP address of the
-   PC, restart the TV.
+   PC, restart the TV. **Verified on a TV with the 2024 interface** (tabs "For you / Live / Apps"):
+   typing `12345` on the Apps tab does nothing; go down to the very bottom of the Apps tab, open
+   "Apps settings", then type `12345` there (button 123 for the number pad).
+   Video: https://www.youtube.com/watch?v=FhQTDuQZkmI
 2. On the PC: Tizen Studio (or the VS Code extension) with "TV Extensions" and "Samsung Certificate
    Extension". Device Manager: add the TV by its IP address, port 26101.
 3. Certificate Manager: an author certificate (free Samsung account), then a distributor

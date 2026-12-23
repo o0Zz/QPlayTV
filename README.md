@@ -64,8 +64,15 @@ account of theirs; Android asks for none. QPlayTV itself never asks for an accou
 
 ### Samsung
 
-1. On the TV: open Apps, type `12345` on the remote, set "Developer mode" to On, enter the IP
-   address of the PC, restart the TV.
+1. On the TV, turn on the developer mode
+   ([video](https://www.youtube.com/watch?v=FhQTDuQZkmI)):
+   - Home, tab **Apps**.
+   - Go down to the very bottom of the page and open **Apps settings**.
+   - Type `12345` (button **123** of the remote for the number pad).
+   - Set "Developer mode" to On, enter the IP address of the PC, confirm.
+   - Restart the TV: hold the power button of the remote until it restarts.
+
+   On models before 2024 there is no "Apps settings": type `12345` directly on the Apps screen.
 2. On the PC: start Apps2Samsung, select the TV, choose "custom .wgt" and pick the downloaded
    file. The tool asks for a free Samsung account, makes the certificate for your TV, signs the
    package and installs it.
