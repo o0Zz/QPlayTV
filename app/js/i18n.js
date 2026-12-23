@@ -8,6 +8,8 @@ var QP = window.QP || {};
     var TEXT = {
         fr: {
             'lang.name': 'Français',
+            'date.days': 'dimanche,lundi,mardi,mercredi,jeudi,vendredi,samedi',
+            'date.months': 'janv.,févr.,mars,avr.,mai,juin,juil.,août,sept.,oct.,nov.,déc.',
             'tab.live': 'TV', 'tab.vod': 'Films', 'tab.series': 'Séries', 'tab.settings': 'Réglages',
             'yes': 'Oui', 'no': 'Non',
             'loading': 'Chargement…', 'connecting': 'Connexion…',
@@ -117,6 +119,8 @@ var QP = window.QP || {};
         },
         en: {
             'lang.name': 'English',
+            'date.days': 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
+            'date.months': 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
             'tab.live': 'Live', 'tab.vod': 'Movies', 'tab.series': 'Series', 'tab.settings': 'Settings',
             'yes': 'Yes', 'no': 'No',
             'loading': 'Loading…', 'connecting': 'Connecting…',

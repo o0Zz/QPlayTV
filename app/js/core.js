@@ -25,6 +25,11 @@ var QP = window.QP || {};
 
     U.fmtClock = function (date) { return U.pad2(date.getHours()) + ':' + U.pad2(date.getMinutes()); };
 
+    // "mercredi 23 déc." / "Wednesday 23 Dec"
+    U.fmtDay = function (date) {
+        return QP.t('date.days').split(',')[date.getDay()] + ' ' + date.getDate() + ' ' + QP.t('date.months').split(',')[date.getMonth()];
+    };
+
     U.b64utf8 = function (s) {
         if (!s) { return ''; }
         try { return decodeURIComponent(escape(window.atob(s))); } catch (e) { return String(s); }

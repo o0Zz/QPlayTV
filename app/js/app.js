@@ -1045,6 +1045,7 @@
             go('playlists', {});
         } else if (s.id === 'lang') {
             QP.i18n.next(); // kept for the next starts
+            clock();
             browseDrawZone();
             settingsRender();
         } else if (s.id === 'fmt') {
@@ -1802,7 +1803,11 @@
         window.scrollTo(0, 0); // some TVs scroll the page to the field by themselves
     }
 
-    function clock() { $('clock').innerHTML = $('h-clock').innerHTML = U.fmtClock(new Date()); }
+    function clock() {
+        var now = new Date();
+        $('clock').innerHTML = $('h-clock').innerHTML = U.fmtClock(now);
+        $('h-date').innerHTML = U.esc(U.fmtDay(now));
+    }
 
     function boot() {
         var list = Playlists.all();

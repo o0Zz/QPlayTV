@@ -125,7 +125,9 @@ html.playing, html.playing body { background: transparent; }
 .t-live .ic { color: #ec4899; } .t-vod .ic { color: #f59e0b; } .t-series .ic { color: #8b5cf6; } .t-settings .ic { color: #22c3b6; }
 .tile.focus .ic { color: #fff; }
 /* Header: logo with the current playlist under it on the left, clock and a small refresh button on the right */
-#h-clock { position: absolute; right: 190px; top: 72px; font-size: 44px; color: #96969c; }
+/* The time, and the day under it in small */
+#h-clock { position: absolute; right: 190px; top: 58px; width: 500px; text-align: right; font-size: 44px; line-height: 50px; color: #ececf0; }
+#h-date { position: absolute; right: 190px; top: 110px; width: 500px; text-align: right; font-size: 24px; line-height: 30px; color: #96969c; }
 #h-refresh { position: absolute; right: 100px; top: 66px; width: 66px; height: 66px; border-radius: 33px; border: 3px solid transparent; background: #27272b; background: rgba(255,255,255,.08); color: #96969c; }
 #h-refresh .ic { position: absolute; left: 12px; top: 12px; }
 #h-refresh.focus { background: #2f81f7; color: #fff; border-color: #fff; }
