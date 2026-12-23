@@ -57,7 +57,21 @@ app/                    the application, packed as is for both brands
     webos.js            LG: remote keys, HLS by default
     browser.js          PC: keyboard
   js/player.js          QP.player: what every engine shares
-  js/app.js             virtual grid, screens, navigation
+  js/ui.js              QP.ui: what the screens share (virtual grid, key legend, stack of screens,
+                        message and question boxes)
+  js/session.js         QP.session: opening a playlist
+  js/screens/           one file per screen
+    login.js            add a playlist
+    playlists.js        the playlists kept on the device
+    home.js             the four tiles
+    browse.js           catalogue of a section, channel preview, programme guide
+    detail.js           a movie
+    series.js           a series: seasons and episodes
+    player.js           full-screen playback: bar, options panel, zapping
+    settings.js         settings, in sections
+    diag.js             connection test
+    terms.js            terms and conditions
+  js/app.js             start: keys, background and foreground, size of the page, first screen
   fonts/, img/          icon font, background, logo, icons
 tools/
   mock-server.js        fake Xtream server, also serves app/
@@ -80,9 +94,17 @@ build.ps1               Samsung package, not signed
 - **Virtual grid (`VGrid`).** Only the visible cells exist in the DOM, so a category of several
   thousand entries stays smooth on an old TV.
 
+### Screens
+
+A screen is an object in `QP.ui.screens`: `el`, `enter(arg)`, `resume()`, `leave()`, `onKey(key)`,
+and `onHide()` / `onShow()` when the TV sends the application to the background. `QP.ui.go(name, arg)`
+and `QP.ui.back()` move on the stack. A screen keeps its state to itself; the few things another
+screen needs are set on the screen object (`screens.browse.preview`, which hands the stream of the
+preview window to the full screen and back, `screens.browse.epgGet`).
+
 ### Platform layer
 
-`app.js` and `player.js` name no brand. Screens receive logical keys (`QP.KEY.BACK`…); each
+The screens and `player.js` name no brand. Screens receive logical keys (`QP.KEY.BACK`…); each
 platform gives its table from key code to key name, how to exit, device information, and which
 player engine to use.
 
@@ -98,7 +120,7 @@ This is the first requirement of the project.
 
 - **One stream, two presentations.** The video layer sits under every screen. In the Live section,
   four mask pieces (`.pvm`) paint the screen except a 600x338 window at (1280,136), through which
-  the video shows. `PV_RECT` in `app.js` and the `.pvm` rules in `app.css` must stay equal.
+  the video shows. `PV_RECT` in `screens/browse.js` and the `.pvm` rules in `app.css` must stay equal.
 - `QP.player.setRect()` moves the picture and `setCallbacks()` changes its owner: the preview and
   the full screen hand the stream to each other without `stop` or `open`. This is what makes OK
   and Back instant.
@@ -128,10 +150,10 @@ A playlist that fails to open leaves the previous one active.
 - **Background and logo** are drawn by `tools/make-bg.js` and `tools/make-logo.js` (SVG rendered
   by Chrome, no third-party artwork). The background has three decorated versions (`bg-xmas.jpg`,
   `bg-halloween.jpg`, `bg-easter.jpg`): `U.season(date)` in `core.js` names the one of the day and
-  `app.js` sets it as a `season-*` class on `<html>`. Only the home screen shows it: behind a list
+  `ui.js` sets it as a `season-*` class on `<html>`. Only the home screen shows it: behind a list
   the decorations get in the way of the text. The four sections take their colour from the logo; blue is
   the focus colour.
-- **Key legend**: `Legend(items)` in `app.js` is the one way to say what the keys do (each key in a
+- **Key legend**: `QP.ui.Legend(items)` is the one way to say what the keys do (each key in a
   small frame, then its effect). Every screen that shows a legend uses it; no key name in a text.
 - The play/pause mark of the player comes from the icon font, like every other symbol.
 
@@ -150,4 +172,3 @@ builds both packages and publishes a release.
   local network that the TV polls.
 - Programme guide for M3U playlists (XMLTV file, large), and a guide in grid form.
 - External subtitles (`.srt`), and subtitles on LG.
-- One file per screen instead of a single `app.js`.

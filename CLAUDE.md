@@ -30,6 +30,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
   `element.style` depuis le code.
 - Listes longues : grille virtuelle (`VGrid`).
 - Tout texte affiché passe par `QP.t('clé')`, en français et en anglais (`app/js/i18n.js`).
+- Un fichier par écran dans `app/js/screens/` ; ce que les écrans partagent est dans `app/js/ui.js`
+  (`QP.ui`). Un nouveau fichier s'ajoute aussi dans `app/index.html`.
 - Les écrans ne connaissent que `QP.api` (`app/js/core.js`) : Xtream et M3U, même interface.
 - Rien de propre à une marque hors de `app/js/platform/` (`tizen.js`, `webos.js`, `android.js`,
   `browser.js`) et de `android/` (coquille Android : WebView + lecteur ExoPlayer, Java).

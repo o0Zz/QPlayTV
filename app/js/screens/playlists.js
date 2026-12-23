@@ -1,0 +1,101 @@
+// Screen: the playlists kept on the device. Open one, add one, delete one.
+// ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
+(function () {
+    'use strict';
+
+    var U = QP.util, Api = QP.api, Store = QP.store, Playlists = QP.playlists, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui, Session = QP.session;
+    var $ = U.byId;
+    var screens = UI.screens, go = UI.go, back = UI.back, resetTo = UI.resetTo, VGrid = UI.VGrid, Legend = UI.Legend, confirmBox = UI.confirmBox, expiry = UI.expiry;
+
+    // One row per playlist, with two targets: the row opens it, the bin on its right deletes it.
+    var PLS = { grid: null, busy: false, col: 0 };
+
+    function renderPlaylist(p) {
+        var e;
+        if (p.add) { return '<div class="pl pl-add">' + Icon('add', 40) + '<span class="pl-n">' + U.esc(T('pl.add')) + '</span></div>'; }
+        e = p.type === 'xtream' && p.exp !== undefined ? expiry(p.exp) : null;
+        return '<div class="pl">' + Icon(p.type === 'm3u' ? 'link' : 'playlists', 40) + '<span class="pl-n">' + U.esc(Playlists.label(p)) + '</span><span class="pl-t">' + U.esc(T('pl.' + p.type)) +
+            (e ? ' · <span class="' + e.cls + '">' + U.esc(e.text) + '</span>' : '') + '</span><span class="pl-del">' + Icon('delete', 36) + '</span></div>';
+    }
+
+    function plsMsg(text) { $('pl-msg').innerHTML = U.esc(text || ''); }
+
+    function plsCol(col) {
+        PLS.col = col;
+        if (col) { $('pl-list').classList.add('del'); } else { $('pl-list').classList.remove('del'); }
+    }
+
+    function plsFill() {
+        var list = Playlists.all(), current = Store.get('playlist', null), idx = 0, i;
+        for (i = 0; i < list.length; i++) { if (list[i].id === current) { idx = i; } }
+        PLS.busy = false;
+        plsCol(0);
+        PLS.grid.setItems(list.concat([{ add: true }]), idx);
+        PLS.grid.setFocused(true);
+        $('pl-title').innerHTML = U.esc(T('pl.choose'));
+        $('pl-hint').innerHTML = Legend([['ok', 'k.open'], ['right', 'k.delete'], ['back', 'k.back']]);
+    }
+
+    function plsDelete(p) {
+        confirmBox(T('set.delete.confirm', Playlists.label(p)), function () {
+            var wasActive = Api.account && Api.account.id === p.id;
+            Playlists.remove(p.id);
+            if (Store.get('playlist', null) === p.id) { Store.del('playlist'); }
+            if (!Playlists.all().length) { return resetTo('login', {}); }
+            if (wasActive) { // nothing behind this screen may still use it
+                Api.setAccount(null);
+                return resetTo('playlists', {});
+            }
+            plsFill();
+        });
+    }
+
+    screens.playlists = {
+        el: $('s-playlists'),
+        enter: function (arg) {
+            if (!PLS.grid) { PLS.grid = new VGrid($('pl-list'), { cols: 1, cw: 900, ch: 114, h: 684, render: renderPlaylist }); }
+            plsFill();
+            plsMsg(arg && arg.message);
+        },
+        resume: function () {
+            plsFill();
+            plsMsg('');
+        },
+        leave: function () { if (PLS.busy) { Session.cancel(); } },
+        onKey: function (k) {
+            var p = PLS.grid.current();
+            if (PLS.busy) {
+                if (k === K.BACK) { // gives up the connection in progress
+                    Session.cancel();
+                    PLS.busy = false;
+                    plsMsg('');
+                }
+                return true;
+            }
+            if (k === K.UP || k === K.DOWN) {
+                plsCol(0);
+                PLS.grid.move(0, k === K.UP ? -1 : 1);
+            } else if (k === K.RIGHT && p && !p.add) {
+                plsCol(1);
+            } else if (k === K.LEFT) {
+                plsCol(0);
+            } else if (k === K.ENTER && p) {
+                if (p.add) {
+                    go('login', {});
+                } else if (PLS.col) {
+                    plsDelete(p);
+                } else {
+                    PLS.busy = true;
+                    plsMsg(T(p.type === 'm3u' ? 'add.loading.m3u' : 'connecting'));
+                    Session.open(p, false, function (message) {
+                        PLS.busy = false;
+                        plsMsg(message);
+                    });
+                }
+            } else if (k === K.BACK) {
+                if (UI.depth() > 1) { back(); } else { UI.askExit(); }
+            }
+            return true;
+        }
+    };
+})();
