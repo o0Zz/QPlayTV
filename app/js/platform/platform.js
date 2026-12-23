@@ -98,6 +98,10 @@ var QP = window.QP || {};
         getDuration: function () { return 0; },
         // Moves the picture without reopening the stream: the preview and the full screen share one stream
         setRect: function () { },
+        // Shapes of the picture this engine can give, 'fit' first: 'fit' (whole picture, black bars),
+        // 'fill' (fills the rectangle, edges cut), 'stretch' (fills it, picture deformed)
+        getAspects: function () { return ['fit']; },
+        setAspect: function () { return false; },
         // { audio: [{index, lang, codec, channels, current}], text: [{index, lang}] }
         getTracks: function () { return { audio: [], text: [] }; },
         setAudio: function () { return false; },

@@ -63,6 +63,13 @@
             return true;
         },
 
+        getAspects: function () { return ['fit', 'fill', 'stretch']; },
+
+        setAspect: function (mode) {
+            this.el().style.objectFit = mode === 'fill' ? 'cover' : (mode === 'stretch' ? 'fill' : 'contain');
+            return true;
+        },
+
         setRect: function (rect) {
             var s = this.el().style;
             s.left = rect.x + 'px';

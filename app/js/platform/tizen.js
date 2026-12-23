@@ -64,6 +64,14 @@
         getDuration: function () { return av().getDuration() || 0; },
         setRect: function (rect) { av().setDisplayRect(rect.x, rect.y, rect.w, rect.h); },
 
+        // AVPlay has no mode that cuts the edges
+        getAspects: function () { return ['fit', 'stretch']; },
+
+        setAspect: function (mode) {
+            av().setDisplayMethod(mode === 'stretch' ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX');
+            return true;
+        },
+
         getTracks: function () {
             var out = { audio: [], text: [] }, list = av().getTotalTrackInfo() || [], current, cur = {}, i, t, info, track;
             try {

@@ -256,7 +256,8 @@ html.tizen #av-player { display: block; }
 .live #p-bar, .live #p-cur, .live #p-dur { display: none; }
 #p-msg { position: absolute; left: 360px; top: 470px; width: 1200px; text-align: center; font-size: 40px; text-shadow: 0 2px 6px #000; }
 #p-subs { position: absolute; left: 160px; bottom: 90px; width: 1600px; text-align: center; font-size: 46px; line-height: 58px; color: #fff; text-shadow: 2px 2px 3px #000, -2px -2px 3px #000, 2px -2px 3px #000, -2px 2px 3px #000; }
-#p-menu { position: absolute; right: 0; top: 0; width: 640px; height: 1080px; padding: 60px 30px; background: rgba(10,10,12,.94); display: none; overflow: hidden; }
+#p-subs.sub-s { font-size: 34px; line-height: 44px; } #p-subs.sub-l { font-size: 62px; line-height: 76px; } #p-subs.sub-xl { font-size: 80px; line-height: 96px; }
+#p-menu { position: absolute; right: 0; top: 0; width: 640px; height: 1080px; padding: 60px 30px; -webkit-box-sizing: border-box; box-sizing: border-box; background: rgba(10,10,12,.94); display: none; overflow: hidden; }
 #p-menu.on { display: block; }
 .pm-h { font-size: 24px; color: #96969c; margin: 18px 12px 8px; text-transform: uppercase; }
 .pm-i { padding: 12px 20px; border-radius: 10px; font-size: 30px; border: 3px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

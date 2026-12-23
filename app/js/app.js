@@ -1381,6 +1381,7 @@
         plReset(0, PV.ready);
         Player.setCallbacks(plCallbacks(0));
         Player.setRect(null);
+        plApplyAspect();
     }
 
     function plCallbacks(startMs) {
@@ -1390,6 +1391,7 @@
                 PL.ready = true;
                 PL.retries = 0;
                 PL.dur = Player.getDuration();
+                plApplyAspect();
                 plMsg('');
                 plShowOsd();
             },
@@ -1489,8 +1491,21 @@
     }
 
     // ---------------------------------------------------------------- tracks menu
+    // Shape of the picture and size of the subtitles: choices of the user, kept between two starts
+    var SUB_SIZES = ['s', 'm', 'l', 'xl'];
+
+    function plAspect() {
+        var list = Player.getAspects(), mode = Store.get('aspect', 'fit');
+        return list.indexOf(mode) < 0 ? 'fit' : mode;
+    }
+
+    // The preview window always shows the whole picture: the chosen shape is for the full screen
+    function plApplyAspect() { if (PL.ready) { Player.setAspect(plAspect()); } }
+
+    function plApplySubSize() { $('p-subs').className = 'sub-' + Store.get('subSize', 'm'); }
+
     function plMenuOpen() {
-        var tracks = Player.getTracks(), entries = [], i;
+        var tracks = Player.getTracks(), entries = [], i, aspects = Player.getAspects();
         for (i = 0; i < tracks.audio.length; i++) {
             entries.push({ head: i === 0 ? T('p.audio') : '', label: tracks.audio[i].label, on: tracks.audio[i].current, type: 'audio', index: tracks.audio[i].index });
         }
@@ -1500,7 +1515,12 @@
                 entries.push({ head: '', label: tracks.text[i].label, on: PL.subIndex === tracks.text[i].index, type: 'text', index: tracks.text[i].index });
             }
         }
-        if (!entries.length) { return toast(T('p.notracks')); }
+        for (i = 0; aspects.length > 1 && i < aspects.length; i++) {
+            entries.push({ head: i === 0 ? T('p.aspect') : '', label: T('p.aspect.' + aspects[i]), on: plAspect() === aspects[i], type: 'aspect', index: aspects[i] });
+        }
+        for (i = 0; i < SUB_SIZES.length; i++) {
+            entries.push({ head: i === 0 ? T('p.subsize') : '', label: T('p.subsize.' + SUB_SIZES[i]), on: Store.get('subSize', 'm') === SUB_SIZES[i], type: 'subsize', index: SUB_SIZES[i] });
+        }
         PL.menu = entries;
         PL.menuIdx = 0;
         plMenuDraw();
@@ -1515,6 +1535,9 @@
             html += '<div class="pm-i' + (e.on ? ' on' : '') + (i === PL.menuIdx ? ' focus' : '') + '">' + (e.on ? '● ' : '') + U.esc(e.label) + '</div>';
         }
         $('p-menu').innerHTML = html;
+        // A long menu follows the cursor
+        e = $('p-menu').querySelector('.focus');
+        $('p-menu').scrollTop = e ? Math.max(0, e.offsetTop - 480) : 0;
     }
 
     function plMenuClose() {
@@ -1532,7 +1555,16 @@
             plMenuDraw();
         } else if (k === K.ENTER) {
             e = PL.menu[PL.menuIdx];
-            ok = e.type === 'audio' ? Player.setAudio(e.index) : Player.setSubtitle(e.index);
+            if (e.type === 'aspect') {
+                Store.set('aspect', e.index);
+                ok = Player.setAspect(e.index);
+            } else if (e.type === 'subsize') {
+                Store.set('subSize', e.index);
+                plApplySubSize();
+                ok = true;
+            } else {
+                ok = e.type === 'audio' ? Player.setAudio(e.index) : Player.setSubtitle(e.index);
+            }
             if (!ok) { return toast(T('p.track.refused')); }
             if (e.type === 'text') {
                 PL.subIndex = e.index;
@@ -1556,6 +1588,7 @@
             PL.retries = 0;
             PL.seekCount = 0;
             document.documentElement.classList.add('playing');
+            plApplySubSize();
             screens.player.el.className = 'screen active' + (PL.live ? ' live' : '');
             clearTimeout(PV.timer);
             if (PL.live && PV.id === plItem().id && !PV.failed) {
@@ -1583,6 +1616,7 @@
                 PV.ready = PL.ready;
                 PV.failed = false;
                 Player.setCallbacks(pvCallbacks());
+                Player.setAspect('fit');
                 Player.setRect(PV_RECT);
                 pvMsg(PV.ready ? '' : T('loading'));
             } else {

@@ -129,6 +129,11 @@ QP.player = (function () {
         return out;
     };
 
+    // ['fit', 'fill', 'stretch']: the shapes of the picture the engine of this stream can give
+    P.getAspects = function () { return call('getAspects', undefined, null) || ['fit']; };
+
+    P.setAspect = function (mode) { return !!call('setAspect', mode, false); };
+
     P.setAudio = function (index) { return !!call('setAudio', index, false); };
 
     // index -1: subtitles off

@@ -29,6 +29,13 @@
         getDuration: function () { return nat().getDuration() || 0; },
         setRect: function (rect) { nat().setRect(rect.x, rect.y, rect.w, rect.h); },
 
+        getAspects: function () { return ['fit', 'fill', 'stretch']; },
+
+        setAspect: function (mode) {
+            nat().setAspect(mode);
+            return true;
+        },
+
         getTracks: function () {
             try { return JSON.parse(nat().getTracks()); } catch (e) { return { audio: [], text: [] }; }
         },

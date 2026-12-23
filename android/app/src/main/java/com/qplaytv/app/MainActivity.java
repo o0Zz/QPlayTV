@@ -70,6 +70,7 @@ public class MainActivity extends Activity implements Player.Listener {
     private boolean wasPlaying;     // playing when the application went to the background
     private int rectX, rectY, rectW = (int) LAYOUT_W, rectH = (int) LAYOUT_H;
     private int videoW, videoH;
+    private String aspect = "fit";  // fit: whole picture; fill: edges cut; stretch: deformed
 
     // Read by the page from its own thread
     private volatile long durationMs;
@@ -174,6 +175,9 @@ public class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface public void setRect(final int x, final int y, final int w, final int h) {
             main.post(new Runnable() { @Override public void run() { rectX = x; rectY = y; rectW = w; rectH = h; applyRect(); } });
         }
+        @JavascriptInterface public void setAspect(final String mode) {
+            main.post(new Runnable() { @Override public void run() { aspect = mode; applyRect(); } });
+        }
         @JavascriptInterface public double getDuration() { return durationMs; }
         @JavascriptInterface public String getTracks() { return tracksJson; }
         @JavascriptInterface public void setAudio(final int index) {
@@ -252,6 +256,7 @@ public class MainActivity extends Activity implements Player.Listener {
         announced = false;
         triedAsHls = false;
         videoW = videoH = 0;
+        aspect = "fit";
         durationMs = 0;
         rectX = x; rectY = y; rectW = w; rectH = h;
         applyRect();
@@ -286,8 +291,9 @@ public class MainActivity extends Activity implements Player.Listener {
         if (scale <= 0) { return; }
         float offX = (root.getWidth() - LAYOUT_W * scale) / 2f, offY = (root.getHeight() - LAYOUT_H * scale) / 2f;
         float x = offX + rectX * scale, y = offY + rectY * scale, w = rectW * scale, h = rectH * scale;
-        if (videoW > 0 && videoH > 0) {
-            float fit = Math.min(w / videoW, h / videoH);
+        if (videoW > 0 && videoH > 0 && !"stretch".equals(aspect)) {
+            // fill: the picture is larger than the rectangle, what goes beyond is off the screen
+            float fit = "fill".equals(aspect) ? Math.max(w / videoW, h / videoH) : Math.min(w / videoW, h / videoH);
             float vw = videoW * fit, vh = videoH * fit;
             x += (w - vw) / 2f;
             y += (h - vh) / 2f;

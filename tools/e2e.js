@@ -160,6 +160,14 @@ const T0 = Date.now();
     await shot('detail');
     await key('Enter'); await sleep(2500);
     check('vod playing', await active() === 's-player');
+    // player options: shape of the picture and size of the subtitles, kept for the next film
+    await key('ArrowUp'); await sleep(150);
+    check('player menu offers picture and subtitle size', /Image/i.test(await txt('#p-menu')) && /Taille des sous-titres/i.test(await txt('#p-menu')));
+    await key('ArrowDown'); await key('Enter'); await key('ArrowDown', 5); await key('Enter'); await sleep(100);
+    check('zoom and very large subtitles applied and kept', await page.evaluate(() => document.getElementById('html-player').style.objectFit === 'cover' &&
+        document.getElementById('p-subs').className === 'sub-xl' && localStorage.getItem('qp.aspect') === '"fill"' && localStorage.getItem('qp.subSize') === '"xl"'));
+    await key('ArrowUp', 6); await key('Enter'); await key('Escape'); await sleep(150);
+    check('menu closed, picture back to fit', await page.evaluate(() => !document.getElementById('p-menu').classList.contains('on') && document.getElementById('html-player').style.objectFit === 'contain'));
     const dur = await page.$eval('#html-player', v => v.duration);
     console.log('video duration', dur);
     await key('ArrowRight', 3, 80); await sleep(1200);
