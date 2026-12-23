@@ -126,7 +126,10 @@ A playlist that fails to open leaves the previous one active.
   (`app/fonts/material-icons.otf`, 3 KB). `tools/make-font.sh` rebuilds it from a local Flutter
   SDK when an icon is added. The licence file must stay in the package.
 - **Background and logo** are drawn by `tools/make-bg.js` and `tools/make-logo.js` (SVG rendered
-  by Chrome, no third-party artwork). The four sections take their colour from the logo; blue is
+  by Chrome, no third-party artwork). The background has three decorated versions (`bg-xmas.jpg`,
+  `bg-halloween.jpg`, `bg-easter.jpg`): `U.season(date)` in `core.js` names the one of the day and
+  `app.js` sets it as a `season-*` class on `<html>`. Only the home screen shows it: behind a list
+  the decorations get in the way of the text. The four sections take their colour from the logo; blue is
   the focus colour.
 - The play/pause symbol is drawn in CSS: the symbol fonts of old models are not known.
 

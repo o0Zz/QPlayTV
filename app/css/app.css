@@ -17,6 +17,11 @@ html.playing, html.playing body { background: transparent; }
 .screen.active { display: block; }
 /* Background: one black and gray picture (img/bg.jpg, drawn by tools/make-bg.js). The colour shows while it loads. */
 .bg { background: #0a0a0c url(../img/bg.jpg) no-repeat 0 0; background-size: 1920px 1080px; }
+/* The same picture with decorations on its edges, for a few weeks of the year (U.season in core.js).
+   On the home screen only: behind a list or a grid the decorations get in the way of the text. */
+html.season-xmas #s-home { background-image: url(../img/bg-xmas.jpg); }
+html.season-halloween #s-home { background-image: url(../img/bg-halloween.jpg); }
+html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .ic {
   font-family: "QpIcons"; font-weight: normal; font-style: normal; display: inline-block; width: 1em; height: 1em;
   line-height: 1; overflow: hidden; vertical-align: middle; text-transform: none; white-space: nowrap;

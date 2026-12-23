@@ -1849,6 +1849,16 @@
         var now = new Date();
         $('clock').innerHTML = $('h-clock').innerHTML = $('p-clock').innerHTML = U.fmtClock(now);
         $('h-date').innerHTML = U.esc(U.fmtDay(now));
+        if (now.getDate() !== clock.day) { // once a day, not once a minute
+            clock.day = now.getDate();
+            season(U.season(now));
+        }
+    }
+
+    // The background of the season is a class on <html>: the home screen follows, no picture is loaded for nothing
+    function season(name) {
+        var root = document.documentElement;
+        root.className = root.className.replace(/ ?season-\w+/g, '') + (name ? ' season-' + name : '');
     }
 
     function boot() {

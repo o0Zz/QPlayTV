@@ -30,6 +30,24 @@ var QP = window.QP || {};
         return QP.t('date.days').split(',')[date.getDay()] + ' ' + date.getDate() + ' ' + QP.t('date.months').split(',')[date.getMonth()];
     };
 
+    // The decorated background of the day: 'xmas' from 1 December to 1 January, 'halloween' from 18 October
+    // to 1 November, 'easter' from the Sunday before Easter to Easter Monday. '' the rest of the year.
+    U.season = function (date) {
+        var m = date.getMonth() + 1, d = date.getDate(), y = date.getFullYear(), a, b, c, e, g, h, k, n, easter, days;
+        if (m === 12 || (m === 1 && d === 1)) { return 'xmas'; }
+        if ((m === 10 && d >= 18) || (m === 11 && d === 1)) { return 'halloween'; }
+        // Easter Sunday of the Gregorian calendar (Meeus, Jones and Butcher)
+        a = y % 19; b = Math.floor(y / 100); c = y % 100;
+        e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+        g = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - (c % 4)) % 7;
+        h = Math.floor((a + 11 * e + 22 * g) / 451);
+        k = e + g - 7 * h + 114;
+        n = Math.floor(k / 31);
+        easter = new Date(y, n - 1, (k % 31) + 1);
+        days = Math.round((new Date(y, m - 1, d).getTime() - easter.getTime()) / 86400000);
+        return days >= -7 && days <= 1 ? 'easter' : '';
+    };
+
     U.b64utf8 = function (s) {
         if (!s) { return ''; }
         try { return decodeURIComponent(escape(window.atob(s))); } catch (e) { return String(s); }

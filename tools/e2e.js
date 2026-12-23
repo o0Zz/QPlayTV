@@ -94,6 +94,15 @@ const T0 = Date.now();
     }));
     check('icons drawn', await page.evaluate(() => document.querySelectorAll('#h-tiles .ic').length) === 4 && await page.evaluate(() => document.fonts.check('40px QpIcons')));
     check('background picture loaded', await page.evaluate(() => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth === 1920); i.onerror = () => r(false); i.src = 'img/bg.jpg'; })));
+    check('background of the season', await page.evaluate(() => {
+        const s = (y, m, d) => QP.util.season(new Date(y, m - 1, d));
+        const now = s(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
+        return s(2026, 12, 1) === 'xmas' && s(2027, 1, 1) === 'xmas' && s(2027, 1, 2) === '' && s(2026, 11, 30) === '' &&
+            s(2026, 10, 31) === 'halloween' && s(2026, 10, 17) === '' && s(2026, 11, 2) === '' &&
+            s(2026, 4, 5) === 'easter' && s(2026, 4, 6) === 'easter' && s(2026, 3, 29) === 'easter' && s(2026, 4, 7) === '' && s(2027, 3, 28) === 'easter' && s(2026, 7, 14) === '' &&
+            (document.documentElement.className.indexOf('season-') >= 0) === (now !== '') && (!now || document.documentElement.className.indexOf('season-' + now) >= 0);
+    }));
+    check('season pictures in the package', await page.evaluate(() => Promise.all(['xmas', 'halloween', 'easter'].map(n => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth === 1920); i.onerror = () => r(false); i.src = 'img/bg-' + n + '.jpg'; }))).then(a => a.every(Boolean))));
     await shot('home');
     await key('Enter'); await sleep(800);
     check('browse from the TV tile', await active() === 's-browse');
