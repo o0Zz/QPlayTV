@@ -1,6 +1,7 @@
 # Content sources: Xtream Codes and M3U
 
-QPlayTV reads two kinds of playlists. The screens only know `QP.api` (`app/js/core.js`): the same
+QPlayTV reads two kinds of playlists. The screens only know `QP.api` (`app/js/api.js`), which asks the source of the playlist in use
+(`app/js/sources/xtream.js` or `app/js/sources/m3u.js`): the same
 interface serves both, and a new kind of source is added there.
 
 ## Xtream Codes API
@@ -68,7 +69,7 @@ Limits:
 `app/js/demo.js` holds a small M3U text built into the package (`QP.demoPlaylist`): open films of
 the Blender Foundation under a Creative Commons Attribution licence, hosted by the Internet
 Archive, and one public HLS test stream. It is stored like an M3U playlist whose address is
-`demo:` (`QP.api.DEMO_URL`); `core.js` answers that address from memory, without a request.
+`demo:`; `sources/m3u.js` answers that address from memory, without a request.
 It also gives a store reviewer something legal to play.
 
 `QP.presets`, in the same file, lists the ready-made playlists offered on the add screen: the demo

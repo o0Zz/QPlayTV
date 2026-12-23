@@ -32,7 +32,9 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 - Tout texte affiché passe par `QP.t('clé')`, en français et en anglais (`app/js/i18n.js`).
 - Un fichier par écran dans `app/js/screens/` ; ce que les écrans partagent est dans `app/js/ui.js`
   (`QP.ui`). Un nouveau fichier s'ajoute aussi dans `app/index.html`.
-- Les écrans ne connaissent que `QP.api` (`app/js/core.js`) : Xtream et M3U, même interface.
+- Les écrans ne connaissent que `QP.api` (`app/js/api.js`). Derrière, une source par type de playlist
+  (`app/js/sources/xtream.js`, `m3u.js`), même interface : jamais de test du type hors de ces fichiers.
+- Un choix gardé de l'utilisateur se déclare dans `app/js/prefs.js` (`QP.prefs`), pas avec `QP.store`.
 - Rien de propre à une marque hors de `app/js/platform/` (`tizen.js`, `webos.js`, `android.js`,
   `browser.js`) et de `android/` (coquille Android : WebView + lecteur ExoPlayer, Java).
 

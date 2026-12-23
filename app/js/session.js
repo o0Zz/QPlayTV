@@ -9,10 +9,7 @@
 
     function cancel() {
         if (!opening) { return; }
-        Api.account = opening.account;
-        Api.cache = opening.cache;
-        Api.m3u = opening.m3u;
-        Api.info = opening.info;
+        Api.restore(opening);
         opening = null;
     }
 
@@ -21,7 +18,7 @@
     // also loads its categories, so that a server which answers badly shows at once.
     function open(playlist, isNew, onError, onDone, onStep) {
         var steps;
-        opening = { account: Api.account, cache: Api.cache, m3u: Api.m3u, info: Api.info };
+        opening = Api.snapshot();
         Api.setAccount(playlist);
         steps = Api.steps(false);
         if (!isNew) { steps = [steps[0]]; }

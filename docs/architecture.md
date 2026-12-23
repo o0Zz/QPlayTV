@@ -46,7 +46,12 @@ app/                    the application, packed as is for both brands
   css/app.css           absolute layout in 1920x1080
   js/version.js         QP.version, written by tools/set-version.js
   js/defaults.js        built-in playlist (empty by default)
-  js/core.js            utilities, storage, playback positions, playlists, QP.api
+  js/core.js            utilities, storage, journal of the requests, HTTP client
+  js/userdata.js        what the device keeps: playlists, playback positions, favourites
+  js/sources/           one catalogue source per kind of playlist, same interface
+    xtream.js           Xtream Codes server (player_api.php)
+    m3u.js              M3U link, and the playlist built into the package
+  js/api.js             QP.api: the catalogue the screens know; it asks the source of the playlist in use
   js/i18n.js            French and English texts, QP.t('key')
   js/icons.js           QP.icon('name', size), Material Icons font
   js/platform/          what changes from one device to the next
