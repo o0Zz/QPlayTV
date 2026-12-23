@@ -59,6 +59,17 @@ const T0 = Date.now();
     await key('Enter'); await key('ArrowRight');
     await key('ArrowUp', 2);
 
+    // on-screen keyboard of a TV: the window gets shorter, the page keeps its size and moves up to the field
+    await key('ArrowDown', 4); await key('Enter');
+    await page.setViewport({ width: 1920, height: 600 }); await sleep(300);
+    check('keyboard open: page not shrunk, password field visible', await page.evaluate(() => {
+        var r = document.getElementById('fw-pass').getBoundingClientRect();
+        return r.width > 890 && r.bottom <= 600 && r.top > 0;
+    }));
+    await page.setViewport({ width: 1920, height: 1080 }); await key('Escape'); await sleep(300);
+    check('keyboard closed: page back in place', await page.evaluate(() => document.getElementById('app').style.transform === ''));
+    await key('ArrowUp', 4);
+
     // wrong password
     await key('ArrowDown', 2);
     await key('Enter'); await page.keyboard.type('localhost:8090');

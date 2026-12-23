@@ -1661,13 +1661,28 @@
     document.addEventListener(document.hidden === undefined ? 'webkitvisibilitychange' : 'visibilitychange', onVisibility, false);
 
     // ================================================================ boot
+    // The layout is drawn for 1920x1080: HD models (1280x720) and browser windows get it scaled.
+    // The on-screen keyboard of a TV makes the window shorter: the scale must not follow (the whole page
+    // would shrink). The page keeps its size and moves up when the field being typed in would be hidden.
+    var fullH = 0, fullW = 0;
+
     function fit() {
-        // The layout is drawn for 1920x1080: HD models (1280x720) and browser windows get it scaled
-        var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080), t;
+        var w = window.innerWidth, h = window.innerHeight, active = document.activeElement;
+        var typing = active && active.tagName === 'INPUT', scale, t, shift = 0, y = 0, el;
+        if (w !== fullW || h > fullH || !typing) { // not the keyboard: a real change of size
+            fullW = w;
+            fullH = h;
+        }
+        scale = Math.min(fullW / 1920, fullH / 1080);
         if (!scale || Math.abs(scale - 1) < 0.001) { scale = 1; }
-        t = scale === 1 ? '' : 'scale(' + scale + ')';
+        if (typing && h < fullH) {
+            for (el = active; el && el.id !== 'app'; el = el.offsetParent) { y += el.offsetTop; }
+            shift = Math.max(0, (y + active.offsetHeight + 60) * scale - h);
+        }
+        t = (shift ? 'translate(0,' + (-Math.round(shift)) + 'px) ' : '') + (scale === 1 ? '' : 'scale(' + scale + ')');
         $('app').style.webkitTransform = t;
         $('app').style.transform = t;
+        window.scrollTo(0, 0); // some TVs scroll the page to the field by themselves
     }
 
     function clock() { $('clock').innerHTML = $('h-clock').innerHTML = U.fmtClock(new Date()); }
@@ -1676,6 +1691,9 @@
         var list = Playlists.all();
         fit();
         window.addEventListener('resize', fit, false);
+        // The keyboard opens and closes with the focus of a field
+        document.addEventListener('focus', function () { setTimeout(fit, 0); }, true);
+        document.addEventListener('blur', function () { setTimeout(fit, 0); }, true);
         Platform.init();
         clock();
         setInterval(clock, 20000);
