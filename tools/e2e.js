@@ -157,6 +157,18 @@ const T0 = Date.now();
     await key('Enter'); await sleep(700);
     check('detail screen', await active() === 's-detail');
     check('detail plot', /Synopsis/.test(await txt('#d-plot')));
+    check('detail: stars, play button above the text', await page.evaluate(() => document.querySelectorAll('#d-meta .d-stars .ic').length === 5 &&
+        document.getElementById('d-btns').offsetTop < document.getElementById('d-plot').offsetTop && /main focus/.test(document.querySelector('#d-btns .btn').className)));
+    // favourite: the heart marks the film, the "Favoris" category appears, and goes when the last one is removed
+    await key('ArrowRight'); await key('Enter'); await sleep(100);
+    check('film added to the favourites', /heart on focus/.test(await page.$eval('#d-btns .heart', e => e.className)) && /favoris/i.test(await txt('#d-btns .heart')));
+    await key('Escape'); await sleep(300);
+    check('favourites category appeared', /Favoris/.test(await txt('#cats')));
+    await key('Enter'); await sleep(400); await key('ArrowRight'); await key('Enter'); await sleep(100);
+    check('film removed from the favourites', await active() === 's-detail' && !/ on/.test(await page.$eval('#d-btns .heart', e => e.className)));
+    await key('Escape'); await sleep(300);
+    check('favourites category gone', !/Favoris/.test(await txt('#cats')));
+    await key('Enter'); await sleep(400);
     await shot('detail');
     await key('Enter'); await sleep(2500);
     check('vod playing', await active() === 's-player');

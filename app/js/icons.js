@@ -34,6 +34,12 @@ var QP = window.QP || {};
         englive: 'e387',    // live_tv
         engvod: 'e40d',     // movie
         autonext: 'e5bd',   // skip_next
+        fav: 'e25b',        // favorite
+        favoff: 'e25c',     // favorite_border
+        star: 'e5f9',       // star
+        starhalf: 'e5fc',   // star_half
+        staroff: 'e5fa',    // star_border
+        time: 'e556',       // schedule
         diag: 'e424',       // network_check
         terms: 'e1bf'       // description
     };

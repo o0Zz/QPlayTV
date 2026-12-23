@@ -46,7 +46,7 @@ var QP = window.QP || {};
             'add.missing.m3u': 'Renseignez le lien M3U',
             'add.loading.m3u': 'Chargement de la playlist…',
 
-            'cat.search': 'Rechercher…', 'cat.resume': 'Reprendre', 'cat.all': 'Tout',
+            'cat.search': 'Rechercher…', 'cat.resume': 'Reprendre', 'cat.fav': 'Favoris', 'cat.all': 'Tout',
             'cat.none': 'Aucune catégorie', 'cat.empty': 'Catégorie vide',
             'search.in.live': 'Rechercher dans les chaînes',
             'search.in.vod': 'Rechercher dans les films',
@@ -94,7 +94,7 @@ var QP = window.QP || {};
             'set.delete.confirm': 'Supprimer la playlist « {0} » ?',
             'info.model': 'Modèle',
 
-            'detail.resume': 'Reprendre à {0}', 'detail.start': 'Depuis le début', 'detail.play': 'Lecture',
+            'detail.resume': 'Reprendre à {0}', 'detail.start': 'Depuis le début', 'detail.play': 'Lecture', 'detail.fav.off': 'Ajouter aux favoris', 'detail.fav.on': 'Dans mes favoris',
             'detail.by': 'De {0}. ', 'detail.with': 'Avec {0}',
             'series.season': 'Saison {0}', 'series.episode': 'Épisode {0}', 'series.none': 'Aucun épisode',
 
@@ -155,7 +155,7 @@ var QP = window.QP || {};
             'add.missing.m3u': 'Enter the M3U link',
             'add.loading.m3u': 'Loading the playlist…',
 
-            'cat.search': 'Search…', 'cat.resume': 'Continue watching', 'cat.all': 'All',
+            'cat.search': 'Search…', 'cat.resume': 'Continue watching', 'cat.fav': 'Favourites', 'cat.all': 'All',
             'cat.none': 'No category', 'cat.empty': 'Empty category',
             'search.in.live': 'Search channels',
             'search.in.vod': 'Search movies',
@@ -203,7 +203,7 @@ var QP = window.QP || {};
             'set.delete.confirm': 'Delete the playlist "{0}"?',
             'info.model': 'Model',
 
-            'detail.resume': 'Resume at {0}', 'detail.start': 'From the beginning', 'detail.play': 'Play',
+            'detail.resume': 'Resume at {0}', 'detail.start': 'From the beginning', 'detail.play': 'Play', 'detail.fav.off': 'Add to favourites', 'detail.fav.on': 'In my favourites',
             'detail.by': 'By {0}. ', 'detail.with': 'With {0}',
             'series.season': 'Season {0}', 'series.episode': 'Episode {0}', 'series.none': 'No episode',
 

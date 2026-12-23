@@ -137,6 +137,40 @@ var QP = window.QP || {};
 
     Resume.clear = function () { Store.del(resumeKey); };
 
+    // ---------------------------------------------------------------- favourites
+    // Titles the user marked, per playlist like the playback positions. An entry holds what a list needs to
+    // show it without asking the server: { kind, id, name, icon, rating, ext }.
+    var Favs = QP.favs = {};
+    var favKey = 'fav';
+
+    Favs.setScope = function (playlistId) { favKey = 'fav.' + playlistId; };
+
+    Favs.all = function () { return Store.get(favKey, {}); };
+
+    Favs.has = function (kind, id) { return !!Favs.all()[kind + ':' + id]; };
+
+    // Adds or removes. Returns true when the title is now a favourite.
+    Favs.toggle = function (entry) {
+        var all = Favs.all(), key = entry.kind + ':' + entry.id, on = !all[key];
+        if (on) {
+            entry.ts = new Date().getTime();
+            all[key] = entry;
+        } else {
+            delete all[key];
+        }
+        Store.set(favKey, all);
+        return on;
+    };
+
+    Favs.list = function (kind) {
+        var all = Favs.all(), out = [], k;
+        for (k in all) {
+            if (all.hasOwnProperty(k) && all[k].kind === kind) { out.push(all[k]); }
+        }
+        out.sort(function (a, b) { return b.ts - a.ts; });
+        return out;
+    };
+
     // ---------------------------------------------------------------- playlists
     // A playlist: { id, type: 'xtream' | 'm3u', name, url, user, pass } (user and pass: xtream only)
     var Playlists = QP.playlists = {};

@@ -276,6 +276,7 @@
                 Playlists.update(playlist.id, { exp: Api.info.exp });
             }
             Resume.setScope(playlist.id);
+            QP.favs.setScope(playlist.id);
             Store.set('playlist', playlist.id);
             B.mem = {};
             B.epgCache = {};
@@ -712,15 +713,23 @@
             var list;
             if (token !== B.token) { return; }
             if (err) { return browseMsg(U.errMsg(err)); }
-            list = [{ id: '@search', name: T('cat.search'), pseudo: true, icon: 'search' }];
-            if (tab !== 'live' && Resume.list(tab).length) { list.push({ id: '@resume', name: T('cat.resume'), pseudo: true, icon: 'resume' }); }
-            list.push({ id: '*', name: T('cat.all'), pseudo: true, icon: 'all' });
+            list = pseudoCats(tab);
             mem.firstReal = list.length;
             list = list.concat(cats);
             if (mem.cat < 0 || mem.cat >= list.length) { mem.cat = cats.length ? mem.firstReal : mem.firstReal - 1; }
             B.cats.setItems(list, mem.cat);
             loadItems(mem.item);
         });
+    }
+
+    // Categories the application adds before those of the server. "Reprendre" and "Favoris" exist only
+    // while they hold something.
+    function pseudoCats(tab) {
+        var list = [{ id: '@search', name: T('cat.search'), pseudo: true, icon: 'search' }];
+        if (tab !== 'live' && Resume.list(tab).length) { list.push({ id: '@resume', name: T('cat.resume'), pseudo: true, icon: 'resume' }); }
+        if (tab !== 'live' && QP.favs.list(tab).length) { list.push({ id: '@fav', name: T('cat.fav'), pseudo: true, icon: 'fav' }); }
+        list.push({ id: '*', name: T('cat.all'), pseudo: true, icon: 'all' });
+        return list;
     }
 
     function showItems(items, index, emptyText) {
@@ -740,6 +749,9 @@
         }
         if (cat.id === '@resume') {
             return showItems(Resume.list(tab), index, T('resume.none'));
+        }
+        if (cat.id === '@fav') {
+            return showItems(QP.favs.list(tab), index, T('cat.empty'));
         }
 
         itemsGrid().setItems([]);
@@ -773,19 +785,22 @@
         });
     }
 
-    // "Reprendre" appears with the first saved position and goes with the last one.
+    // "Reprendre" appears with the first saved position and goes with the last one; "Favoris" likewise.
     // Returns true when the category that was displayed has just been removed.
     function syncResumeCat() {
-        var has, items = B.cats.items, cur = B.cats.current(), pos = -1, i, idx;
+        var items = B.cats.items, cur = B.cats.current(), mem = tabMem(), want, i, same, idx, real;
         if (B.tab === 'live' || !items.length) { return false; }
-        has = Resume.list(B.tab).length > 0;
-        for (i = 0; i < items.length; i++) { if (items[i].id === '@resume') { pos = i; } }
-        if (has === (pos >= 0)) { return false; }
-        items = items.slice();
-        if (has) { items.splice(1, 0, { id: '@resume', name: T('cat.resume'), pseudo: true, icon: 'resume' }); } else { items.splice(pos, 1); }
+        want = pseudoCats(B.tab);
+        real = items.slice(mem.firstReal);
+        same = want.length === mem.firstReal;
+        for (i = 0; same && i < want.length; i++) { same = items[i].id === want[i].id; }
+        if (same) { return false; }
+        for (i = 0; i < want.length; i++) { if (cur && want[i].id === cur.id) { cur = want[i]; } }
+        items = want.concat(real);
         idx = items.indexOf(cur);
-        B.cats.setItems(items, idx < 0 ? pos : idx);
-        tabMem().cat = B.cats.index;
+        mem.firstReal = want.length;
+        B.cats.setItems(items, idx < 0 ? want.length - 1 : idx); // removed: falls back on "Tout"
+        mem.cat = B.cats.index;
         return idx < 0;
     }
 
@@ -1070,8 +1085,8 @@
             cat = B.cats.current();
             if (removed) {
                 loadItems(0);
-            } else if (cat && cat.id === '@resume') {
-                loadItems(Math.min(itemsGrid().index, Math.max(0, Resume.list(B.tab).length - 1)));
+            } else if (cat && (cat.id === '@resume' || cat.id === '@fav')) {
+                loadItems(Math.min(itemsGrid().index, Math.max(0, (cat.id === '@fav' ? QP.favs : Resume).list(B.tab).length - 1)));
             } else {
                 itemsGrid().redraw();
             }
@@ -1134,23 +1149,37 @@
         if (url) { el.src = url; } else { el.removeAttribute('src'); }
     }
 
+    // Buttons: play (or resume and start again), then the favourite heart
     function detailButtons() {
-        var r = Resume.get('vod', D.item.id), html = '', i;
-        D.btns = r && r.t > 30 ? [{ label: T('detail.resume', U.fmtTime(r.t)), start: r.t * 1000 }, { label: T('detail.start'), start: 0 }] : [{ label: T('detail.play'), start: 0 }];
+        var r = Resume.get('vod', D.item.id), html = '', i, b, fav = QP.favs.has('vod', D.item.id);
+        D.btns = r && r.t > 30 ? [{ label: T('detail.resume', U.fmtTime(r.t)), start: r.t * 1000, icon: 'play' }, { label: T('detail.start'), start: 0, icon: 'replay' }] : [{ label: T('detail.play'), start: 0, icon: 'play' }];
+        D.btns.push({ fav: true, label: T(fav ? 'detail.fav.on' : 'detail.fav.off'), icon: fav ? 'fav' : 'favoff' });
         D.idx = Math.min(D.idx, D.btns.length - 1);
         for (i = 0; i < D.btns.length; i++) {
-            html += '<span class="btn' + (i === D.idx ? ' focus' : '') + '">' + Icon(i === 0 ? 'play' : 'replay', 34) + U.esc(D.btns[i].label) + '</span>';
+            b = D.btns[i];
+            html += '<span class="btn' + (i === 0 ? ' main' : '') + (b.fav ? ' heart' + (fav ? ' on' : '') : '') + (i === D.idx ? ' focus' : '') + '">' + Icon(b.icon, 34) + U.esc(b.label) + '</span>';
         }
         $('d-btns').innerHTML = html;
+        // How far the film was watched
+        $('d-prog').className = r && r.t > 30 && r.d > 0 ? 'on' : '';
+        $('d-progfill').className = 'w' + (r && r.d > 0 ? Math.max(0, Math.min(100, Math.round(r.t * 100 / r.d))) : 0);
     }
 
+    // Five stars for a mark out of ten, the mark itself, then year, duration and genre
     function detailMeta(info) {
-        var parts = [];
-        if (info.rating > 0) { parts.push('★ ' + info.rating.toFixed(1)); }
-        if (info.year) { parts.push(info.year); }
-        if (info.duration > 0) { parts.push(Math.round(info.duration / 60) + ' min'); }
-        if (info.genre) { parts.push(info.genre); }
-        return parts.join('  ·  ');
+        var html = '', half = Math.round(info.rating), i, min;
+        if (info.rating > 0) {
+            html += '<span class="d-stars">';
+            for (i = 1; i <= 5; i++) { html += Icon(half >= i * 2 ? 'star' : (half >= i * 2 - 1 ? 'starhalf' : 'staroff'), 36); }
+            html += '</span><span class="d-rate">' + info.rating.toFixed(1) + '</span>';
+        }
+        if (info.year) { html += '<span class="d-year">' + U.esc(info.year) + '</span>'; }
+        if (info.duration > 0) {
+            min = Math.round(info.duration / 60);
+            html += '<span class="d-time">' + Icon('time', 30) + (min >= 60 ? Math.floor(min / 60) + ' h ' + U.pad2(min % 60) : min + ' min') + '</span>';
+        }
+        if (info.genre) { html += '<span class="d-genre">' + U.esc(info.genre) + '</span>'; }
+        return html;
     }
 
     screens.detail = {
@@ -1160,7 +1189,7 @@
             D.idx = 0;
             D.ext = item.ext || 'mp4';
             $('d-title').innerHTML = U.esc(item.name);
-            $('d-meta').innerHTML = item.rating > 0 ? '★ ' + item.rating.toFixed(1) : '';
+            $('d-meta').innerHTML = detailMeta({ rating: item.rating || 0 });
             $('d-plot').innerHTML = '';
             $('d-cast').innerHTML = '';
             setImg('d-poster', item.icon);
@@ -1169,7 +1198,8 @@
             Api.vodInfo(item.id, function (err, info) {
                 if (err || D.item !== item || topScreen() !== screens.detail) { return; }
                 if (info.ext) { D.ext = info.ext; }
-                $('d-meta').innerHTML = U.esc(detailMeta(info));
+                if (!info.rating) { info.rating = item.rating || 0; }
+                $('d-meta').innerHTML = detailMeta(info);
                 $('d-plot').innerHTML = U.esc(info.plot);
                 $('d-cast').innerHTML = U.esc((info.director ? T('detail.by', info.director) : '') + (info.cast ? T('detail.with', info.cast) : ''));
                 if (info.poster && info.poster !== item.icon) { setImg('d-poster', info.poster); }
@@ -1185,8 +1215,11 @@
             } else if (k === K.RIGHT) {
                 D.idx = Math.min(D.btns.length - 1, D.idx + 1);
                 detailButtons();
+            } else if (k === K.ENTER && D.btns[D.idx].fav) {
+                QP.favs.toggle({ kind: 'vod', id: item.id, name: item.name, icon: item.icon, rating: item.rating || 0, ext: D.ext });
+                detailButtons();
             } else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
-                go('player', { queue: [{ kind: 'vod', id: item.id, ext: D.ext, name: item.name, icon: item.icon }], index: 0, startMs: D.btns[D.idx].start });
+                go('player', { queue: [{ kind: 'vod', id: item.id, ext: D.ext, name: item.name, icon: item.icon }], index: 0, startMs: D.btns[D.btns[D.idx].fav ? 0 : D.idx].start });
             } else if (k === K.BACK) {
                 back();
             }

@@ -212,10 +212,24 @@ html.playing, html.playing body { background: transparent; }
 #d-shade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: rgba(10,10,12,.45); }
 #d-poster { position: absolute; left: 100px; top: 130px; width: 420px; height: 630px; border-radius: 12px; background: #18181b; }
 #d-title { position: absolute; left: 580px; top: 130px; width: 1240px; font-size: 60px; font-weight: bold; line-height: 70px; max-height: 140px; overflow: hidden; }
-#d-meta { position: absolute; left: 580px; top: 290px; width: 1240px; font-size: 28px; color: #f2cc60; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#d-plot { position: absolute; left: 580px; top: 350px; width: 1240px; height: 320px; overflow: hidden; font-size: 28px; line-height: 40px; color: #cfcfd4; }
-#d-cast { position: absolute; left: 580px; top: 690px; width: 1240px; height: 72px; overflow: hidden; font-size: 24px; line-height: 36px; color: #96969c; }
-#d-btns { position: absolute; left: 580px; top: 820px; width: 1240px; white-space: nowrap; }
+/* Under the title: facts on one line, then the buttons (always at the same place), then the text */
+#d-meta { position: absolute; left: 580px; top: 286px; width: 1240px; height: 48px; line-height: 48px; font-size: 28px; color: #cfcfd4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#d-meta .ic { margin-top: -6px; }
+.d-stars { color: #f2cc60; }
+.d-rate { margin: 0 28px 0 12px; font-weight: bold; color: #f2cc60; }
+.d-year { display: inline-block; height: 40px; line-height: 40px; padding: 0 16px; margin-right: 28px; border-radius: 8px; background: #ececf0; color: #101012; font-weight: bold; vertical-align: middle; }
+.d-time { margin-right: 28px; font-weight: bold; color: #ececf0; }
+.d-time .ic { margin-right: 10px; }
+#d-btns { position: absolute; left: 580px; top: 372px; width: 1240px; white-space: nowrap; }
+#d-btns .btn.main { padding-left: 44px; padding-right: 52px; background: #ececf0; color: #101012; font-weight: bold; }
+#d-btns .btn.main.focus { background: #2f81f7; color: #fff; }
+#d-btns .btn.heart.on .ic { color: #f85149; }
+#d-btns .btn.heart.on.focus .ic { color: #fff; }
+#d-prog { position: absolute; left: 580px; top: 470px; width: 600px; height: 8px; border-radius: 4px; background: #3a3a40; display: none; overflow: hidden; }
+#d-prog.on { display: block; }
+#d-progfill { height: 8px; background: #2f81f7; }
+#d-plot { position: absolute; left: 580px; top: 506px; width: 1240px; height: 280px; overflow: hidden; font-size: 28px; line-height: 40px; color: #cfcfd4; }
+#d-cast { position: absolute; left: 580px; top: 806px; width: 1240px; height: 72px; overflow: hidden; font-size: 24px; line-height: 36px; color: #96969c; }
 
 /* ---------- series ---------- */
 #se-poster { position: absolute; left: 60px; top: 60px; width: 380px; height: 570px; border-radius: 12px; background: #18181b; }
