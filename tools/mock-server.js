@@ -1,6 +1,7 @@
 // Development server: serves app/ and a fake Xtream Codes API, to try the interface in a desktop browser.
 //   node tools/mock-server.js [--port 8090] [--video C:\path\to\sample.mp4]
 // Then open http://localhost:8090/ and log in with server http://localhost:8090, user "test", password "test".
+require('./stamp.js'); // writes the revision shown by the application
 'use strict';
 
 var http = require('http');

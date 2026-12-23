@@ -6,7 +6,8 @@
 
     var U = QP.util, Api = QP.api, Store = QP.store, Resume = QP.resume, Player = QP.player, Playlists = QP.playlists, T = QP.t;
     var $ = U.byId, Icon = QP.icon;
-    var VERSION = QP.version;
+    // "1.0.0+21": the version, then the revision written at build time (tools/stamp.js)
+    var VERSION = QP.version + (QP.revision ? '+' + QP.revision : '');
 
     var K = QP.KEY, Platform = QP.platforms.current();
 

@@ -193,6 +193,11 @@ git push origin v1.2.3
 
 Every push to `main` runs the same checks and keeps the packages as a build artifact.
 
+The home screen shows the version followed by a revision, as in `1.0.0+21`: the number of commits
+since the last version tag, written at build time by `tools/stamp.js`. A package built from files
+not committed yet also carries the date and time of the build (`1.0.0+21.1223-2315`). A release
+built from its tag shows the version alone.
+
 ## What to watch
 
 QPlayTV ships no channels. It plays what you give it:
