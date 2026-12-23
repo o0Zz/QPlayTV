@@ -31,6 +31,8 @@ var QP = window.QP || {};
         conn: 'e486',       // people
         type: 'e1e5',       // dns
         link: 'e380',       // link
+        englive: 'e387',    // live_tv
+        engvod: 'e40d',     // movie
         autonext: 'e5bd',   // skip_next
         diag: 'e424',       // network_check
         terms: 'e1bf'       // description

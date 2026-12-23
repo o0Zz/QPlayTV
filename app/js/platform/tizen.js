@@ -154,7 +154,9 @@
         },
 
         // No AVPlay (a Tizen emulator without it): <video>
-        createEngine: function () { return av() ? new AvPlayEngine() : new QP.HtmlVideoEngine(); }
+        engines: function () { return av() ? ['native', 'html'] : ['html']; },
+
+        createEngine: function (id) { return av() && id !== 'html' ? new AvPlayEngine() : new QP.HtmlVideoEngine(); }
     });
 
     Tizen.detect = function () { return !!window.tizen; };

@@ -89,7 +89,9 @@
             try { return String(nat().deviceInfo()).split('\n'); } catch (e) { return ['Android']; }
         },
 
-        createEngine: function () { return new AndroidEngine(); }
+        engines: function () { return ['native', 'html']; },
+
+        createEngine: function (id) { return id === 'html' ? new QP.HtmlVideoEngine() : new AndroidEngine(); }
     });
 
     Android.detect = function () { return !!window.QPNative; };

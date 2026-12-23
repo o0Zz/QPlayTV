@@ -9,7 +9,8 @@ QP.player = (function () {
     var P = {};
     var cb = {};
     var gen = 0;          // incremented at every open / stop: events of a previous stream are ignored
-    var engine = null;
+    var engine = null;    // the engine of the stream that is open, or of the last one
+    var engines = {};     // one of each kind, made when first asked for
     var active = false;   // a stream is open
     var paused = false;
     var FULL = { x: 0, y: 0, w: 1920, h: 1080 };
@@ -17,8 +18,16 @@ QP.player = (function () {
     // Track language code -> key of its name in i18n.js
     var LANG = { fr: 'fr', fra: 'fr', fre: 'fr', en: 'en', eng: 'en', es: 'es', spa: 'es', de: 'de', deu: 'de', ger: 'de', it: 'it', ita: 'it', pt: 'pt', por: 'pt', ja: 'ja', jpn: 'ja', ar: 'ar', ara: 'ar', nl: 'nl', nld: 'nl', dut: 'nl' };
 
+    // id: 'native' or 'html' (see QP.Platform.engines). Absent or not offered by this device: its preferred one.
+    function pick(id) {
+        var platform = QP.platforms.current(), list = platform.engines();
+        if (list.indexOf(id) < 0) { id = list[0]; }
+        if (!engines[id]) { engines[id] = platform.createEngine(id); }
+        return engines[id];
+    }
+
     function eng() {
-        if (!engine) { engine = QP.platforms.current().createEngine(); }
+        if (!engine) { engine = pick(); }
         return engine;
     }
 
@@ -47,9 +56,11 @@ QP.player = (function () {
 
     // o: startMs, rect {x, y, w, h} (full screen when absent),
     //    onReady(), onTime(ms), onBuffer(active, percent), onEnd(), onError(text), onSubtitle(text, durationMs)
-    P.open = function (url, o) {
+    // engineId: which player of the device, when it has several (the user's choice in the settings)
+    P.open = function (url, o, engineId) {
         var ev;
         P.stop();
+        engine = pick(engineId);
         cb = o || {};
         paused = false;
         gen++;

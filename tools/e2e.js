@@ -381,6 +381,13 @@ const T0 = Date.now();
     });
     check('Samsung detected, its keys registered', await tv.evaluate(() => QP.platforms.current().name === 'tizen' && window.__keys.length === 16 && /tizen/.test(document.documentElement.className)));
     check('Samsung keys: BACK, CH+, play/pause', await map(tv, 10009) === 'BACK' && await map(tv, 427) === 'CHUP' && await map(tv, 10252) === 'PLAYPAUSE' && await map(tv, 38) === 'UP');
+    check('Samsung offers two players, HTML5 on request, native by default', await tv.evaluate(() => {
+        var before = window.__av.length, src;
+        QP.player.open('http://x/1.mp4', {}, 'html');
+        src = document.getElementById('html-player').getAttribute('src');
+        QP.player.stop();
+        return QP.platforms.current().engines().join() === 'native,html' && src === 'http://x/1.mp4' && window.__av.length === before;
+    }));
     const avLog = await tv.evaluate(() => new Promise(done => {
         QP.player.open('http://x/1.ts', { rect: { x: 1280, y: 136, w: 600, h: 338 }, onReady: function () {
             QP.player.setRect(null);

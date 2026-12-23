@@ -828,7 +828,7 @@
         PV.failed = false;
         pvMsg(T('loading'));
         document.documentElement.classList.add('playing');
-        Player.open(Api.streamUrl('live', channel.id, Store.get('liveFmt', Platform.liveFormat)), pvCallbacks());
+        Player.open(Api.streamUrl('live', channel.id, Store.get('liveFmt', Platform.liveFormat)), pvCallbacks(), Store.get('engLive', ''));
     }
 
     function pvStop() {
@@ -973,9 +973,20 @@
         return ['QPlayTV ' + VERSION].concat(Platform.deviceInfo()).join('<br>');
     }
 
+    // Name of the player chosen for live TV ('engLive') or for films and series ('engVod')
+    function engineName(key) {
+        var list = Platform.engines(), id = Store.get(key, '');
+        return T('set.eng.' + (list.indexOf(id) < 0 ? list[0] : id));
+    }
+
+    function engineNext(key) {
+        var list = Platform.engines(), i = list.indexOf(Store.get(key, ''));
+        Store.set(key, list[((i < 0 ? 0 : i) + 1) % list.length]);
+    }
+
     function settingsRender() {
         var a = Api.account, fmt = Store.get('liveFmt', Platform.liveFormat), e = expiry(Api.info ? Api.info.exp : undefined);
-        B.sett.setItems([
+        var items = [
             { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
             { id: 'exp', label: T('set.exp'), value: e.text },
             { id: 'lang', label: T('set.lang'), value: T('lang.name') },
@@ -985,7 +996,12 @@
             { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) },
             { id: 'terms', label: T('set.terms'), value: '' },
             { id: 'exit', label: T('set.exit'), value: '' }
-        ], B.sett.index);
+        ];
+        if (Platform.engines().length > 1) { // a choice only where the device has two players
+            items.splice(4, 0, { id: 'englive', label: T('set.englive'), value: engineName('engLive') },
+                { id: 'engvod', label: T('set.engvod'), value: engineName('engVod') });
+        }
+        B.sett.setItems(items, B.sett.index);
         $('sett-info').innerHTML = deviceInfo();
     }
 
@@ -998,6 +1014,9 @@
             settingsRender();
         } else if (s.id === 'fmt') {
             Store.set('liveFmt', Store.get('liveFmt', Platform.liveFormat) === 'ts' ? 'm3u8' : 'ts');
+            settingsRender();
+        } else if (s.id === 'englive' || s.id === 'engvod') {
+            engineNext(s.id === 'englive' ? 'engLive' : 'engVod');
             settingsRender();
         } else if (s.id === 'autonext') {
             Store.set('autoNext', !Store.get('autoNext', true));
@@ -1354,7 +1373,7 @@
     function plStart(startMs) {
         var it = plItem();
         plReset(startMs, false);
-        Player.open(Api.streamUrl(it.kind, it.id, PL.live ? Store.get('liveFmt', Platform.liveFormat) : it.ext), plCallbacks(startMs));
+        Player.open(Api.streamUrl(it.kind, it.id, PL.live ? Store.get('liveFmt', Platform.liveFormat) : it.ext), plCallbacks(startMs), Store.get(PL.live ? 'engLive' : 'engVod', ''));
     }
 
     // The channel already plays in the preview window: same stream, full screen, nothing reopened

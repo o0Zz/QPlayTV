@@ -71,6 +71,12 @@ var QP = window.QP || {};
         // The screen saver must not start during playback
         setScreenSaver: function () { },
 
+        // Players this device offers, the preferred one first: 'native' (the player of the device, which
+        // decodes more formats) and 'html' (the <video> element). The settings offer the choice when
+        // there are two.
+        engines: function () { return ['html']; },
+
+        // id: one of engines()
         createEngine: function () { return new QP.HtmlVideoEngine(); }
     };
 
