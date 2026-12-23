@@ -54,6 +54,7 @@ var QP = window.QP || {};
         right: 'e355',      // keyboard_arrow_right
         back: 'e092',       // arrow_back
         zap: 'e627',        // swap_vert
+        sort: 'e5d2',       // sort
         diag: 'e424',       // network_check
         terms: 'e1bf'       // description
     };

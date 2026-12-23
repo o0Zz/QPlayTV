@@ -152,7 +152,20 @@ const T0 = Date.now();
     await key('ArrowRight'); await key('Enter'); await sleep(700);
     check('vod tab', /Films récents/.test(await txt('#cats .cur')) && /Films/.test(await txt('#b-title')));
     check('no tab bar: only a title', await page.evaluate(() => !document.getElementById('tabs')));
-    await key('ArrowUp', 6); await key('ArrowDown', 2); await sleep(900);
+    // sort: one line of the categories, OK goes to the next order, the choice is kept
+    await key('ArrowUp', 2); await sleep(900);
+    check('sort line, default order', /Tri : par défaut/.test(await txt('#cats .cur')) && /OK/.test(await txt('#b-msg')));
+    await key('Enter'); await key('ArrowDown', 2); await sleep(900);
+    check('sorted by rating, best first', /Tri : meilleures notes/.test(await txt('#cats')) && /9\.4/.test(await page.evaluate(() => document.querySelector('#grid .vg-cell').innerText)) &&
+        await page.evaluate(() => localStorage.getItem('qp.sort.vod')) === '"rating"');
+    check('sort orders', await page.evaluate(() => {
+        const l = [{ name: 'Zorro', rating: 5, year: '1998' }, { name: 'Éléphant', rating: 0, year: '' }, { name: '[4K] Avatar', rating: 8, year: '2009' }, { name: 'Alien', rating: 8, year: '1979' }];
+        const n = m => QP.util.sortItems(l, m).map(x => x.name[0] === '[' ? 'V' : x.name[0]).join('');
+        return n('') === 'ZÉVA' && n('rating') === 'VAZÉ' && n('az') === 'AVÉZ' && n('za') === 'ZÉVA' && n('year') === 'VZAÉ' && l[0].name === 'Zorro';
+    }));
+    await key('ArrowUp', 2); await key('Enter', 4); await key('ArrowDown', 2);
+    check('sort back to the default order', /Tri : par défaut/.test(await txt('#cats')) && await page.evaluate(() => localStorage.getItem('qp.sort.vod')) === '""');
+    await key('ArrowUp', 6); await key('ArrowDown', 3); await sleep(900);
     check('up from the top of the categories stays there', /Films récents/.test(await txt('#cats .cur')) && await active() === 's-browse');
     check('preview stopped outside the TV tab', !(await vid()).shown);
     await shot('vod');
@@ -214,7 +227,7 @@ const T0 = Date.now();
     check('back to grid, index kept', await page.evaluate(() => /film 238/.test(document.querySelector('#grid .cur .po-t').innerText)));
 
     // search
-    await key('Escape'); check('resume category appeared', /Reprendre/.test(await txt('#cats')) && /Films récents/.test(await txt('#cats .cur'))); await key('ArrowUp', 3); await sleep(500);
+    await key('Escape'); check('resume category appeared', /Reprendre/.test(await txt('#cats')) && /Films récents/.test(await txt('#cats .cur'))); await key('ArrowUp', 4); await sleep(500);
     check('on search category', /Rechercher/.test(await txt('#cats .cur')));
     await key('Enter'); await page.keyboard.type('animé n°1'); await shot('search-prompt'); await key('Enter'); await sleep(900);
     const found = await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length);
@@ -222,7 +235,7 @@ const T0 = Date.now();
     await shot('search');
 
     // resume category: play to the end removes the entry and the category
-    await key('Escape'); await key('ArrowDown'); await sleep(600);
+    await key('Escape'); await key('ArrowDown', 2); await sleep(600);
     check('resume list has 1', await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) === 1);
     await shot('resume-cat');
     await key('ArrowRight'); await key('Enter'); await sleep(500); await key('Enter'); await sleep(1500);

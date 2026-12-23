@@ -48,6 +48,27 @@ var QP = window.QP || {};
         return days >= -7 && days <= 1 ? 'easter' : '';
     };
 
+    // A sorted copy of a list of films or series. mode: 'rating' (best first), 'az', 'za', 'year' (newest
+    // first); anything else keeps the order of the server. Items without a mark or a year go last, and two
+    // equal items keep their order: old engines do not promise it. By name, a tag in front of the title
+    // ("[4K] Avatar", "|FR| Avatar") does not count.
+    U.sortItems = function (items, mode) {
+        var rows = [], out = [], i, it;
+        if (mode !== 'rating' && mode !== 'az' && mode !== 'za' && mode !== 'year') { return items; }
+        for (i = 0; i < items.length; i++) {
+            it = items[i];
+            rows.push({ i: i, it: it, k: mode === 'rating' ? (it.rating || 0) : (mode === 'year' ? (parseInt(it.year, 10) || 0) : U.fold(it.name).replace(/^(\s*[\[(|][^\])|]*[\])|])+/, '').replace(/^[^a-z0-9]+/, '')) });
+        }
+        rows.sort(function (a, b) {
+            if (a.k === b.k) { return a.i - b.i; }
+            if (mode === 'az') { return a.k < b.k ? -1 : 1; }
+            if (mode === 'za') { return a.k < b.k ? 1 : -1; }
+            return b.k - a.k;
+        });
+        for (i = 0; i < rows.length; i++) { out.push(rows[i].it); }
+        return out;
+    };
+
     U.b64utf8 = function (s) {
         if (!s) { return ''; }
         try { return decodeURIComponent(escape(window.atob(s))); } catch (e) { return String(s); }
@@ -589,15 +610,21 @@ var QP = window.QP || {};
         return isNaN(n) ? 0 : n;
     }
 
+    // The year of a film: its own field where the server has one, else a year between brackets in its name
+    function yearOf(s) {
+        var m = /^(19|20)[0-9]{2}/.exec(String(s.year || s.releaseDate || s.release_date || '')) || /[(\[]((19|20)[0-9]{2})[)\]]/.exec(String(s.name || ''));
+        return m ? (m[1].length === 4 ? m[1] : m[0]) : '';
+    }
+
     function mapStreams(type, data) {
         var list = asArray(data), out = [], i, s;
         for (i = 0; i < list.length; i++) {
             s = list[i];
             if (!s) { continue; }
             if (type === 'series') {
-                out.push({ cat: String(s.category_id), id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), plot: s.plot || '', genre: s.genre || '', year: String(s.releaseDate || s.release_date || '').substr(0, 4) });
+                out.push({ cat: String(s.category_id), id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), plot: s.plot || '', genre: s.genre || '', year: yearOf(s) });
             } else if (type === 'vod') {
-                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), ext: s.container_extension || 'mp4' });
+                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), year: yearOf(s), ext: s.container_extension || 'mp4' });
             } else {
                 out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', num: s.num || (i + 1) });
             }

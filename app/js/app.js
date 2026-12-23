@@ -653,7 +653,7 @@
     // Number of titles of a category, once known (see loadCounts). Nothing for "Rechercher".
     function catCount(c) {
         var counts = tabMem().counts, n;
-        if (c.id === '@search' || B.tab === 'settings') { return ''; }
+        if (c.id === '@search' || c.id === '@sort' || B.tab === 'settings') { return ''; }
         if (c.id === '@resume') { n = Resume.list(B.tab).length; } else if (c.id === '@fav') { n = QP.favs.list(B.tab).length; } else if (counts) { n = counts[c.id] || 0; }
         return n === undefined ? '' : '<span class="cat-n">' + n + '</span>';
     }
@@ -763,10 +763,26 @@
     // while they hold something.
     function pseudoCats(tab) {
         var list = [{ id: '@search', name: T('cat.search'), pseudo: true, icon: 'search' }];
+        if (tab !== 'live') { list.push({ id: '@sort', name: sortLabel(tab), pseudo: true, icon: 'sort' }); }
         if (tab !== 'live' && Resume.list(tab).length) { list.push({ id: '@resume', name: T('cat.resume'), pseudo: true, icon: 'resume' }); }
         if (tab !== 'live' && QP.favs.list(tab).length) { list.push({ id: '@fav', name: T('cat.fav'), pseudo: true, icon: 'fav' }); }
         list.push({ id: '*', name: T('cat.all'), pseudo: true, icon: 'all' });
         return list;
+    }
+
+    // Order of the films and of the series: one choice per section, kept. OK on its line goes to the next one.
+    var SORTS = ['', 'rating', 'az', 'za', 'year'];
+
+    function sortMode(tab) { return Store.get('sort.' + tab, ''); }
+
+    function sortLabel(tab) { return T('sort.label', T('sort.' + (sortMode(tab) || 'none'))); }
+
+    function sortNext() {
+        var tab = B.tab, i = SORTS.indexOf(sortMode(tab)), cat = B.cats.current();
+        Store.set('sort.' + tab, SORTS[(i + 1) % SORTS.length]);
+        tabMem().item = 0;
+        cat.name = sortLabel(tab);
+        B.cats.redraw();
     }
 
     function showItems(items, index, emptyText) {
@@ -782,8 +798,9 @@
         mem.cat = B.cats.index;
 
         if (cat.id === '@search') {
-            return showItems(mem.search || [], index, mem.search ? T('search.none', mem.query) : T('search.press'));
+            return showItems(U.sortItems(mem.search || [], sortMode(tab)), index, mem.search ? T('search.none', mem.query) : T('search.press'));
         }
+        if (cat.id === '@sort') { return showItems([], 0, T('sort.press')); }
         if (cat.id === '@resume') {
             return showItems(Resume.list(tab), index, T('resume.none'));
         }
@@ -796,7 +813,7 @@
         Api.streams(tab, cat.id === '*' ? null : cat.id, function (err, items) {
             if (token !== B.token) { return; }
             if (err) { return browseMsg(U.errMsg(err)); }
-            showItems(items, index, T('cat.empty'));
+            showItems(U.sortItems(items, sortMode(tab)), index, T('cat.empty'));
         });
     }
 
@@ -816,7 +833,7 @@
                     if (U.fold(items[i].name).indexOf(needle) >= 0) { out.push(items[i]); }
                 }
                 mem.search = out;
-                showItems(out, 0, T('search.none', query));
+                showItems(U.sortItems(out, sortMode(tab)), 0, T('search.none', query));
                 if (out.length) { setZone('items'); }
             });
         });
@@ -1171,6 +1188,8 @@
                     scheduleCatLoad();
                 } else if (k === K.ENTER && cat && cat.id === '@search') {
                     search();
+                } else if (k === K.ENTER && cat && cat.id === '@sort') {
+                    sortNext();
                 } else if (k === K.RIGHT || k === K.ENTER) {
                     if (grid.items.length) { setZone('items'); }
                 } else if (k === K.BACK) {

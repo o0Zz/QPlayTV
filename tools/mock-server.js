@@ -41,7 +41,7 @@ function img(text, w, h) { return 'http://localhost:' + PORT + '/img/' + w + 'x'
     categories.vod.push({ category_id: String(200 + ci), category_name: c[0], parent_id: 0 });
     for (var i = 1; i <= c[1]; i++) {
         var name = c[0] === 'Animation' ? 'Le voyage animé n°' + i : c[0] + ' : le film ' + i + (i % 7 === 0 ? ' avec un titre vraiment très long pour tester la coupe' : '');
-        streams.vod.push({ num: i, name: name, stream_type: 'movie', stream_id: nextId++, stream_icon: i % 9 === 0 ? 'http://localhost:' + PORT + '/missing.jpg' : img('Film ' + i, 300, 450), rating: (i % 10) + 0.4, category_id: String(200 + ci), container_extension: 'mp4' });
+        streams.vod.push({ num: i, name: name, stream_type: 'movie', stream_id: nextId++, stream_icon: i % 9 === 0 ? 'http://localhost:' + PORT + '/missing.jpg' : img('Film ' + i, 300, 450), rating: (i % 10) + 0.4, year: String(1990 + (i * 7) % 35), category_id: String(200 + ci), container_extension: 'mp4' });
     }
 });
 
