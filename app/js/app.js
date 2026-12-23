@@ -1384,8 +1384,8 @@
         $('p-title').innerHTML = U.esc(it.name);
         $('p-sub').innerHTML = U.esc(it.sub || '');
         $('p-hint').innerHTML = PL.live ?
-            keyChip(Icon('zap', 28), 'p.k.zap') + keyChip('OK', 'p.k.options') + keyChip(Icon('back', 28), 'p.k.list') :
-            keyChip(Icon('rw', 28), '') + keyChip(Icon('ff', 28), 'p.k.seek') + keyChip('OK', 'p.k.pause') + keyChip(Icon('up', 28), 'p.k.options') + keyChip(Icon('back', 28), 'p.k.exit');
+            keyChip(Icon('up', 34), '') + keyChip(Icon('down', 34), 'p.k.zap') + keyChip('OK', 'p.k.options') + keyChip(Icon('back', 34), 'p.k.list') :
+            keyChip(Icon('left', 34), '') + keyChip(Icon('right', 34), 'p.k.seek') + keyChip('OK', 'p.k.pause') + keyChip(Icon('up', 34), 'p.k.options') + keyChip(Icon('back', 34), 'p.k.exit');
         $('p-live').innerHTML = U.esc(T('p.live'));
         PL.shownPaused = null;
         if (PL.live) {

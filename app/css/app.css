@@ -268,7 +268,7 @@ html.tizen-old #av-player { display: block; }
 #p-bottom { position: absolute; left: 0; bottom: 0; width: 1920px; height: 300px; background: -webkit-linear-gradient(bottom, rgba(0,0,0,.94), rgba(0,0,0,0)); background: linear-gradient(to top, rgba(0,0,0,.94), rgba(0,0,0,0)); }
 /* Round play / pause mark, time, bar with a knob, total time */
 #p-state { position: absolute; left: 80px; top: 104px; width: 84px; height: 84px; border-radius: 42px; background: #ececf0; color: #101012; text-align: center; }
-#p-state .ic { margin-top: 20px; }
+#p-state .ic { position: absolute; left: 50%; top: 50%; margin: -22px 0 0 -22px; }
 #p-cur { position: absolute; left: 196px; top: 124px; width: 170px; font-size: 34px; line-height: 44px; font-weight: bold; }
 #p-bar { position: absolute; left: 380px; top: 140px; width: 1180px; height: 12px; background: #5a5a62; background: rgba(255,255,255,.3); border-radius: 6px; }
 #p-fill { position: relative; height: 12px; width: 0; min-width: 12px; border-radius: 6px; background: #ec4899; background: -webkit-linear-gradient(left, #8b5cf6, #ec4899 60%, #f59e0b); background: linear-gradient(to right, #8b5cf6, #ec4899 60%, #f59e0b); }
@@ -278,12 +278,13 @@ html.tizen-old #av-player { display: block; }
 .live #p-bar, .live #p-cur, .live #p-dur { display: none; }
 .live #p-live { display: block; }
 /* What the keys do: one chip per key */
-#p-hint { position: absolute; left: 80px; top: 218px; width: 1760px; height: 44px; white-space: nowrap; overflow: hidden; }
+#p-hint { position: absolute; left: 80px; top: 212px; width: 1760px; height: 60px; line-height: 56px; white-space: nowrap; overflow: hidden; }
+.kc { display: inline-block; margin-right: 36px; font-size: 24px; line-height: 56px; color: #cfcfd4; }
 .kc.pair { margin-right: 0; }
 .kc.pair .kk { margin-right: 8px; }
-.kc { display: inline-block; margin-right: 36px; font-size: 24px; line-height: 44px; color: #cfcfd4; }
-.kk { display: inline-block; min-width: 44px; height: 40px; line-height: 40px; margin-right: 12px; padding: 0 8px; -webkit-box-sizing: border-box; box-sizing: border-box; border-radius: 8px; border: 2px solid #8a8a92; border-color: rgba(255,255,255,.45); text-align: center; font-size: 20px; font-weight: bold; color: #fff; vertical-align: middle; }
-.kk .ic { margin-top: 4px; }
+.kk { position: relative; display: inline-block; width: 48px; height: 44px; line-height: 40px; margin-right: 12px; -webkit-box-sizing: border-box; box-sizing: border-box; border-radius: 9px; border: 2px solid #8a8a92; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.08); text-align: center; font-size: 19px; font-weight: bold; color: #fff; vertical-align: middle; }
+/* The icon is placed from the middle of the frame: a font icon never sits right on a text line */
+.kk .ic { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; }
 #p-msg { position: absolute; left: 360px; top: 470px; width: 1200px; text-align: center; font-size: 40px; text-shadow: 0 2px 6px #000; }
 #p-subs { position: absolute; left: 160px; bottom: 90px; width: 1600px; text-align: center; font-size: 46px; line-height: 58px; color: #fff; text-shadow: 2px 2px 3px #000, -2px -2px 3px #000, 2px -2px 3px #000, -2px 2px 3px #000; }
 #p-subs.sub-s { font-size: 34px; line-height: 44px; } #p-subs.sub-l { font-size: 62px; line-height: 76px; } #p-subs.sub-xl { font-size: 80px; line-height: 96px; }

@@ -49,6 +49,9 @@ var QP = window.QP || {};
         ff: 'e258',         // fast_forward
         rw: 'e259',         // fast_rewind
         up: 'e356',         // keyboard_arrow_up
+        down: 'e353',       // keyboard_arrow_down
+        left: 'e354',       // keyboard_arrow_left
+        right: 'e355',      // keyboard_arrow_right
         back: 'e092',       // arrow_back
         zap: 'e627',        // swap_vert
         diag: 'e424',       // network_check
