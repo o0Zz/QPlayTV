@@ -560,12 +560,13 @@
     // ================================================================ home
     // Row 0: the four sections. Row 1: the small "refresh the catalogue" button next to the clock.
     var H = { idx: 0, row: 0, busy: false };
+    var TILES = ['live', 'vod', 'series', 'settings'];
 
     function homeDraw() {
         var html = '', i, a = Api.account, info = Api.info, e = expiry(info ? info.exp : undefined);
-        for (i = 0; i < TABS.length; i++) {
-            html += '<div class="tile t-' + TABS[i].id + (H.row === 0 && i === H.idx ? ' focus' : '') + ' n' + i + '">' + Icon(TABS[i].id, 130) +
-                '<div class="tile-l">' + U.esc(T('tab.' + TABS[i].id)) + '</div></div>';
+        for (i = 0; i < TILES.length; i++) {
+            html += '<div class="tile t-' + TILES[i] + (H.row === 0 && i === H.idx ? ' focus' : '') + ' n' + i + '">' + Icon(TILES[i], 130) +
+                '<div class="tile-l">' + U.esc(T('tab.' + TILES[i])) + '</div></div>';
         }
         $('h-tiles').innerHTML = html;
         $('h-info').innerHTML = Icon('playlists', 30) + U.esc(Playlists.label(a)) + '<span class="sep"></span>' +
@@ -573,13 +574,6 @@
         $('h-refresh').innerHTML = Icon('refresh', 36);
         $('h-refresh').className = H.row === 1 ? 'focus' : '';
         $('h-foot').innerHTML = U.esc(T('home.foot', VERSION, new Date().getFullYear()));
-    }
-
-    function homeSelect(tab) {
-        var i;
-        for (i = 0; i < TABS.length; i++) { if (TABS[i].id === tab) { H.idx = i; } }
-        H.row = 0;
-        homeDraw();
     }
 
     // Loads the playlist again: new channels and films, new end of subscription
@@ -606,7 +600,10 @@
             H.busy = false;
             homeDraw();
         },
-        resume: function () { homeSelect(B.tab); },
+        resume: function () { // the tile that was opened keeps the cursor
+            H.row = 0;
+            homeDraw();
+        },
         leave: function () { if (H.busy) { cancelOpen(); } },
         onKey: function (k) {
             if (H.busy) {
@@ -624,10 +621,10 @@
             } else if (k === K.LEFT && H.row === 0) {
                 H.idx = Math.max(0, H.idx - 1);
             } else if (k === K.RIGHT && H.row === 0) {
-                H.idx = Math.min(TABS.length - 1, H.idx + 1);
+                H.idx = Math.min(TILES.length - 1, H.idx + 1);
             } else if (k === K.ENTER) {
                 if (H.row === 1) { return homeRefresh(), true; }
-                return go('browse', { tab: TABS[H.idx].id }), true;
+                return (TILES[H.idx] === 'settings' ? go('settings') : go('browse', { tab: TILES[H.idx] })), true;
             } else if (k === K.BACK) {
                 return confirmBox(T('exit.confirm'), exitApp), true;
             }
@@ -637,8 +634,7 @@
     };
 
     // ================================================================ browse
-    var TABS = [{ id: 'live' }, { id: 'vod' }, { id: 'series' }, { id: 'settings' }];
-    var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null, sett: null };
+    var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null };
 
     function imgTag(url) {
         return url ? '<img src="' + U.esc(url) + '" alt="">' : '';
@@ -653,7 +649,7 @@
     // Number of titles of a category, once known (see loadCounts). Nothing for "Rechercher".
     function catCount(c) {
         var counts = tabMem().counts, n;
-        if (c.id === '@search' || c.id === '@sort' || B.tab === 'settings') { return ''; }
+        if (c.id === '@search' || c.id === '@sort') { return ''; }
         if (c.id === '@resume') { n = Resume.list(B.tab).length; } else if (c.id === '@fav') { n = QP.favs.list(B.tab).length; } else if (counts) { n = counts[c.id] || 0; }
         return n === undefined ? '' : '<span class="cat-n">' + n + '</span>';
     }
@@ -685,17 +681,12 @@
             '<div class="po-t">' + U.esc(m.name) + '</div></div>';
     }
 
-    function renderSetting(s) {
-        return '<div class="set">' + Icon(s.id, 40) + '<span class="set-l">' + U.esc(s.label) + '</span><span class="set-v">' + U.esc(s.value || '') + '</span></div>';
-    }
-
     function browseBuild() {
         if (B.built) { return; }
         B.built = true;
         B.cats = new VGrid($('cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderCat });
         B.grid = new VGrid($('grid'), { cols: 6, cw: 235, ch: 400, h: 930, render: renderPoster });
         B.list = new VGrid($('list'), { cols: 1, cw: 790, ch: 78, h: 936, render: renderChannel });
-        B.sett = new VGrid($('sett'), { cols: 1, cw: 1200, ch: 84, h: 672, render: renderSetting });
     }
 
     function tabMem() {
@@ -703,7 +694,7 @@
         return B.mem[B.tab];
     }
 
-    function itemsGrid() { return B.tab === 'live' ? B.list : (B.tab === 'settings' ? B.sett : B.grid); }
+    function itemsGrid() { return B.tab === 'live' ? B.list : B.grid; }
 
     function browseMsg(text) { $('b-msg').innerHTML = U.esc(text || ''); }
 
@@ -714,7 +705,6 @@
         B.cats.setFocused(B.zone === 'cats');
         B.grid.setFocused(B.zone === 'items');
         B.list.setFocused(B.zone === 'items');
-        B.sett.setFocused(B.zone === 'items');
     }
 
     function setZone(zone) {
@@ -726,18 +716,13 @@
     function selectTab(id) {
         pvStop();
         B.tab = id;
-        Store.set('tab', id);
         B.token++;
         clearTimeout(B.catTimer);
         screens.browse.el.className = 'screen active tab-' + id;
         browseMsg('');
         $('epg').innerHTML = '';
         browseDrawZone();
-        if (id === 'settings') {
-            settingsRender();
-        } else {
-            loadCats();
-        }
+        loadCats();
     }
 
     function loadCats() {
@@ -860,7 +845,6 @@
 
     function scheduleCatLoad() {
         clearTimeout(B.catTimer);
-        if (B.tab === 'settings') { return settingsRender(true); } // nothing to load: shown at once
         B.token++;
         B.catTimer = setTimeout(function () { loadItems(0); }, 300);
     }
@@ -1038,106 +1022,10 @@
         }
     };
 
-    // ---------------------------------------------------------------- settings
-    function deviceInfo() {
-        return ['QPlayTV ' + VERSION].concat(Platform.deviceInfo()).join('<br>');
-    }
-
-    // Name of the player chosen for live TV ('engLive') or for films and series ('engVod')
-    function engineName(key) {
-        var list = Platform.engines(), id = Store.get(key, '');
-        return T('set.eng.' + (list.indexOf(id) < 0 ? list[0] : id));
-    }
-
-    function engineNext(key) {
-        var list = Platform.engines(), i = list.indexOf(Store.get(key, ''));
-        Store.set(key, list[((i < 0 ? 0 : i) + 1) % list.length]);
-    }
-
-    // The settings are sorted in a few sections, listed on the left like the categories of the other
-    // screens: every section fits on the screen, nothing is hidden below the last line.
-    function settingsSections() {
-        return [
-            { id: 'general', name: T('set.sec.general'), icon: 'settings' },
-            { id: 'playback', name: T('set.sec.playback'), icon: 'play' },
-            { id: 'tools', name: T('set.sec.tools'), icon: 'diag' },
-            { id: 'about', name: T('set.sec.about'), icon: 'terms' }
-        ];
-    }
-
-    function settingsItems(section) {
-        var a = Api.account, fmt = Store.get('liveFmt', Platform.liveFormat), e = expiry(Api.info ? Api.info.exp : undefined), items;
-        if (section === 'playback') {
-            items = [{ id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' }];
-            if (Platform.engines().length > 1) { // a choice only where the device has two players
-                items.push({ id: 'englive', label: T('set.englive'), value: engineName('engLive') },
-                    { id: 'engvod', label: T('set.engvod'), value: engineName('engVod') });
-            }
-            items.push({ id: 'autonext', label: T('set.autonext'), value: T(Store.get('autoNext', true) ? 'set.on' : 'set.off') });
-            return items;
-        }
-        if (section === 'tools') {
-            return [
-                { id: 'diag', label: T('set.diag'), value: '' },
-                { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) }
-            ];
-        }
-        if (section === 'about') { return [{ id: 'terms', label: T('set.terms'), value: '' }]; }
-        return [
-            { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
-            { id: 'exp', label: T('set.exp'), value: e.text },
-            { id: 'lang', label: T('set.lang'), value: T('lang.name') },
-            { id: 'exit', label: T('set.exit'), value: '' }
-        ];
-    }
-
-    // first: the section has just changed, the cursor goes back to its first line
-    function settingsRender(first) {
-        var mem = tabMem(), section;
-        B.cats.setItems(settingsSections(), B.cats.items.length && B.cats.items[0].id === 'general' ? B.cats.index : Math.max(0, mem.cat));
-        mem.cat = B.cats.index;
-        section = B.cats.current().id;
-        B.sett.setItems(settingsItems(section), first ? 0 : B.sett.index);
-        // The facts about the device close the "about" section
-        $('sett-info').innerHTML = section === 'about' ? deviceInfo() : '';
-    }
-
-    function settingsActivate(s) {
-        if (s.id === 'playlists') {
-            go('playlists', {});
-        } else if (s.id === 'lang') {
-            QP.i18n.next(); // kept for the next starts
-            clock();
-            browseDrawZone();
-            settingsRender();
-        } else if (s.id === 'fmt') {
-            Store.set('liveFmt', Store.get('liveFmt', Platform.liveFormat) === 'ts' ? 'm3u8' : 'ts');
-            settingsRender();
-        } else if (s.id === 'englive' || s.id === 'engvod') {
-            engineNext(s.id === 'englive' ? 'engLive' : 'engVod');
-            settingsRender();
-        } else if (s.id === 'autonext') {
-            Store.set('autoNext', !Store.get('autoNext', true));
-            settingsRender();
-        } else if (s.id === 'diag') {
-            go('diag', {});
-        } else if (s.id === 'terms') {
-            go('terms', {});
-        } else if (s.id === 'history') {
-            confirmBox(T('set.history.confirm'), function () {
-                Resume.clear();
-                settingsRender();
-            });
-        } else if (s.id === 'exit') {
-            exitApp();
-        }
-    }
-
     // ---------------------------------------------------------------- activation
     function itemActivate(item) {
         var mem = tabMem();
         mem.item = itemsGrid().index;
-        if (B.tab === 'settings') { return settingsActivate(item); }
         if (B.tab === 'live') {
             return go('player', { queue: B.list.items.map(function (c) { return { kind: 'live', id: c.id, name: c.name }; }), index: B.list.index });
         }
@@ -1159,7 +1047,6 @@
         resume: function () {
             var cat, removed;
             screens.browse.el.className = 'screen active tab-' + B.tab;
-            if (B.tab === 'settings') { return settingsRender(); }
             if (B.tab === 'live') { // back from full screen: the list follows the channel that was reached there
                 B.list.update();
                 return scheduleEpg();
@@ -1219,6 +1106,153 @@
                 return true;
             }
             if (B.tab === 'live') { scheduleEpg(); }
+            return true;
+        }
+    };
+
+    // ================================================================ settings
+    // Its own screen: the sections on the left, the lines of the current section on the right.
+    var ST = { zone: 'cats', built: false, cats: null, list: null };
+
+    function renderSection(c) { return '<div class="cat">' + Icon(c.icon, 32) + U.esc(c.name) + '</div>'; }
+
+    function renderSetting(s) {
+        return '<div class="set">' + Icon(s.id, 40) + '<span class="set-l">' + U.esc(s.label) + '</span><span class="set-v">' + U.esc(s.value || '') + '</span></div>';
+    }
+
+    function settingsZone(zone) {
+        ST.zone = zone;
+        ST.cats.setFocused(zone === 'cats');
+        ST.list.setFocused(zone === 'items');
+    }
+
+    function deviceInfo() {
+        return ['QPlayTV ' + VERSION].concat(Platform.deviceInfo()).join('<br>');
+    }
+
+    // Name of the player chosen for live TV ('engLive') or for films and series ('engVod')
+    function engineName(key) {
+        var list = Platform.engines(), id = Store.get(key, '');
+        return T('set.eng.' + (list.indexOf(id) < 0 ? list[0] : id));
+    }
+
+    function engineNext(key) {
+        var list = Platform.engines(), i = list.indexOf(Store.get(key, ''));
+        Store.set(key, list[((i < 0 ? 0 : i) + 1) % list.length]);
+    }
+
+    // The settings are sorted in a few sections, listed on the left like the categories of the other
+    // screens: every section fits on the screen, nothing is hidden below the last line.
+    function settingsSections() {
+        return [
+            { id: 'general', name: T('set.sec.general'), icon: 'settings' },
+            { id: 'playback', name: T('set.sec.playback'), icon: 'play' },
+            { id: 'tools', name: T('set.sec.tools'), icon: 'diag' },
+            { id: 'about', name: T('set.sec.about'), icon: 'terms' }
+        ];
+    }
+
+    function settingsItems(section) {
+        var a = Api.account, fmt = Store.get('liveFmt', Platform.liveFormat), e = expiry(Api.info ? Api.info.exp : undefined), items;
+        if (section === 'playback') {
+            items = [{ id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' }];
+            if (Platform.engines().length > 1) { // a choice only where the device has two players
+                items.push({ id: 'englive', label: T('set.englive'), value: engineName('engLive') },
+                    { id: 'engvod', label: T('set.engvod'), value: engineName('engVod') });
+            }
+            items.push({ id: 'autonext', label: T('set.autonext'), value: T(Store.get('autoNext', true) ? 'set.on' : 'set.off') });
+            return items;
+        }
+        if (section === 'tools') {
+            return [
+                { id: 'diag', label: T('set.diag'), value: '' },
+                { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) }
+            ];
+        }
+        if (section === 'about') { return [{ id: 'terms', label: T('set.terms'), value: '' }]; }
+        return [
+            { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
+            { id: 'exp', label: T('set.exp'), value: e.text },
+            { id: 'lang', label: T('set.lang'), value: T('lang.name') },
+            { id: 'exit', label: T('set.exit'), value: '' }
+        ];
+    }
+
+    // first: the section has just changed, the cursor goes back to its first line
+    function settingsRender(first) {
+        var section;
+        $('st-title').className = 'ell t-settings';
+        $('st-title').innerHTML = Icon('settings', 44) + U.esc(T('tab.settings'));
+        ST.cats.setItems(settingsSections(), ST.cats.index);
+        section = ST.cats.current().id;
+        ST.list.setItems(settingsItems(section), first ? 0 : ST.list.index);
+        // The facts about the device close the "about" section
+        $('sett-info').innerHTML = section === 'about' ? deviceInfo() : '';
+    }
+
+    function settingsActivate(s) {
+        if (s.id === 'playlists') {
+            go('playlists', {});
+        } else if (s.id === 'lang') {
+            QP.i18n.next(); // kept for the next starts
+            clock();
+            settingsRender();
+        } else if (s.id === 'fmt') {
+            Store.set('liveFmt', Store.get('liveFmt', Platform.liveFormat) === 'ts' ? 'm3u8' : 'ts');
+            settingsRender();
+        } else if (s.id === 'englive' || s.id === 'engvod') {
+            engineNext(s.id === 'englive' ? 'engLive' : 'engVod');
+            settingsRender();
+        } else if (s.id === 'autonext') {
+            Store.set('autoNext', !Store.get('autoNext', true));
+            settingsRender();
+        } else if (s.id === 'diag') {
+            go('diag', {});
+        } else if (s.id === 'terms') {
+            go('terms', {});
+        } else if (s.id === 'history') {
+            confirmBox(T('set.history.confirm'), function () {
+                Resume.clear();
+                settingsRender();
+            });
+        } else if (s.id === 'exit') {
+            exitApp();
+        }
+    }
+
+    screens.settings = {
+        el: $('s-settings'),
+        enter: function () {
+            if (!ST.built) {
+                ST.built = true;
+                ST.cats = new VGrid($('st-cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderSection });
+                ST.list = new VGrid($('sett'), { cols: 1, cw: 1200, ch: 84, h: 672, render: renderSetting });
+            }
+            ST.cats.index = 0;
+            settingsZone('cats');
+            settingsRender(true);
+        },
+        resume: function () { settingsRender(); },
+        onKey: function (k) {
+            if (ST.zone === 'cats') {
+                if (k === K.UP || k === K.DOWN) {
+                    if (ST.cats.move(0, k === K.UP ? -1 : 1)) { settingsRender(true); }
+                } else if (k === K.RIGHT || k === K.ENTER) {
+                    settingsZone('items');
+                } else if (k === K.BACK) {
+                    back(); // home
+                }
+                return true;
+            }
+            if (k === K.UP) {
+                ST.list.move(0, -1);
+            } else if (k === K.DOWN) {
+                ST.list.move(0, 1);
+            } else if (k === K.ENTER) {
+                if (ST.list.current()) { settingsActivate(ST.list.current()); }
+            } else if (k === K.LEFT || k === K.BACK) {
+                settingsZone('cats');
+            }
             return true;
         }
     };
@@ -1878,7 +1912,8 @@
 
     function clock() {
         var now = new Date();
-        $('clock').innerHTML = $('h-clock').innerHTML = $('p-clock').innerHTML = U.fmtClock(now);
+        var list = document.querySelectorAll('.clk'), i; // one clock per screen that shows the time
+        for (i = 0; i < list.length; i++) { list[i].innerHTML = U.fmtClock(now); }
         $('h-date').innerHTML = U.esc(U.fmtDay(now));
         if (now.getDate() !== clock.day) { // once a day, not once a minute
             clock.day = now.getDate();

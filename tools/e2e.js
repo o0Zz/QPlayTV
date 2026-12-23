@@ -266,10 +266,10 @@ const T0 = Date.now();
 
     // settings: reached from home, kept choices
     await key('Escape'); await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(300);
-    check('settings open on their sections', await active() === 's-browse' && /Général/.test(await txt('#cats .cur')) && /Lecture/.test(await txt('#cats')) && /À propos/.test(await txt('#cats')) &&
+    check('settings open on their sections', await active() === 's-settings' && /Général/.test(await txt('#st-cats .cur')) && /Lecture/.test(await txt('#st-cats')) && /À propos/.test(await txt('#st-cats')) &&
         await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 4);
     await key('ArrowRight');
-    check('settings from the home tile', await active() === 's-browse' && /Playlists/.test(await txt('#sett .cur')));
+    check('settings from the home tile', await active() === 's-settings' && /Playlists/.test(await txt('#sett .cur')));
     await key('ArrowDown');
     check('settings show the expiry', /Expiration/.test(await txt('#sett .cur')) && /restants/.test(await txt('#sett .cur')));
     await key('ArrowLeft'); await key('ArrowDown'); await key('ArrowRight');
@@ -277,9 +277,9 @@ const T0 = Date.now();
     await key('Enter'); await sleep(200);
     check('live format toggled', /Format/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.liveFmt')) === '"m3u8"');
     await key('ArrowLeft'); await key('ArrowUp'); await key('ArrowRight'); await key('ArrowDown', 2); await key('Enter'); await sleep(200);
-    check('language switched to English', await page.evaluate(() => localStorage.getItem('qp.lang')) === '"en"' && /Settings/.test(await txt('#b-title')) && /Language/.test(await txt('#sett .cur')));
+    check('language switched to English', await page.evaluate(() => localStorage.getItem('qp.lang')) === '"en"' && /Settings/.test(await txt('#st-title')) && /Language/.test(await txt('#sett .cur')));
     await shot('settings-en');
-    check('sections follow the language', /General/.test(await txt('#cats')) && /About/.test(await txt('#cats')));
+    check('sections follow the language', /General/.test(await txt('#st-cats')) && /About/.test(await txt('#st-cats')));
     await key('Escape'); await key('Escape'); await sleep(200);
     check('home in English', /Live/.test(await txt('#h-tiles')) && /Settings/.test(await txt('#h-tiles .focus')));
     await key('Escape'); await sleep(200);
@@ -358,7 +358,7 @@ const T0 = Date.now();
     check('connection test: 7 steps, all OK', await active() === 's-diag' && await page.evaluate(() => document.querySelectorAll('#dg-steps .dg-row.ok').length) === 7 && /Films/.test(await txt('#dg-steps')));
     check('journal shows the requests, no address nor credentials', await page.evaluate(() => /get_live_streams: OK/.test(QP.logs.join('|')) && !/localhost|8090|username|password|test/.test(QP.logs.join('|'))));
     await key('Escape'); await sleep(200);
-    check('back from the test to settings', await active() === 's-browse' && /Tester/.test(await txt('#sett .cur')));
+    check('back from the test to settings', await active() === 's-settings' && /Tester/.test(await txt('#sett .cur')));
     await key('ArrowLeft'); await key('ArrowDown'); await sleep(100);
     check('about section shows the device facts', /QPlayTV \d/.test(await txt('#sett-info')));
     await key('ArrowRight'); await key('Enter'); await sleep(200);
