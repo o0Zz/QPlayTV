@@ -30,7 +30,9 @@ var QP = window.QP || {};
         replay: 'e523',     // replay
         conn: 'e486',       // people
         type: 'e1e5',       // dns
-        link: 'e380'        // link
+        link: 'e380',       // link
+        diag: 'e424',       // network_check
+        terms: 'e1bf'       // description
     };
 
     // size in pixels of the 1920x1080 layout
