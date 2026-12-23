@@ -100,8 +100,8 @@ var QP = window.QP || {};
             'detail.by': 'De {0}. ', 'detail.with': 'Avec {0}',
             'series.season': 'Saison {0}', 'series.episode': 'Épisode {0}', 'series.none': 'Aucun épisode',
 
-            'p.hint.live': '▲▼ chaîne · OK options (audio, sous-titres, image) · RETOUR liste des chaînes',
-            'p.hint.vod': '◀▶ avancer / reculer · OK pause · ▲ options (audio, sous-titres, image) · RETOUR quitter',
+            'p.k.seek': 'Avancer / reculer', 'p.k.pause': 'Pause', 'p.k.options': 'Options', 'p.k.exit': 'Quitter', 'p.k.zap': 'Chaîne', 'p.k.list': 'Liste des chaînes',
+            'p.live': 'EN DIRECT', 'p.options': 'Options',
             'p.aspect': 'Image', 'p.aspect.fit': 'Adaptée (image entière)', 'p.aspect.fill': 'Zoom (bords coupés)', 'p.aspect.stretch': 'Étirée (plein écran)',
             'p.subsize': 'Taille des sous-titres', 'p.subsize.s': 'Petite', 'p.subsize.m': 'Normale', 'p.subsize.l': 'Grande', 'p.subsize.xl': 'Très grande',
             'p.buffering': 'Mise en mémoire tampon…',
@@ -211,8 +211,8 @@ var QP = window.QP || {};
             'detail.by': 'By {0}. ', 'detail.with': 'With {0}',
             'series.season': 'Season {0}', 'series.episode': 'Episode {0}', 'series.none': 'No episode',
 
-            'p.hint.live': '▲▼ channel · OK options (audio, subtitles, picture) · BACK channel list',
-            'p.hint.vod': '◀▶ forward / rewind · OK pause · ▲ options (audio, subtitles, picture) · BACK exit',
+            'p.k.seek': 'Forward / rewind', 'p.k.pause': 'Pause', 'p.k.options': 'Options', 'p.k.exit': 'Exit', 'p.k.zap': 'Channel', 'p.k.list': 'Channel list',
+            'p.live': 'LIVE', 'p.options': 'Options',
             'p.aspect': 'Picture', 'p.aspect.fit': 'Fit (whole picture)', 'p.aspect.fill': 'Zoom (edges cut)', 'p.aspect.stretch': 'Stretched (full screen)',
             'p.subsize': 'Subtitle size', 'p.subsize.s': 'Small', 'p.subsize.m': 'Normal', 'p.subsize.l': 'Large', 'p.subsize.xl': 'Very large',
             'p.buffering': 'Buffering…',

@@ -1347,9 +1347,18 @@
 
     function plMsg(text) { $('p-msg').innerHTML = U.esc(text || ''); }
 
+    // A key of the remote in a small frame, then what it does
+    function keyChip(key, label) {
+        return '<span class="kc' + (label ? '' : ' pair') + '"><span class="kk">' + key + '</span>' + (label ? U.esc(T(label)) : '') + '</span>';
+    }
+
     function plDrawOsd() {
         var shown = PL.seekTarget !== null ? PL.seekTarget : PL.pos;
-        $('p-state').className = Player.isPaused() ? 'paused' : '';
+        if (PL.shownPaused !== Player.isPaused()) { // redrawn only when it changes
+            PL.shownPaused = Player.isPaused();
+            $('p-state').className = PL.shownPaused ? 'paused' : '';
+            $('p-state').innerHTML = Icon(PL.shownPaused ? 'pause' : 'play', 44);
+        }
         $('p-cur').innerHTML = U.fmtTime(shown / 1000);
         $('p-dur').innerHTML = PL.dur ? U.fmtTime(PL.dur / 1000) : '';
         $('p-fill').style.width = (PL.dur ? Math.min(100, shown * 100 / PL.dur) : 0) + '%';
@@ -1374,7 +1383,11 @@
         var it = plItem();
         $('p-title').innerHTML = U.esc(it.name);
         $('p-sub').innerHTML = U.esc(it.sub || '');
-        $('p-hint').innerHTML = U.esc(T(PL.live ? 'p.hint.live' : 'p.hint.vod'));
+        $('p-hint').innerHTML = PL.live ?
+            keyChip(Icon('zap', 28), 'p.k.zap') + keyChip('OK', 'p.k.options') + keyChip(Icon('back', 28), 'p.k.list') :
+            keyChip(Icon('rw', 28), '') + keyChip(Icon('ff', 28), 'p.k.seek') + keyChip('OK', 'p.k.pause') + keyChip(Icon('up', 28), 'p.k.options') + keyChip(Icon('back', 28), 'p.k.exit');
+        $('p-live').innerHTML = U.esc(T('p.live'));
+        PL.shownPaused = null;
         if (PL.live) {
             epgGet({ id: it.id }, function (list) {
                 var now = new Date().getTime() / 1000, i;
@@ -1547,6 +1560,7 @@
     // ---------------------------------------------------------------- tracks menu
     // Shape of the picture and size of the subtitles: choices of the user, kept between two starts
     var SUB_SIZES = ['s', 'm', 'l', 'xl'];
+    var MENU_ICONS = { audio: 'audio', text: 'subs', aspect: 'aspect', subsize: 'subsize' };
 
     function plAspect() {
         var list = Player.getAspects(), mode = Store.get('aspect', 'fit');
@@ -1582,11 +1596,11 @@
     }
 
     function plMenuDraw() {
-        var html = '', i, e;
+        var html = '<div class="pm-t">' + U.esc(T('p.options')) + '</div>', i, e;
         for (i = 0; i < PL.menu.length; i++) {
             e = PL.menu[i];
-            if (e.head) { html += '<div class="pm-h">' + U.esc(e.head) + '</div>'; }
-            html += '<div class="pm-i' + (e.on ? ' on' : '') + (i === PL.menuIdx ? ' focus' : '') + '">' + (e.on ? '● ' : '') + U.esc(e.label) + '</div>';
+            if (e.head) { html += '<div class="pm-h">' + Icon(MENU_ICONS[e.type], 30) + U.esc(e.head) + '</div>'; }
+            html += '<div class="pm-i' + (e.on ? ' on' : '') + (i === PL.menuIdx ? ' focus' : '') + '">' + U.esc(e.label) + Icon('check', 30) + '</div>';
         }
         $('p-menu').innerHTML = html;
         // A long menu follows the cursor
@@ -1805,7 +1819,7 @@
 
     function clock() {
         var now = new Date();
-        $('clock').innerHTML = $('h-clock').innerHTML = U.fmtClock(now);
+        $('clock').innerHTML = $('h-clock').innerHTML = $('p-clock').innerHTML = U.fmtClock(now);
         $('h-date').innerHTML = U.esc(U.fmtDay(now));
     }
 

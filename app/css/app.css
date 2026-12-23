@@ -261,28 +261,44 @@ html.tizen-old #av-player { display: block; }
 #html-player { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; display: none; }
 #p-osd { display: none; }
 #p-osd.on { display: block; }
-#p-top { position: absolute; left: 0; top: 0; width: 1920px; height: 240px; padding: 50px 80px; background: -webkit-linear-gradient(top, rgba(0,0,0,.85), rgba(0,0,0,0)); background: linear-gradient(to bottom, rgba(0,0,0,.85), rgba(0,0,0,0)); }
-#p-title { font-size: 48px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 4px #000; }
+#p-top { position: absolute; left: 0; top: 0; width: 1920px; height: 260px; padding: 50px 80px; -webkit-box-sizing: border-box; box-sizing: border-box; background: -webkit-linear-gradient(top, rgba(0,0,0,.88), rgba(0,0,0,0)); background: linear-gradient(to bottom, rgba(0,0,0,.88), rgba(0,0,0,0)); }
+#p-clock { float: right; margin-left: 40px; font-size: 38px; line-height: 56px; color: #ececf0; text-shadow: 0 2px 4px #000; }
+#p-title { font-size: 48px; line-height: 56px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 4px #000; }
 #p-sub { font-size: 30px; color: #cfcfd4; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 4px #000; }
-#p-bottom { position: absolute; left: 0; bottom: 0; width: 1920px; height: 240px; background: -webkit-linear-gradient(bottom, rgba(0,0,0,.9), rgba(0,0,0,0)); background: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0)); }
-/* Drawn with borders: the symbol fonts of old models are not known */
-#p-state { position: absolute; left: 84px; top: 90px; width: 0; height: 0; border-style: solid; border-width: 22px 0 22px 36px; border-color: transparent transparent transparent #fff; }
-#p-state.paused { width: 36px; height: 44px; border-width: 0 12px; border-color: #fff; }
-#p-cur { position: absolute; left: 170px; top: 92px; width: 170px; font-size: 32px; }
-#p-bar { position: absolute; left: 350px; top: 106px; width: 1210px; height: 12px; background: rgba(255,255,255,.25); border-radius: 6px; overflow: hidden; }
-#p-fill { height: 12px; width: 0; background: #2f81f7; }
-#p-dur { position: absolute; left: 1590px; top: 92px; width: 250px; font-size: 32px; color: #cfcfd4; }
-#p-hint { position: absolute; left: 80px; top: 160px; width: 1760px; font-size: 22px; color: #96969c; }
+#p-bottom { position: absolute; left: 0; bottom: 0; width: 1920px; height: 300px; background: -webkit-linear-gradient(bottom, rgba(0,0,0,.94), rgba(0,0,0,0)); background: linear-gradient(to top, rgba(0,0,0,.94), rgba(0,0,0,0)); }
+/* Round play / pause mark, time, bar with a knob, total time */
+#p-state { position: absolute; left: 80px; top: 104px; width: 84px; height: 84px; border-radius: 42px; background: #ececf0; color: #101012; text-align: center; }
+#p-state .ic { margin-top: 20px; }
+#p-cur { position: absolute; left: 196px; top: 124px; width: 170px; font-size: 34px; line-height: 44px; font-weight: bold; }
+#p-bar { position: absolute; left: 380px; top: 140px; width: 1180px; height: 12px; background: #5a5a62; background: rgba(255,255,255,.3); border-radius: 6px; }
+#p-fill { position: relative; height: 12px; width: 0; min-width: 12px; border-radius: 6px; background: #ec4899; background: -webkit-linear-gradient(left, #8b5cf6, #ec4899 60%, #f59e0b); background: linear-gradient(to right, #8b5cf6, #ec4899 60%, #f59e0b); }
+#p-knob { position: absolute; right: -14px; top: -9px; width: 30px; height: 30px; border-radius: 15px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#p-dur { position: absolute; left: 1590px; top: 124px; width: 250px; font-size: 34px; line-height: 44px; color: #cfcfd4; }
+#p-live { position: absolute; left: 196px; top: 126px; height: 40px; line-height: 40px; padding: 0 18px; border-radius: 8px; background: #e5484d; color: #fff; font-size: 24px; font-weight: bold; letter-spacing: 1px; display: none; }
 .live #p-bar, .live #p-cur, .live #p-dur { display: none; }
+.live #p-live { display: block; }
+/* What the keys do: one chip per key */
+#p-hint { position: absolute; left: 80px; top: 218px; width: 1760px; height: 44px; white-space: nowrap; overflow: hidden; }
+.kc.pair { margin-right: 0; }
+.kc.pair .kk { margin-right: 8px; }
+.kc { display: inline-block; margin-right: 36px; font-size: 24px; line-height: 44px; color: #cfcfd4; }
+.kk { display: inline-block; min-width: 44px; height: 40px; line-height: 40px; margin-right: 12px; padding: 0 8px; -webkit-box-sizing: border-box; box-sizing: border-box; border-radius: 8px; border: 2px solid #8a8a92; border-color: rgba(255,255,255,.45); text-align: center; font-size: 20px; font-weight: bold; color: #fff; vertical-align: middle; }
+.kk .ic { margin-top: 4px; }
 #p-msg { position: absolute; left: 360px; top: 470px; width: 1200px; text-align: center; font-size: 40px; text-shadow: 0 2px 6px #000; }
 #p-subs { position: absolute; left: 160px; bottom: 90px; width: 1600px; text-align: center; font-size: 46px; line-height: 58px; color: #fff; text-shadow: 2px 2px 3px #000, -2px -2px 3px #000, 2px -2px 3px #000, -2px 2px 3px #000; }
 #p-subs.sub-s { font-size: 34px; line-height: 44px; } #p-subs.sub-l { font-size: 62px; line-height: 76px; } #p-subs.sub-xl { font-size: 80px; line-height: 96px; }
-#p-menu { position: absolute; right: 0; top: 0; width: 640px; height: 1080px; padding: 60px 30px; -webkit-box-sizing: border-box; box-sizing: border-box; background: rgba(10,10,12,.94); display: none; overflow: hidden; }
+/* Options of the player: a panel on the right, one block per subject */
+#p-menu { position: absolute; right: 0; top: 0; width: 660px; height: 1080px; padding: 44px 34px; -webkit-box-sizing: border-box; box-sizing: border-box; background: #121215; background: rgba(14,14,17,.96); border-left: 2px solid #2c2c31; display: none; overflow: hidden; }
 #p-menu.on { display: block; }
-.pm-h { font-size: 24px; color: #96969c; margin: 18px 12px 8px; text-transform: uppercase; }
-.pm-i { padding: 12px 20px; border-radius: 10px; font-size: 30px; border: 3px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pm-i.on { color: #2f81f7; }
+.pm-t { font-size: 40px; font-weight: bold; margin: 0 10px 14px; }
+.pm-h { font-size: 24px; line-height: 40px; color: #96969c; margin: 26px 10px 8px; padding-bottom: 8px; border-bottom: 2px solid #2c2c31; text-transform: uppercase; letter-spacing: 1px; }
+.pm-h .ic { margin: -6px 14px 0 0; color: #ec4899; }
+.pm-i { position: relative; padding: 0 64px 0 22px; height: 62px; line-height: 62px; margin-bottom: 4px; border-radius: 12px; font-size: 30px; border: 3px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cfcfd4; }
+.pm-i .ic { position: absolute; right: 18px; top: 13px; display: none; }
+.pm-i.on { color: #fff; font-weight: bold; background: #1f1f24; background: rgba(255,255,255,.07); }
+.pm-i.on .ic { display: block; color: #3fb950; }
 .pm-i.focus { background: #2f81f7; color: #fff; border-color: #fff; }
+.pm-i.focus .ic { color: #fff; }
 
 /* ---------- overlay / toast ---------- */
 #overlay { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: rgba(0,0,0,.75); display: none; }

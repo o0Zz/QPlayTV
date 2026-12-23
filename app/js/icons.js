@@ -40,6 +40,17 @@ var QP = window.QP || {};
         starhalf: 'e5fc',   // star_half
         staroff: 'e5fa',    // star_border
         time: 'e556',       // schedule
+        pause: 'e47c',      // pause
+        subs: 'e619',       // subtitles
+        audio: 'e0b6',      // audiotrack
+        aspect: 'e0a3',     // aspect_ratio
+        subsize: 'e2be',    // format_size
+        check: 'e156',      // check
+        ff: 'e258',         // fast_forward
+        rw: 'e259',         // fast_rewind
+        up: 'e356',         // keyboard_arrow_up
+        back: 'e092',       // arrow_back
+        zap: 'e627',        // swap_vert
         diag: 'e424',       // network_check
         terms: 'e1bf'       // description
     };
