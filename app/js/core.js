@@ -572,11 +572,11 @@ var QP = window.QP || {};
             s = list[i];
             if (!s) { continue; }
             if (type === 'series') {
-                out.push({ id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), plot: s.plot || '', genre: s.genre || '', year: String(s.releaseDate || s.release_date || '').substr(0, 4) });
+                out.push({ cat: String(s.category_id), id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), plot: s.plot || '', genre: s.genre || '', year: String(s.releaseDate || s.release_date || '').substr(0, 4) });
             } else if (type === 'vod') {
-                out.push({ id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), ext: s.container_extension || 'mp4' });
+                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), ext: s.container_extension || 'mp4' });
             } else {
-                out.push({ id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', num: s.num || (i + 1) });
+                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', num: s.num || (i + 1) });
             }
         }
         return out;
@@ -601,6 +601,31 @@ var QP = window.QP || {};
         Api.cached('streams:' + type + ':' + (categoryId === null ? '*' : categoryId), params, function (data) {
             return mapStreams(type, data);
         }, cb, categoryId === null ? 90000 : 45000);
+    };
+
+    // Number of titles per category: { categoryId: count, '*': total }. Xtream gives no count with its
+    // categories: this reads the whole list of the section once (kept in memory, also used by the search).
+    // Never on the path of the display: the caller shows the categories first and adds the numbers after.
+    Api.counts = function (type, cb) {
+        var key = 'counts:' + type, account = Api.account;
+        if (Api.cache[key]) { return cb(null, Api.cache[key]); }
+        Api.streams(type, null, function (err, list) {
+            var out = { '*': 0 }, i, id, k;
+            if (err) { return cb(err); }
+            out['*'] = list.length;
+            if (isM3u()) {
+                for (k in Api.m3u[type].byCat) {
+                    if (Api.m3u[type].byCat.hasOwnProperty(k)) { out[k] = Api.m3u[type].byCat[k].length; }
+                }
+            } else {
+                for (i = 0; i < list.length; i++) {
+                    id = list[i].cat;
+                    out[id] = (out[id] || 0) + 1;
+                }
+            }
+            if (Api.account === account) { Api.cache[key] = out; }
+            cb(null, out);
+        });
     };
 
     Api.vodInfo = function (id, cb) {

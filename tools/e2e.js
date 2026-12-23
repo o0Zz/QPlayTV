@@ -155,6 +155,10 @@ const T0 = Date.now();
 
     // detail + play + resume
     await key('Enter'); await sleep(700);
+    check('categories show their number of films', await page.evaluate(() => {
+        var cur = document.querySelector('#cats .cur .cat-n'), all = document.querySelectorAll('#cats .cat-n');
+        return all.length >= 4 && cur && parseInt(cur.textContent, 10) > 0;
+    }));
     check('detail screen', await active() === 's-detail');
     check('detail plot', /Synopsis/.test(await txt('#d-plot')));
     check('detail: stars, play button above the text', await page.evaluate(() => document.querySelectorAll('#d-meta .d-stars .ic').length === 5 &&

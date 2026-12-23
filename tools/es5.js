@@ -23,9 +23,9 @@ files.forEach(f => {
 });
 // A Samsung TV ignores style="..." attributes (default security policy): sizes go through CSS classes
 files.concat([path.join(root, '..', 'index.html')]).forEach(f => {
-    if (/style\s*=\s*["']/.test(fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, ''))) {
+    if (/\b(style|on[a-z]+)\s*=\s*\\?["']/.test(fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, ''))) {
         bad++;
-        console.error('STYLE ATTRIBUTE: ' + path.relative(root, f) + ' (use a CSS class, a Samsung TV ignores it)');
+        console.error('STYLE OR EVENT ATTRIBUTE: ' + path.relative(root, f) + ' (a Samsung TV ignores style="..." and onerror="...": use a CSS class or a listener)');
     }
 });
 console.log(files.length + ' files checked, ' + bad + ' not ES5');

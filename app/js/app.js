@@ -623,7 +623,7 @@
     var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null, sett: null };
 
     function imgTag(url) {
-        return url ? '<img src="' + U.esc(url) + '" onerror="this.style.display=\'none\'" alt="">' : '';
+        return url ? '<img src="' + U.esc(url) + '" alt="">' : '';
     }
 
     function resumeBar(kind, id, cls) {
@@ -632,13 +632,31 @@
         return '<div class="' + cls + ' w' + Math.max(0, Math.min(100, Math.round(r.t * 100 / r.d))) + '"></div>';
     }
 
+    // Number of titles of a category, once known (see loadCounts). Nothing for "Rechercher".
+    function catCount(c) {
+        var counts = tabMem().counts, n;
+        if (c.id === '@search') { return ''; }
+        if (c.id === '@resume') { n = Resume.list(B.tab).length; } else if (c.id === '@fav') { n = QP.favs.list(B.tab).length; } else if (counts) { n = counts[c.id] || 0; }
+        return n === undefined ? '' : '<span class="cat-n">' + n + '</span>';
+    }
+
     function renderCat(c) {
-        return '<div class="cat' + (c.pseudo ? ' pseudo' : '') + '">' + Icon(c.icon || 'folder', 32) + U.esc(c.name) + '</div>';
+        return '<div class="cat' + (c.pseudo ? ' pseudo' : '') + '">' + catCount(c) + Icon(c.icon || 'folder', 32) + U.esc(c.name) + '</div>';
+    }
+
+    // The numbers come after the categories are on screen: they need the whole list of the section
+    function loadCounts() {
+        var tab = B.tab, mem = tabMem();
+        Api.counts(tab, function (err, counts) {
+            if (err || B.tab !== tab || tabMem() !== mem) { return; }
+            mem.counts = counts;
+            B.cats.redraw();
+        });
     }
 
     function renderChannel(c, i) {
         return '<div class="ch"><span class="ch-num">' + (i + 1) + '</span>' +
-            (c.icon ? '<img class="ch-ico" src="' + U.esc(c.icon) + '" onerror="this.style.visibility=\'hidden\'" alt="">' : '') +
+            (c.icon ? '<img class="ch-ico" src="' + U.esc(c.icon) + '" alt="">' : '') +
             '<span class="ch-name">' + U.esc(c.name) + '</span></div>';
     }
 
@@ -719,6 +737,7 @@
             if (mem.cat < 0 || mem.cat >= list.length) { mem.cat = cats.length ? mem.firstReal : mem.firstReal - 1; }
             B.cats.setItems(list, mem.cat);
             loadItems(mem.item);
+            loadCounts();
         });
     }
 
@@ -1718,6 +1737,13 @@
             return true;
         }
     };
+
+    // A picture that does not load is hidden. One listener for all of them: a Samsung TV refuses an
+    // onerror="..." attribute, like every script written in the page.
+    document.addEventListener('error', function (e) {
+        var el = e.target;
+        if (el && el.tagName === 'IMG' && !el.onerror) { el.style.visibility = 'hidden'; }
+    }, true);
 
     // ================================================================ keys
     document.addEventListener('keydown', function (e) {
