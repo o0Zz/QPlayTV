@@ -636,7 +636,7 @@
     // Number of titles of a category, once known (see loadCounts). Nothing for "Rechercher".
     function catCount(c) {
         var counts = tabMem().counts, n;
-        if (c.id === '@search') { return ''; }
+        if (c.id === '@search' || B.tab === 'settings') { return ''; }
         if (c.id === '@resume') { n = Resume.list(B.tab).length; } else if (c.id === '@fav') { n = QP.favs.list(B.tab).length; } else if (counts) { n = counts[c.id] || 0; }
         return n === undefined ? '' : '<span class="cat-n">' + n + '</span>';
     }
@@ -826,6 +826,7 @@
 
     function scheduleCatLoad() {
         clearTimeout(B.catTimer);
+        if (B.tab === 'settings') { return settingsRender(true); } // nothing to load: shown at once
         B.token++;
         B.catTimer = setTimeout(function () { loadItems(0); }, 300);
     }
@@ -1019,25 +1020,52 @@
         Store.set(key, list[((i < 0 ? 0 : i) + 1) % list.length]);
     }
 
-    function settingsRender() {
-        var a = Api.account, fmt = Store.get('liveFmt', Platform.liveFormat), e = expiry(Api.info ? Api.info.exp : undefined);
-        var items = [
+    // The settings are sorted in a few sections, listed on the left like the categories of the other
+    // screens: every section fits on the screen, nothing is hidden below the last line.
+    function settingsSections() {
+        return [
+            { id: 'general', name: T('set.sec.general'), icon: 'settings' },
+            { id: 'playback', name: T('set.sec.playback'), icon: 'play' },
+            { id: 'tools', name: T('set.sec.tools'), icon: 'diag' },
+            { id: 'about', name: T('set.sec.about'), icon: 'terms' }
+        ];
+    }
+
+    function settingsItems(section) {
+        var a = Api.account, fmt = Store.get('liveFmt', Platform.liveFormat), e = expiry(Api.info ? Api.info.exp : undefined), items;
+        if (section === 'playback') {
+            items = [{ id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' }];
+            if (Platform.engines().length > 1) { // a choice only where the device has two players
+                items.push({ id: 'englive', label: T('set.englive'), value: engineName('engLive') },
+                    { id: 'engvod', label: T('set.engvod'), value: engineName('engVod') });
+            }
+            items.push({ id: 'autonext', label: T('set.autonext'), value: T(Store.get('autoNext', true) ? 'set.on' : 'set.off') });
+            return items;
+        }
+        if (section === 'tools') {
+            return [
+                { id: 'diag', label: T('set.diag'), value: '' },
+                { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) }
+            ];
+        }
+        if (section === 'about') { return [{ id: 'terms', label: T('set.terms'), value: '' }]; }
+        return [
             { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
             { id: 'exp', label: T('set.exp'), value: e.text },
             { id: 'lang', label: T('set.lang'), value: T('lang.name') },
-            { id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' },
-            { id: 'autonext', label: T('set.autonext'), value: T(Store.get('autoNext', true) ? 'set.on' : 'set.off') },
-            { id: 'diag', label: T('set.diag'), value: '' },
-            { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) },
-            { id: 'terms', label: T('set.terms'), value: '' },
             { id: 'exit', label: T('set.exit'), value: '' }
         ];
-        if (Platform.engines().length > 1) { // a choice only where the device has two players
-            items.splice(4, 0, { id: 'englive', label: T('set.englive'), value: engineName('engLive') },
-                { id: 'engvod', label: T('set.engvod'), value: engineName('engVod') });
-        }
-        B.sett.setItems(items, B.sett.index);
-        $('sett-info').innerHTML = deviceInfo();
+    }
+
+    // first: the section has just changed, the cursor goes back to its first line
+    function settingsRender(first) {
+        var mem = tabMem(), section;
+        B.cats.setItems(settingsSections(), B.cats.items.length && B.cats.items[0].id === 'general' ? B.cats.index : Math.max(0, mem.cat));
+        mem.cat = B.cats.index;
+        section = B.cats.current().id;
+        B.sett.setItems(settingsItems(section), first ? 0 : B.sett.index);
+        // The facts about the device close the "about" section
+        $('sett-info').innerHTML = section === 'about' ? deviceInfo() : '';
     }
 
     function settingsActivate(s) {
@@ -1091,7 +1119,7 @@
         enter: function (arg) {
             var tab = (arg && arg.tab) || 'live';
             browseBuild();
-            B.zone = tab === 'settings' ? 'items' : 'cats';
+            B.zone = 'cats';
             selectTab(tab);
         },
         resume: function () {
@@ -1136,7 +1164,7 @@
 
             // items
             if (k === K.LEFT) {
-                if (!grid.move(-1, 0) && B.tab !== 'settings') { setZone('cats'); }
+                if (!grid.move(-1, 0)) { setZone('cats'); }
             } else if (k === K.RIGHT) {
                 grid.move(1, 0);
             } else if (k === K.UP) {
@@ -1149,7 +1177,7 @@
                 if (grid.current()) { itemActivate(grid.current()); }
                 return true;
             } else if (k === K.BACK) {
-                if (B.tab === 'settings') { back(); } else { setZone('cats'); }
+                setZone('cats');
                 return true;
             } else {
                 return true;

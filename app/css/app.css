@@ -151,8 +151,8 @@ html.playing, html.playing body { background: transparent; }
 #cats { left: 40px; top: 130px; }
 #grid { left: 470px; top: 130px; }
 #list { left: 470px; top: 130px; }
-#sett { left: 360px; top: 150px; }
-#sett-info { position: absolute; left: 372px; top: 840px; width: 1200px; font-size: 22px; color: #96969c; line-height: 36px; }
+#sett { left: 500px; top: 150px; }
+#sett-info { position: absolute; left: 524px; top: 270px; width: 1200px; font-size: 26px; color: #96969c; line-height: 44px; }
 #epg { position: absolute; left: 1280px; top: 494px; width: 600px; height: 546px; overflow: hidden; }
 /* Channel preview: four pieces paint the whole screen except a 600x338 window at (1280,136), where the video layer
    shows. Each piece shows its own part of the background, so the gradient continues across them.
@@ -170,7 +170,7 @@ html.playing, html.playing body { background: transparent; }
 #grid, #list, #epg, #sett, #sett-info, #cats { display: none; }
 .tab-live #cats, .tab-live #list, .tab-live #epg { display: block; }
 .tab-vod #cats, .tab-vod #grid, .tab-series #cats, .tab-series #grid { display: block; }
-.tab-settings #sett, .tab-settings #sett-info { display: block; }
+.tab-settings #sett, .tab-settings #sett-info, .tab-settings #cats { display: block; }
 .tab-settings #b-msg { display: none; }
 
 .cat .ic { margin: -4px 14px 0 0; }
