@@ -4,9 +4,8 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Store = QP.store, Resume = QP.resume, Player = QP.player, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Prefs = QP.prefs, Resume = QP.resume, Player = QP.player, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
-    var Platform = QP.platforms.current();
     var screens = UI.screens, back = UI.back, Legend = UI.Legend, toast = UI.toast;
 
     var PL = { q: [], i: 0, live: false, pos: 0, dur: 0, ready: false, osdTimer: null, seekTarget: null, seekTimer: null, seekCount: 0, lastSave: 0,
@@ -106,7 +105,7 @@
     function plStart(startMs) {
         var it = plItem();
         plReset(startMs, false);
-        Player.open(Api.streamUrl(it.kind, it.id, PL.live ? Store.get('liveFmt', Platform.liveFormat) : it.ext), plCallbacks(startMs), Store.get(PL.live ? 'engLive' : 'engVod', ''));
+        Player.open(Api.streamUrl(it.kind, it.id, PL.live ? Prefs.get('liveFmt') : it.ext), plCallbacks(startMs), Prefs.get(PL.live ? 'engLive' : 'engVod'));
     }
 
     // The channel already plays in the preview window: same stream, full screen, nothing reopened
@@ -169,7 +168,7 @@
         var it = plItem();
         if (PL.live) { return plRetry(T('p.ended')); }
         Resume.remove(it.kind, it.id);
-        if (it.kind === 'series' && PL.i < PL.q.length - 1 && Store.get('autoNext', true)) {
+        if (it.kind === 'series' && PL.i < PL.q.length - 1 && Prefs.get('autoNext')) {
             PL.i++;
             return plStart(0);
         }
@@ -225,21 +224,20 @@
 
     // ---------------------------------------------------------------- tracks menu
     // Shape of the picture and size of the subtitles: choices of the user, kept between two starts
-    var SUB_SIZES = ['s', 'm', 'l', 'xl'];
     var MENU_ICONS = { audio: 'audio', text: 'subs', aspect: 'aspect', subsize: 'subsize' };
 
     function plAspect() {
-        var list = Player.getAspects(), mode = Store.get('aspect', 'fit');
+        var list = Player.getAspects(), mode = Prefs.get('aspect');
         return list.indexOf(mode) < 0 ? 'fit' : mode;
     }
 
     // The preview window always shows the whole picture: the chosen shape is for the full screen
     function plApplyAspect() { if (PL.ready) { Player.setAspect(plAspect()); } }
 
-    function plApplySubSize() { $('p-subs').className = 'sub-' + Store.get('subSize', 'm'); }
+    function plApplySubSize() { $('p-subs').className = 'sub-' + Prefs.get('subSize'); }
 
     function plMenuOpen() {
-        var tracks = Player.getTracks(), entries = [], i, aspects = Player.getAspects();
+        var tracks = Player.getTracks(), entries = [], i, aspects = Player.getAspects(), SUB_SIZES = Prefs.values('subSize');
         for (i = 0; i < tracks.audio.length; i++) {
             entries.push({ head: i === 0 ? T('p.audio') : '', label: tracks.audio[i].label, on: tracks.audio[i].current, type: 'audio', index: tracks.audio[i].index });
         }
@@ -253,7 +251,7 @@
             entries.push({ head: i === 0 ? T('p.aspect') : '', label: T('p.aspect.' + aspects[i]), on: plAspect() === aspects[i], type: 'aspect', index: aspects[i] });
         }
         for (i = 0; i < SUB_SIZES.length; i++) {
-            entries.push({ head: i === 0 ? T('p.subsize') : '', label: T('p.subsize.' + SUB_SIZES[i]), on: Store.get('subSize', 'm') === SUB_SIZES[i], type: 'subsize', index: SUB_SIZES[i] });
+            entries.push({ head: i === 0 ? T('p.subsize') : '', label: T('p.subsize.' + SUB_SIZES[i]), on: Prefs.get('subSize') === SUB_SIZES[i], type: 'subsize', index: SUB_SIZES[i] });
         }
         PL.menu = entries;
         PL.menuIdx = 0;
@@ -290,10 +288,10 @@
         } else if (k === K.ENTER) {
             e = PL.menu[PL.menuIdx];
             if (e.type === 'aspect') {
-                Store.set('aspect', e.index);
+                Prefs.set('aspect', e.index);
                 ok = Player.setAspect(e.index);
             } else if (e.type === 'subsize') {
-                Store.set('subSize', e.index);
+                Prefs.set('subSize', e.index);
                 plApplySubSize();
                 ok = true;
             } else {

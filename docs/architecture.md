@@ -56,6 +56,7 @@ app/                    the application, packed as is for both brands
     android.js          Android TV, Fire TV: remote keys, engine that drives the native player of android/
     webos.js            LG: remote keys, HLS by default
     browser.js          PC: keyboard
+  js/prefs.js           QP.prefs: the kept choices of the user, one table (key, values, default)
   js/player.js          QP.player: what every engine shares
   js/ui.js              QP.ui: what the screens share (virtual grid, key legend, stack of screens,
                         message and question boxes)

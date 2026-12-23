@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Store = QP.store, Resume = QP.resume, Playlists = QP.playlists, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Prefs = QP.prefs, Resume = QP.resume, Playlists = QP.playlists, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
     var Platform = QP.platforms.current();
     var screens = UI.screens, go = UI.go, back = UI.back, VGrid = UI.VGrid, confirmBox = UI.confirmBox, expiry = UI.expiry, VERSION = UI.VERSION;
@@ -26,16 +26,8 @@
         return ['QPlayTV ' + VERSION].concat(Platform.deviceInfo()).join('<br>');
     }
 
-    // Name of the player chosen for live TV ('engLive') or for films and series ('engVod')
-    function engineName(key) {
-        var list = Platform.engines(), id = Store.get(key, '');
-        return T('set.eng.' + (list.indexOf(id) < 0 ? list[0] : id));
-    }
-
-    function engineNext(key) {
-        var list = Platform.engines(), i = list.indexOf(Store.get(key, ''));
-        Store.set(key, list[((i < 0 ? 0 : i) + 1) % list.length]);
-    }
+    // The lines that hold a preference (QP.prefs): OK goes to its next value
+    var PREF_OF = { fmt: 'liveFmt', englive: 'engLive', engvod: 'engVod', autonext: 'autoNext' };
 
     // The settings are sorted in a few sections, listed on the left like the categories of the other
     // screens: every section fits on the screen, nothing is hidden below the last line.
@@ -49,14 +41,14 @@
     }
 
     function settingsItems(section) {
-        var a = Api.account, fmt = Store.get('liveFmt', Platform.liveFormat), e = expiry(Api.info ? Api.info.exp : undefined), items;
+        var a = Api.account, fmt = Prefs.get('liveFmt'), e = expiry(Api.info ? Api.info.exp : undefined), items;
         if (section === 'playback') {
             items = [{ id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' }];
-            if (Platform.engines().length > 1) { // a choice only where the device has two players
-                items.push({ id: 'englive', label: T('set.englive'), value: engineName('engLive') },
-                    { id: 'engvod', label: T('set.engvod'), value: engineName('engVod') });
+            if (Prefs.values('engLive').length > 1) { // a choice only where the device has two players
+                items.push({ id: 'englive', label: T('set.englive'), value: T('set.eng.' + Prefs.get('engLive')) },
+                    { id: 'engvod', label: T('set.engvod'), value: T('set.eng.' + Prefs.get('engVod')) });
             }
-            items.push({ id: 'autonext', label: T('set.autonext'), value: T(Store.get('autoNext', true) ? 'set.on' : 'set.off') });
+            items.push({ id: 'autonext', label: T('set.autonext'), value: T(Prefs.get('autoNext') ? 'set.on' : 'set.off') });
             return items;
         }
         if (section === 'tools') {
@@ -93,14 +85,8 @@
             QP.i18n.next(); // kept for the next starts
             UI.clock();
             settingsRender();
-        } else if (s.id === 'fmt') {
-            Store.set('liveFmt', Store.get('liveFmt', Platform.liveFormat) === 'ts' ? 'm3u8' : 'ts');
-            settingsRender();
-        } else if (s.id === 'englive' || s.id === 'engvod') {
-            engineNext(s.id === 'englive' ? 'engLive' : 'engVod');
-            settingsRender();
-        } else if (s.id === 'autonext') {
-            Store.set('autoNext', !Store.get('autoNext', true));
+        } else if (PREF_OF[s.id]) {
+            Prefs.next(PREF_OF[s.id]);
             settingsRender();
         } else if (s.id === 'diag') {
             go('diag', {});

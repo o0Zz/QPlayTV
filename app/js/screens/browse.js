@@ -5,9 +5,8 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Store = QP.store, Resume = QP.resume, Player = QP.player, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Resume = QP.resume, Player = QP.player, Prefs = QP.prefs, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
-    var Platform = QP.platforms.current();
     var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, promptBox = UI.promptBox, imgTag = UI.imgTag, resumeBar = UI.resumeBar;
 
     var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null };
@@ -122,15 +121,13 @@
     }
 
     // Order of the films and of the series: one choice per section, kept. OK on its line goes to the next one.
-    var SORTS = ['', 'rating', 'az', 'za', 'year'];
-
-    function sortMode(tab) { return Store.get('sort.' + tab, ''); }
+    function sortMode(tab) { return tab === 'live' ? '' : Prefs.get('sort.' + tab); } // channels keep the order of the server
 
     function sortLabel(tab) { return T('sort.label', T('sort.' + (sortMode(tab) || 'none'))); }
 
     function sortNext() {
-        var tab = B.tab, i = SORTS.indexOf(sortMode(tab)), cat = B.cats.current();
-        Store.set('sort.' + tab, SORTS[(i + 1) % SORTS.length]);
+        var tab = B.tab, cat = B.cats.current();
+        Prefs.next('sort.' + tab);
         tabMem().item = 0;
         cat.name = sortLabel(tab);
         B.cats.redraw();
@@ -248,7 +245,7 @@
         PV.failed = false;
         pvMsg(T('loading'));
         document.documentElement.classList.add('playing');
-        Player.open(Api.streamUrl('live', channel.id, Store.get('liveFmt', Platform.liveFormat)), pvCallbacks(), Store.get('engLive', ''));
+        Player.open(Api.streamUrl('live', channel.id, Prefs.get('liveFmt')), pvCallbacks(), Prefs.get('engLive'));
     }
 
     function pvStop() {
