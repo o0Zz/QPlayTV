@@ -86,7 +86,7 @@ const T0 = Date.now();
     check('home shows 4 tiles and the playlist', await page.evaluate(() => document.querySelectorAll('#h-tiles .tile').length) === 4 && /test @ localhost:8090/.test(await txt('#h-info')));
     check('home shows the expiry date with the days left', /20 j restants/.test(await txt('#h-info')) && await page.evaluate(() => !!document.querySelector('#h-info .warn')));
     check('home: playlist under the logo, refresh next to the clock', await page.$eval('#h-info', e => e.getBoundingClientRect().top < 260) && await page.$eval('#h-refresh', e => e.getBoundingClientRect().top < 120 && e.getBoundingClientRect().left > 1700));
-    check('home footer: name, version, rights', /QPlayTV v\d+\.\d+\.\d+ · © \d{4} o0Zz · Tous droits réservés/.test(await txt('#h-foot')));
+    check('home footer: name, version, rights', /QPlayTV v\d+\.\d+\.\d+(\+[0-9.-]+)? · © \d{4} o0Zz · Tous droits réservés/.test(await txt('#h-foot')));
     check('tiles side by side, big icons, without any style attribute', await page.evaluate(() => {
         var t = document.querySelectorAll('#h-tiles .tile'), ic = document.querySelector('#h-tiles .ic');
         return t[1].offsetLeft === 440 && t[3].offsetLeft === 1320 && ic.offsetWidth === 130 && !document.querySelector('#app [style*="font-size"], #h-tiles [style]');
