@@ -545,7 +545,7 @@
     function homeDraw() {
         var html = '', i, a = Api.account, info = Api.info, e = expiry(info ? info.exp : undefined);
         for (i = 0; i < TABS.length; i++) {
-            html += '<div class="tile t-' + TABS[i].id + (H.row === 0 && i === H.idx ? ' focus' : '') + '" style="left:' + (i * 440) + 'px">' + Icon(TABS[i].id, 130) +
+            html += '<div class="tile t-' + TABS[i].id + (H.row === 0 && i === H.idx ? ' focus' : '') + ' n' + i + '">' + Icon(TABS[i].id, 130) +
                 '<div class="tile-l">' + U.esc(T('tab.' + TABS[i].id)) + '</div></div>';
         }
         $('h-tiles').innerHTML = html;
@@ -628,7 +628,7 @@
     function resumeBar(kind, id, cls) {
         var r = Resume.get(kind, id);
         if (!r || !r.d) { return ''; }
-        return '<div class="' + cls + '" style="width:' + Math.min(100, Math.round(r.t * 100 / r.d)) + '%"></div>';
+        return '<div class="' + cls + ' w' + Math.max(0, Math.min(100, Math.round(r.t * 100 / r.d))) + '"></div>';
     }
 
     function renderCat(c) {
@@ -859,7 +859,7 @@
                 first = false;
                 html += '<div class="epg-now"><div class="epg-time">' + U.fmtClock(new Date(p.start * 1000)) + ' – ' + U.fmtClock(new Date(p.stop * 1000)) + '</div>' +
                     '<div class="epg-title">' + U.esc(p.title) + '</div>' +
-                    (p.stop > p.start && p.start <= now ? '<div class="epg-pbar"><div class="epg-pfill" style="width:' + Math.round((now - p.start) * 100 / (p.stop - p.start)) + '%"></div></div>' : '') +
+                    (p.stop > p.start && p.start <= now ? '<div class="epg-pbar"><div class="epg-pfill w' + Math.max(0, Math.min(100, Math.round((now - p.start) * 100 / (p.stop - p.start)))) + '"></div></div>' : '') +
                     '<div class="epg-desc">' + U.esc(p.desc) + '</div></div>';
             } else {
                 html += '<div class="epg-next"><span>' + U.fmtClock(new Date(p.start * 1000)) + '</span>' + U.esc(p.title) + '</div>';

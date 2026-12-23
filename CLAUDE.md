@@ -26,6 +26,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 
 - JavaScript ES5, aucune dépendance à l'exécution. Pas de flexbox, grid ni variables CSS : mise en
   page absolue en 1920x1080, mise à l'échelle par `transform: scale()`.
+- Jamais d'attribut `style="..."` dans le HTML produit : une TV Samsung l'ignore. Classes CSS, ou
+  `element.style` depuis le code.
 - Listes longues : grille virtuelle (`VGrid`).
 - Tout texte affiché passe par `QP.t('clé')`, en français et en anglais (`app/js/i18n.js`).
 - Les écrans ne connaissent que `QP.api` (`app/js/core.js`) : Xtream et M3U, même interface.
@@ -58,5 +60,6 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 
 ## État
 
-Testé seulement dans Chrome contre le faux serveur. Jamais installé sur une vraie TV, Samsung ou
-LG, ni sur un appareil Android, ni essayé contre un vrai serveur. Le paquet Android compile, rien de plus.
+Installé sur une TV Samsung (interface 2024) par l'utilisateur, contre son vrai serveur : débogage en
+cours, constats dans `docs/samsung.md`. Jamais lancé sur LG ni sur Android (le paquet Android compile,
+rien de plus).

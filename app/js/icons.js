@@ -35,9 +35,10 @@ var QP = window.QP || {};
         terms: 'e1bf'       // description
     };
 
-    // size in pixels of the 1920x1080 layout
+    // size in pixels of the 1920x1080 layout. One class per size (".s40" in app.css), never a style attribute:
+    // a Samsung TV ignores every style="..." written in the page (its default security policy).
     QP.icon = function (name, size) {
         if (!CODES.hasOwnProperty(name)) { return ''; }
-        return '<span class="ic" style="font-size:' + size + 'px">&#x' + CODES[name] + ';</span>';
+        return '<span class="ic s' + size + '">&#x' + CODES[name] + ';</span>';
     };
 })();

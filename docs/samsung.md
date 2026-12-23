@@ -164,3 +164,15 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
 - https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ
 - https://github.com/reisxd/TizenBrew/blob/main/docs/README.md
 - https://alternativeto.net/software/ibo-player/about/
+
+## Seen on a real TV
+
+First run on a Samsung TV with the 2024 interface, installed with Apps2Samsung:
+
+- **`style="..."` attributes are ignored.** The default content security policy of a Tizen
+  application refuses inline styles, also in HTML written with `innerHTML`. Setting
+  `element.style.x` from the code works. Sizes and positions chosen by the code therefore go
+  through CSS classes (`.s40`, `.tile.n2`, `.w37` in `app/css/app.css`), and `npm run es5`
+  refuses a style attribute. Chrome accepts them, so the tests could not see it.
+- **The on-screen keyboard makes the window shorter** and fires `resize`. The scale must not
+  follow it (`fit` in `app/js/app.js`).
