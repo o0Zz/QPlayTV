@@ -88,7 +88,7 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #login-free { margin-top: 30px; padding-top: 22px; border-top: 2px solid #2c2c31; }
 #fl-free { font-size: 26px; color: #96969c; margin-bottom: 18px; }
 #login-note { font-size: 24px; color: #96969c; margin-top: 16px; height: 30px; white-space: nowrap; }
-.hint { position: absolute; left: 0; bottom: 40px; width: 1920px; text-align: center; font-size: 24px; color: #96969c; }
+.hint { position: absolute; left: 0; bottom: 28px; width: 1920px; height: 60px; line-height: 56px; text-align: center; white-space: nowrap; overflow: hidden; }
 
 /* ---------- playlists ---------- */
 .pl-title { position: absolute; left: 510px; top: 110px; width: 900px; font-size: 56px; font-weight: bold; }
@@ -283,11 +283,11 @@ html.tizen-old #av-player { display: block; }
 .live #p-bar, .live #p-cur, .live #p-dur { display: none; }
 .live #p-live { display: block; }
 /* What the keys do: one chip per key */
-#p-hint { position: absolute; left: 80px; top: 212px; width: 1760px; height: 60px; line-height: 56px; white-space: nowrap; overflow: hidden; }
-.kc { display: inline-block; margin-right: 36px; font-size: 24px; line-height: 56px; color: #cfcfd4; }
-.kc.pair { margin-right: 0; }
-.kc.pair .kk { margin-right: 8px; }
-.kk { position: relative; display: inline-block; width: 48px; height: 44px; line-height: 40px; margin-right: 12px; -webkit-box-sizing: border-box; box-sizing: border-box; border-radius: 9px; border: 2px solid #8a8a92; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.08); text-align: center; font-size: 19px; font-weight: bold; color: #fff; vertical-align: middle; }
+#p-hint { position: absolute; left: 62px; top: 212px; width: 1778px; height: 60px; line-height: 56px; white-space: nowrap; overflow: hidden; }
+/* Key legend (Legend in app.js), the same on every screen: .kc one entry, .kk a key in its frame, .kl its effect */
+.kc { display: inline-block; margin: 0 18px; font-size: 24px; line-height: 56px; color: #cfcfd4; }
+.kl { margin-left: 4px; }
+.kk { position: relative; display: inline-block; width: 48px; height: 44px; line-height: 40px; margin-right: 8px; -webkit-box-sizing: border-box; box-sizing: border-box; border-radius: 9px; border: 2px solid #8a8a92; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.08); text-align: center; font-size: 19px; font-weight: bold; color: #fff; vertical-align: middle; }
 /* The icon is placed from the middle of the frame: a font icon never sits right on a text line */
 .kk .ic { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; }
 #p-msg { position: absolute; left: 360px; top: 470px; width: 1200px; text-align: center; font-size: 40px; text-shadow: 0 2px 6px #000; }

@@ -131,7 +131,9 @@ A playlist that fails to open leaves the previous one active.
   `app.js` sets it as a `season-*` class on `<html>`. Only the home screen shows it: behind a list
   the decorations get in the way of the text. The four sections take their colour from the logo; blue is
   the focus colour.
-- The play/pause symbol is drawn in CSS: the symbol fonts of old models are not known.
+- **Key legend**: `Legend(items)` in `app.js` is the one way to say what the keys do (each key in a
+  small frame, then its effect). Every screen that shows a legend uses it; no key name in a text.
+- The play/pause mark of the player comes from the icon font, like every other symbol.
 
 ## Version and release
 

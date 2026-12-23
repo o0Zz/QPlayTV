@@ -6,6 +6,23 @@
 
     var U = QP.util, Api = QP.api, Store = QP.store, Resume = QP.resume, Player = QP.player, Playlists = QP.playlists, T = QP.t;
     var $ = U.byId, Icon = QP.icon;
+
+    // ---------------------------------------------------------------- key legend
+    // The one way to say what the keys do, on every screen: each key of the remote in a small frame, then
+    // its effect. Legend([['ok', 'k.open'], [['left', 'right'], 'p.k.seek'], [null, 'diag.busy']]):
+    // keys are 'ok', 'back', 'left', 'right', 'up', 'down'; no key gives a plain note.
+    function Legend(items) {
+        var html = '', i, j, keys;
+        for (i = 0; i < items.length; i++) {
+            keys = items[i][0] ? [].concat(items[i][0]) : [];
+            html += '<span class="kc">';
+            for (j = 0; j < keys.length; j++) {
+                html += '<span class="kk">' + (keys[j] === 'ok' ? 'OK' : Icon(keys[j], 34)) + '</span>';
+            }
+            html += '<span class="kl">' + U.esc(T(items[i][1])) + '</span></span>';
+        }
+        return html;
+    }
     // "1.0.0+21": the version, then the revision written at build time (tools/stamp.js)
     var VERSION = QP.version + (QP.revision ? '+' + QP.revision : '');
 
@@ -474,7 +491,7 @@
         PLS.grid.setItems(list.concat([{ add: true }]), idx);
         PLS.grid.setFocused(true);
         $('pl-title').innerHTML = U.esc(T('pl.choose'));
-        $('pl-hint').innerHTML = U.esc(T('pl.hint'));
+        $('pl-hint').innerHTML = Legend([['ok', 'k.open'], ['right', 'k.delete'], ['back', 'k.back']]);
     }
 
     function plsDelete(p) {
@@ -954,7 +971,7 @@
         html = '';
         for (i = 0; i < logs.length; i++) { html += '<div>' + U.esc(logs[i]) + '</div>'; }
         $('dg-log').innerHTML = html;
-        $('dg-hint').innerHTML = U.esc(T(DG.busy ? 'diag.hint.busy' : 'diag.hint'));
+        $('dg-hint').innerHTML = Legend(DG.busy ? [[null, 'diag.busy'], ['back', 'k.giveup']] : [['ok', 'k.retest'], ['back', 'k.back']]);
     }
 
     function diagStart() {
@@ -996,7 +1013,7 @@
             }
             $('tm-title').innerHTML = U.esc(T('set.terms'));
             $('tm-text').innerHTML = html;
-            $('tm-hint').innerHTML = U.esc(T('terms.hint'));
+            $('tm-hint').innerHTML = Legend([['back', 'k.back']]);
         },
         onKey: function (k) {
             if (k === K.BACK || k === K.ENTER) { back(); }
@@ -1375,11 +1392,6 @@
 
     function plMsg(text) { $('p-msg').innerHTML = U.esc(text || ''); }
 
-    // A key of the remote in a small frame, then what it does
-    function keyChip(key, label) {
-        return '<span class="kc' + (label ? '' : ' pair') + '"><span class="kk">' + key + '</span>' + (label ? U.esc(T(label)) : '') + '</span>';
-    }
-
     function plDrawOsd() {
         var shown = PL.seekTarget !== null ? PL.seekTarget : PL.pos;
         if (PL.shownPaused !== Player.isPaused()) { // redrawn only when it changes
@@ -1411,9 +1423,9 @@
         var it = plItem();
         $('p-title').innerHTML = U.esc(it.name);
         $('p-sub').innerHTML = U.esc(it.sub || '');
-        $('p-hint').innerHTML = PL.live ?
-            keyChip(Icon('up', 34), '') + keyChip(Icon('down', 34), 'p.k.zap') + keyChip('OK', 'p.k.options') + keyChip(Icon('back', 34), 'p.k.list') :
-            keyChip(Icon('left', 34), '') + keyChip(Icon('right', 34), 'p.k.seek') + keyChip('OK', 'p.k.pause') + keyChip(Icon('up', 34), 'p.k.options') + keyChip(Icon('back', 34), 'p.k.exit');
+        $('p-hint').innerHTML = Legend(PL.live ?
+            [[['up', 'down'], 'p.k.zap'], ['ok', 'p.k.options'], ['back', 'p.k.list']] :
+            [[['left', 'right'], 'p.k.seek'], ['ok', 'p.k.pause'], ['up', 'p.k.options'], ['back', 'p.k.exit']]);
         $('p-live').innerHTML = U.esc(T('p.live'));
         PL.shownPaused = null;
         if (PL.live) {
