@@ -131,6 +131,8 @@
         init: function () {
             var i;
             document.documentElement.className += ' tizen';
+            // Tizen 2.x (2015-2016) plays through the <object> element of the page; later versions do not use it
+            if (/Tizen 2\./.test(String(window.navigator.userAgent || ''))) { document.documentElement.className += ' tizen-old'; }
             for (i = 0; i < REGISTERED.length; i++) {
                 try { window.tizen.tvinputdevice.registerKey(REGISTERED[i]); } catch (e) { /* key absent from this remote */ }
             }

@@ -176,3 +176,8 @@ First run on a Samsung TV with the 2024 interface, installed with Apps2Samsung:
   refuses a style attribute. Chrome accepts them, so the tests could not see it.
 - **The on-screen keyboard makes the window shorter** and fires `resize`. The scale must not
   follow it (`fit` in `app/js/app.js`).
+- **The `<object type="application/avplayer">` element must stay hidden on a recent TV.** Displayed, the TV
+  draws it as a missing plug-in: a small light mark in the middle of the picture, over the video (seen, and
+  gone once hidden, on a TV with the 2024 interface). AVPlay
+  plays without it. It is displayed only on Tizen 2.x (class `tizen-old`, set from the user agent in
+  `tizen.js`), where Samsung's documentation asks for it. That old case is not verified.

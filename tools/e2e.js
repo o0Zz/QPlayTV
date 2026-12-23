@@ -400,6 +400,7 @@ const T0 = Date.now();
             prepareAsync: function (ok) { window.__av.push('prepare'); setTimeout(ok, 10); }, play: log('play'), pause: log('pause'), stop: log('stop'), close: log('close'), getDuration: function () { return 5000; } } };
     });
     check('Samsung detected, its keys registered', await tv.evaluate(() => QP.platforms.current().name === 'tizen' && window.__keys.length === 16 && /tizen/.test(document.documentElement.className)));
+    check('recent Samsung: the plug-in object is not displayed', await tv.evaluate(() => document.getElementById('av-player').offsetWidth === 0));
     check('Samsung keys: BACK, CH+, play/pause', await map(tv, 10009) === 'BACK' && await map(tv, 427) === 'CHUP' && await map(tv, 10252) === 'PLAYPAUSE' && await map(tv, 38) === 'UP');
     check('Samsung offers two players, HTML5 on request, native by default', await tv.evaluate(() => {
         var before = window.__av.length, src;

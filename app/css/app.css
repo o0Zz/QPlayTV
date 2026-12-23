@@ -251,7 +251,9 @@ html.playing, html.playing body { background: transparent; }
 #s-player { background: transparent; }
 #av-player { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; }
 /* Samsung only: elsewhere the AVPlay <object> is an unknown plugin and the browser says so in its place */
-html.tizen #av-player { display: block; }
+/* Only the 2015-2016 TVs (Tizen 2.x) need the <object> to be displayed. A recent TV draws it as a missing
+   plug-in: a small light mark in the middle of the picture. */
+html.tizen-old #av-player { display: block; }
 #html-player { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; display: none; }
 #p-osd { display: none; }
 #p-osd.on { display: block; }
