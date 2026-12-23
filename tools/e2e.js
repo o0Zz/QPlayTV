@@ -293,10 +293,15 @@ const T0 = Date.now();
 
     // settings no longer hold refresh nor delete
     await key('ArrowRight', 3); await key('Enter'); await sleep(300);
-    check('settings: 8 rows, no refresh, no delete', await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 8 && !/Actualiser|Supprimer/.test(await txt('#sett')));
+    check('settings: no refresh, no delete', await page.evaluate(() => /automatique/.test(document.getElementById('sett').innerText)) && !/Actualiser|Supprimer/.test(await txt('#sett')));
 
     // connection test: every step with its result, and the journal, without address nor credentials
-    await key('ArrowDown', 4); await key('Enter'); await sleep(1500);
+    // automatic next episode: on by default, a choice kept in the settings
+    await key('ArrowDown', 4); await key('Enter'); await sleep(150);
+    check('automatic next episode turned off', /automatique/.test(await txt('#sett .cur')) && /Non/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.autoNext')) === 'false');
+    await key('Enter'); await sleep(150);
+    check('automatic next episode back on', /Oui/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.autoNext')) === 'true');
+    await key('ArrowDown'); await key('Enter'); await sleep(1500);
     await shot('diag');
     check('connection test: 7 steps, all OK', await active() === 's-diag' && await page.evaluate(() => document.querySelectorAll('#dg-steps .dg-row.ok').length) === 7 && /Films/.test(await txt('#dg-steps')));
     check('journal shows the requests, no address nor credentials', await page.evaluate(() => /get_live_streams: OK/.test(QP.logs.join('|')) && !/localhost|8090|username|password|test/.test(QP.logs.join('|'))));
@@ -305,7 +310,7 @@ const T0 = Date.now();
     await key('ArrowDown', 2); await key('Enter'); await sleep(200);
     check('terms and conditions screen fits', await active() === 's-terms' && /responsabilit/.test(await txt('#tm-text')) && await page.$eval('#tm-text', e => e.offsetTop + e.offsetHeight) < 1000);
     await key('Escape'); await sleep(200);
-    await key('ArrowUp', 6);
+    await key('ArrowUp', 7);
 
     // delete from the playlists screen
     await key('Enter'); await sleep(300);

@@ -980,6 +980,7 @@
             { id: 'exp', label: T('set.exp'), value: e.text },
             { id: 'lang', label: T('set.lang'), value: T('lang.name') },
             { id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' },
+            { id: 'autonext', label: T('set.autonext'), value: T(Store.get('autoNext', true) ? 'set.on' : 'set.off') },
             { id: 'diag', label: T('set.diag'), value: '' },
             { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) },
             { id: 'terms', label: T('set.terms'), value: '' },
@@ -997,6 +998,9 @@
             settingsRender();
         } else if (s.id === 'fmt') {
             Store.set('liveFmt', Store.get('liveFmt', Platform.liveFormat) === 'ts' ? 'm3u8' : 'ts');
+            settingsRender();
+        } else if (s.id === 'autonext') {
+            Store.set('autoNext', !Store.get('autoNext', true));
             settingsRender();
         } else if (s.id === 'diag') {
             go('diag', {});
@@ -1411,7 +1415,7 @@
         var it = plItem();
         if (PL.live) { return plRetry(T('p.ended')); }
         Resume.remove(it.kind, it.id);
-        if (it.kind === 'series' && PL.i < PL.q.length - 1) {
+        if (it.kind === 'series' && PL.i < PL.q.length - 1 && Store.get('autoNext', true)) {
             PL.i++;
             return plStart(0);
         }

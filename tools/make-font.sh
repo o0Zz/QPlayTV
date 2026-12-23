@@ -4,7 +4,7 @@
 set -e
 FLUTTER="${FLUTTER:-C:/dev/flutter}"
 HERE="$(cd "$(dirname "$0")/.." && pwd -W 2>/dev/null || pwd)"
-CODES="e387 e40d e6a5 e57f e567 e4cc e08f e2a3 e4d4 e366 e30f e514 e314 e1b9 e4e3 e047 e23e e4cb e523 e486 e1e5 e380 e424 e1bf"
+CODES="e387 e40d e6a5 e57f e567 e4cc e08f e2a3 e4d4 e366 e30f e514 e314 e1b9 e4e3 e047 e23e e4cb e523 e486 e1e5 e380 e424 e1bf e5bd"
 DEC=""
 for c in $CODES; do DEC="$DEC $((0x$c))"; done
 echo "$DEC" | "$FLUTTER/bin/cache/artifacts/engine/windows-x64/font-subset.exe" "$HERE/app/fonts/material-icons.otf" "$FLUTTER/bin/cache/artifacts/material_fonts/materialicons-regular.otf"
