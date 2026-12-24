@@ -3,19 +3,23 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Store = QP.store, Playlists = QP.playlists, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui, Session = QP.session;
+    var U = QP.util, Api = QP.api, Store = QP.store, Playlists = QP.playlists, T = QP.t, K = QP.KEY, UI = QP.ui, Session = QP.session;
     var $ = U.byId;
-    var screens = UI.screens, go = UI.go, back = UI.back, resetTo = UI.resetTo, VGrid = UI.VGrid, Legend = UI.Legend, confirmBox = UI.confirmBox, expiry = UI.expiry;
+    var screens = UI.screens, go = UI.go, back = UI.back, resetTo = UI.resetTo, VGrid = UI.VGrid, Legend = UI.Legend, confirmBox = UI.confirmBox, expiry = UI.expiry, Row = UI.Row, Button = UI.Button, Header = UI.Header;
 
     // One row per playlist, with two targets: the row opens it, the bin on its right deletes it.
     var PLS = { grid: null, busy: false, col: 0 };
 
     function renderPlaylist(p) {
         var e;
-        if (p.add) { return '<div class="pl pl-add">' + Icon('add', 40) + '<span class="pl-n">' + U.esc(T('pl.add')) + '</span></div>'; }
+        if (p.add) { return Row({ icon: 'add', label: T('pl.add') }); }
         e = p.type === 'xtream' && p.exp !== undefined ? expiry(p.exp) : null;
-        return '<div class="pl">' + Icon(p.type === 'm3u' ? 'link' : 'playlists', 40) + '<span class="pl-n">' + U.esc(Playlists.label(p)) + '</span><span class="pl-t">' + U.esc(T('pl.' + p.type)) +
-            (e ? ' · <span class="' + e.cls + '">' + U.esc(e.text) + '</span>' : '') + '</span><span class="pl-del">' + Icon('delete', 36) + '</span></div>';
+        return Row({
+            icon: p.type === 'm3u' ? 'link' : 'playlists',
+            label: Playlists.label(p),
+            sub: U.esc(T('pl.' + p.type)) + (e ? ' · <span class="' + e.cls + '">' + U.esc(e.text) + '</span>' : ''),
+            after: Button({ icon: 'delete', cls: 'round pl-del' })
+        });
     }
 
     function plsMsg(text) { $('pl-msg').innerHTML = U.esc(text || ''); }
@@ -32,7 +36,7 @@
         plsCol(0);
         PLS.grid.setItems(list.concat([{ add: true }]), idx);
         PLS.grid.setFocused(true);
-        $('pl-title').innerHTML = U.esc(T('pl.choose'));
+        Header($('pl-head'), { icon: 'playlists', title: T('pl.choose') });
         $('pl-hint').innerHTML = Legend([['ok', 'k.open'], ['right', 'k.delete'], ['back', 'k.back']]);
     }
 

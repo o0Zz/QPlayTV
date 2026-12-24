@@ -5,7 +5,7 @@
 
     var U = QP.util, T = QP.t, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
-    var screens = UI.screens, back = UI.back, Legend = UI.Legend;
+    var screens = UI.screens, back = UI.back, Legend = UI.Legend, Header = UI.Header;
 
     screens.terms = {
         el: $('s-terms'),
@@ -14,7 +14,7 @@
             for (i = 1; i <= 5; i++) {
                 html += '<div class="tm-h">' + U.esc(T('terms.h' + i)) + '</div><div class="tm-p">' + U.esc(T('terms.p' + i)) + '</div>';
             }
-            $('tm-title').innerHTML = U.esc(T('set.terms'));
+            Header($('tm-head'), { icon: 'terms', title: T('set.terms') });
             $('tm-text').innerHTML = html;
             $('tm-hint').innerHTML = Legend([['back', 'k.back']]);
         },

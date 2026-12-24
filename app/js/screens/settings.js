@@ -3,17 +3,17 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Prefs = QP.prefs, Resume = QP.resume, Playlists = QP.playlists, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Prefs = QP.prefs, Resume = QP.resume, Playlists = QP.playlists, T = QP.t, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
     var Platform = QP.platforms.current();
-    var screens = UI.screens, go = UI.go, back = UI.back, VGrid = UI.VGrid, confirmBox = UI.confirmBox, expiry = UI.expiry, VERSION = UI.VERSION;
+    var screens = UI.screens, go = UI.go, back = UI.back, VGrid = UI.VGrid, confirmBox = UI.confirmBox, expiry = UI.expiry, VERSION = UI.VERSION, Row = UI.Row, Header = UI.Header;
 
     var ST = { zone: 'cats', built: false, cats: null, list: null };
 
-    function renderSection(c) { return '<div class="cat">' + Icon(c.icon, 32) + U.esc(c.name) + '</div>'; }
+    function renderSection(c) { return Row({ icon: c.icon, label: c.name }); }
 
     function renderSetting(s) {
-        return '<div class="set">' + Icon(s.id, 40) + '<span class="set-l">' + U.esc(s.label) + '</span><span class="set-v">' + U.esc(s.value || '') + '</span></div>';
+        return Row({ icon: s.id, label: s.label, value: s.value || '' });
     }
 
     function settingsZone(zone) {
@@ -69,8 +69,7 @@
     // first: the section has just changed, the cursor goes back to its first line
     function settingsRender(first) {
         var section;
-        $('st-title').className = 'ell t-settings';
-        $('st-title').innerHTML = Icon('settings', 44) + U.esc(T('tab.settings'));
+        Header($('st-head'), { icon: 'settings', title: T('tab.settings') });
         ST.cats.setItems(settingsSections(), ST.cats.index);
         section = ST.cats.current().id;
         ST.list.setItems(settingsItems(section), first ? 0 : ST.list.index);

@@ -63,8 +63,14 @@ app/                    the application, packed as is for both brands
     browser.js          PC: keyboard
   js/prefs.js           QP.prefs: the kept choices of the user, one table (key, values, default)
   js/player.js          QP.player: what every engine shares
-  js/ui.js              QP.ui: what the screens share (virtual grid, key legend, stack of screens,
-                        message and question boxes)
+  js/components/        the pieces every screen is built from, all in QP.ui
+    legend.js           Legend: what the keys do
+    vgrid.js            VGrid: virtual grid behind every list
+    button.js           Button, and Bar: a line of choices with its cursor
+    row.js              Row: a line of a list (icon, text, value)
+    header.js           Header: icon, title, time
+    dialog.js           toast, confirmBox, promptBox
+  js/ui.js              QP.ui: stack of screens, version, clock, small pieces of display
   js/session.js         QP.session: opening a playlist
   js/screens/           one file per screen
     login.js            add a playlist
@@ -159,6 +165,10 @@ A playlist that fails to open leaves the previous one active.
   `ui.js` sets it as a `season-*` class on `<html>`. Only the home screen shows it: behind a list
   the decorations get in the way of the text. The four sections take their colour from the logo; blue is
   the focus colour.
+- **Components** (`app/js/components/`): a screen writes no button, list line or title by hand. `Button`
+  and `Bar` (a line of choices, LEFT and RIGHT move its cursor), `Row` (a line of a list, any height),
+  `Header` (icon, title, time), the boxes of `dialog.js`. One CSS rule gives the cursor its look
+  everywhere. Cells that show content (channel, poster, episode) stay in their screen.
 - **Key legend**: `QP.ui.Legend(items)` is the one way to say what the keys do (each key in a
   small frame, then its effect). Every screen that shows a legend uses it; no key name in a text.
 - The play/pause mark of the player comes from the icon font, like every other symbol.

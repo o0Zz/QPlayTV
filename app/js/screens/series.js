@@ -5,11 +5,11 @@
 
     var U = QP.util, Api = QP.api, Resume = QP.resume, T = QP.t, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
-    var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, setImg = UI.setImg, resumeBar = UI.resumeBar;
+    var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, setImg = UI.setImg, resumeBar = UI.resumeBar, Row = UI.Row;
 
     var S = { item: null, info: null, zone: 'seasons', built: false, seasons: null, episodes: null, timer: null };
 
-    function renderSeason(s) { return '<div class="sea">' + U.esc(T('series.season', s.num)) + '</div>'; }
+    function renderSeason(s) { return Row({ label: T('series.season', s.num) }); }
 
     function renderEpisode(e) {
         return '<div class="ep"><span class="ep-n">E' + U.pad2(e.num) + '</span><span class="ep-t">' + U.esc(e.title || T('series.episode', e.num)) + '</span>' +

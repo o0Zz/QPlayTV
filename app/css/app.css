@@ -30,12 +30,44 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #boot-logo { position: absolute; left: 630px; top: 400px; width: 660px; height: 180px; }
 .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.btn .ic { margin: -6px 12px 0 0; }
+/* ---------- components (js/components/): the same pieces on every screen ---------- */
+/* The cursor: one look, whatever is under it */
+.btn.focus, .tile.focus, .pm-i.focus, .vg.focused .cur > div { background: #2f81f7; color: #fff; border-color: #fff; }
+
+/* Button (button.js). main: the first choice of a screen. round: an icon alone. heart: the favourite. */
 .btn {
   display: inline-block; padding: 18px 44px; margin-right: 24px; border-radius: 10px;
   background: #27272b; color: #ececf0; font-size: 30px; border: 3px solid transparent;
 }
-.btn.focus { background: #2f81f7; color: #fff; border-color: #fff; }
+.btn .ic { margin: -6px 12px 0 0; }
+.btn.main { padding-right: 52px; background: #ececf0; color: #101012; font-weight: bold; }
+.btn.main.focus { background: #2f81f7; color: #fff; }
+.btn.heart.on .ic { color: #f85149; }
+.btn.heart.on.focus .ic { color: #fff; }
+.btn.round { position: relative; width: 66px; height: 66px; padding: 0; margin: 0; border-radius: 33px; background: #27272b; background: rgba(255,255,255,.08); color: #96969c; vertical-align: top; }
+.btn.round .ic { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; }
+.btn.round.focus { background: #2f81f7; color: #fff; }
+
+/* Header (header.js): icon and title on the left, the time on the right */
+.hd { position: absolute; left: 0; top: 0; width: 1920px; height: 0; }
+.hd-t { position: absolute; left: 60px; top: 36px; width: 1300px; font-size: 44px; font-weight: bold; }
+.hd-t .ic { margin: -8px 18px 0 0; }
+.hd-c { position: absolute; right: 50px; top: 46px; font-size: 34px; color: #96969c; }
+
+/* Row (row.js): a line of a list, placed from the middle of its cell so that any height fits.
+   noic: no icon. vs: a short value on the right. vh: a value up to half of the line. two: two lines. */
+.row { position: relative; font-size: 28px; }
+.row > .ic { position: absolute; left: 20px; top: 50%; margin-top: -18px; }
+.row-l { position: absolute; left: 74px; right: 20px; top: 50%; margin-top: -20px; line-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.noic .row-l, .row.noic .row-s { left: 20px; }
+.row.vs .row-l, .row.vs .row-s { right: 96px; }
+.row.vh .row-l { right: 50%; }
+.row-v { position: absolute; right: 20px; top: 50%; margin-top: -20px; line-height: 40px; font-size: 24px; color: #96969c; white-space: nowrap; }
+.row.vh .row-v { left: 50%; font-size: 26px; text-align: right; overflow: hidden; text-overflow: ellipsis; }
+.row.two .row-l { margin-top: -42px; line-height: 46px; font-size: 32px; }
+.row-s { position: absolute; left: 74px; right: 20px; top: 50%; margin-top: 6px; line-height: 34px; font-size: 24px; color: #96969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.dim { color: #96969c; }
+.vg.focused .cur .row-v, .vg.focused .cur .row-s, .vg.focused .cur .row.dim { color: #fff; }
 
 /* ---------- virtual grid ---------- */
 .vg { position: absolute; overflow: hidden; }
@@ -46,10 +78,8 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .vg-cell { position: absolute; overflow: hidden; padding: 6px; }
 .vg-cell > div { width: 100%; height: 100%; border-radius: 10px; border: 3px solid transparent; overflow: hidden; }
 .vg .cur > div { background: #232327; }
-.vg.focused .cur > div { background: #2f81f7; border-color: #fff; color: #fff; }
 
 /* ---------- connection test ---------- */
-#s-diag .pl-title { left: 360px; top: 70px; width: 1200px; }
 #dg-sub { position: absolute; left: 360px; top: 150px; width: 1200px; font-size: 26px; color: #96969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #dg-steps { position: absolute; left: 360px; top: 210px; width: 1200px; }
 .dg-row { position: relative; height: 54px; line-height: 54px; margin-bottom: 6px; border-radius: 8px; background: #18181b; font-size: 26px; }
@@ -60,7 +90,6 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #dg-log { position: absolute; left: 360px; top: 660px; width: 1200px; height: 306px; overflow: hidden; font-family: monospace; font-size: 22px; line-height: 34px; color: #96969c; white-space: nowrap; }
 
 /* ---------- terms and conditions ---------- */
-#s-terms .pl-title { left: 260px; top: 60px; width: 1400px; }
 #tm-text { position: absolute; left: 260px; top: 160px; width: 1400px; }
 .tm-h { font-size: 28px; font-weight: bold; margin-top: 22px; }
 .tm-p { font-size: 25px; line-height: 36px; color: #b4b4ba; margin-top: 4px; }
@@ -91,21 +120,14 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .hint { position: absolute; left: 0; bottom: 28px; width: 1920px; height: 60px; line-height: 56px; text-align: center; white-space: nowrap; overflow: hidden; }
 
 /* ---------- playlists ---------- */
-.pl-title { position: absolute; left: 510px; top: 110px; width: 900px; font-size: 56px; font-weight: bold; }
 #pl-list { left: 510px; top: 220px; }
 #pl-msg { position: absolute; left: 510px; top: 880px; width: 900px; min-height: 40px; color: #f0883e; }
-.pl { position: relative; }
-.pl .ic { position: absolute; left: 22px; top: 31px; }
-.pl-n { position: absolute; left: 84px; top: 8px; right: 96px; line-height: 50px; font-size: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pl-del { position: absolute; right: 12px; top: 21px; width: 60px; height: 60px; border-radius: 30px; border: 3px solid transparent; color: #96969c; }
-.pl .pl-del .ic { position: absolute; left: 9px; top: 9px; }
+/* the bin of a playlist: quiet until the cursor is on its row */
+.row .btn.pl-del { position: absolute; right: 12px; top: 50%; margin-top: -33px; background: transparent; }
 /* the bin is the target: the row goes quiet, the bin lights up */
 #pl-list.del.focused .cur > div { background: #232327; border-color: transparent; color: #ececf0; }
-#pl-list.del .cur .pl-del { background: #f85149; border-color: #fff; color: #fff; }
-#pl-list.focused .cur .pl-del { color: #fff; }
-.pl-t { position: absolute; left: 84px; right: 96px; top: 56px; line-height: 34px; font-size: 24px; color: #96969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pl-add .pl-n { top: 0; line-height: 102px; }
-.vg.focused .cur .pl-t { color: #fff; }
+#pl-list.del .cur .btn.pl-del { background: #f85149; border-color: #fff; color: #fff; }
+#pl-list.focused .cur .btn.pl-del { color: #fff; }
 
 /* ---------- home ---------- */
 #h-logo { position: absolute; left: 92px; top: 60px; width: 477px; height: 130px; }
@@ -133,9 +155,7 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 /* The time, and the day under it in small */
 #h-clock { position: absolute; right: 190px; top: 58px; width: 500px; text-align: right; font-size: 44px; line-height: 50px; color: #ececf0; }
 #h-date { position: absolute; right: 190px; top: 110px; width: 500px; text-align: right; font-size: 24px; line-height: 30px; color: #96969c; }
-#h-refresh { position: absolute; right: 100px; top: 66px; width: 66px; height: 66px; border-radius: 33px; border: 3px solid transparent; background: #27272b; background: rgba(255,255,255,.08); color: #96969c; }
-#h-refresh .ic { position: absolute; left: 12px; top: 12px; }
-#h-refresh.focus { background: #2f81f7; color: #fff; border-color: #fff; }
+#h-refresh { position: absolute; right: 100px; top: 66px; width: 66px; height: 66px; }
 #h-info { position: absolute; left: 104px; top: 204px; width: 1500px; font-size: 26px; color: #96969c; white-space: nowrap; overflow: hidden; }
 #h-info .ic { margin: -4px 10px 0 0; }
 #h-info .sep { display: inline-block; width: 40px; }
@@ -147,12 +167,8 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 /* Playlist facts: name, type, end of subscription, connections */
 .warn { color: #f0883e; }
 .bad { color: #f85149; }
-.tile.focus { background: #2f81f7; color: #fff; border-color: #fff; }
 
 /* ---------- browse ---------- */
-#b-title, #st-title { position: absolute; left: 60px; top: 36px; width: 1300px; font-size: 44px; font-weight: bold; }
-#b-title .ic, #st-title .ic { margin: -8px 18px 0 0; }
-#clock, #st-clock { position: absolute; right: 50px; top: 46px; font-size: 34px; color: #96969c; }
 #cats, #st-cats { left: 40px; top: 130px; }
 #grid { left: 470px; top: 130px; }
 #list { left: 470px; top: 130px; }
@@ -176,12 +192,6 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .tab-live #cats, .tab-live #list, .tab-live #epg { display: block; }
 .tab-vod #cats, .tab-vod #grid, .tab-series #cats, .tab-series #grid { display: block; }
 
-.cat .ic { margin: -4px 14px 0 0; }
-.cat { padding: 0 20px; line-height: 52px; font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cat.pseudo { color: #96969c; }
-.cat-n { float: right; margin-left: 12px; font-size: 22px; color: #96969c; }
-.vg.focused .cur .cat-n { color: #fff; }
-.vg.focused .cur .cat.pseudo { color: #fff; }
 
 .ch { position: relative; }
 .ch-num { position: absolute; left: 14px; top: 0; width: 70px; line-height: 66px; color: #96969c; font-size: 24px; text-align: right; }
@@ -197,11 +207,6 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .po-t { position: absolute; left: 8px; top: 320px; width: 201px; height: 60px; line-height: 30px; font-size: 23px; overflow: hidden; }
 .po-r { position: absolute; left: 12px; top: 12px; padding: 2px 10px; border-radius: 6px; background: rgba(0,0,0,.75); color: #f2cc60; font-size: 22px; }
 
-.set { position: relative; }
-.set .ic { position: absolute; left: 22px; top: 16px; }
-.set-l { position: absolute; left: 84px; top: 0; line-height: 72px; font-size: 30px; }
-.set-v { position: absolute; right: 24px; top: 0; line-height: 72px; font-size: 28px; color: #96969c; }
-.vg.focused .cur .set-v { color: #fff; }
 
 .epg-ch { font-size: 36px; font-weight: bold; margin-bottom: 20px; }
 .epg-now { padding: 18px 20px; border-radius: 10px; background: #18181b; margin-bottom: 18px; }
@@ -228,10 +233,6 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .d-time { margin-right: 28px; font-weight: bold; color: #ececf0; }
 .d-time .ic { margin-right: 10px; }
 #d-btns { position: absolute; left: 580px; top: 372px; width: 1240px; white-space: nowrap; }
-#d-btns .btn.main { padding-left: 44px; padding-right: 52px; background: #ececf0; color: #101012; font-weight: bold; }
-#d-btns .btn.main.focus { background: #2f81f7; color: #fff; }
-#d-btns .btn.heart.on .ic { color: #f85149; }
-#d-btns .btn.heart.on.focus .ic { color: #fff; }
 #d-prog { position: absolute; left: 580px; top: 470px; width: 600px; height: 8px; border-radius: 4px; background: #3a3a40; display: none; overflow: hidden; }
 #d-prog.on { display: block; }
 #d-progfill { height: 8px; background: #2f81f7; }
@@ -246,7 +247,6 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #se-seasons { left: 500px; top: 170px; }
 #se-episodes { left: 800px; top: 170px; }
 #se-msg { position: absolute; left: 500px; top: 480px; width: 1360px; text-align: center; color: #96969c; font-size: 34px; }
-.sea { padding: 0 20px; line-height: 62px; font-size: 30px; }
 .ep { position: relative; }
 .ep-n { position: absolute; left: 18px; top: 0; width: 80px; line-height: 78px; font-size: 30px; color: #96969c; }
 .ep-t { position: absolute; left: 110px; top: 0; right: 170px; line-height: 78px; font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -301,7 +301,6 @@ html.tizen-old #av-player { display: block; }
 .pm-i .ic { position: absolute; right: 18px; top: 13px; display: none; }
 .pm-i.on { color: #fff; font-weight: bold; background: #1f1f24; background: rgba(255,255,255,.07); }
 .pm-i.on .ic { display: block; color: #3fb950; }
-.pm-i.focus { background: #2f81f7; color: #fff; border-color: #fff; }
 .pm-i.focus .ic { color: #fff; }
 
 /* ---------- overlay / toast ---------- */

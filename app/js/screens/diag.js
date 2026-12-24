@@ -5,7 +5,7 @@
 
     var U = QP.util, Api = QP.api, Playlists = QP.playlists, T = QP.t, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
-    var screens = UI.screens, back = UI.back, Legend = UI.Legend;
+    var screens = UI.screens, back = UI.back, Legend = UI.Legend, Header = UI.Header;
 
     // Every step of a connection, one line each, with its result, and the journal of the requests under it.
     var DG = { run: 0, steps: [], busy: false };
@@ -48,7 +48,7 @@
     screens.diag = {
         el: $('s-diag'),
         enter: function () {
-            $('dg-title').innerHTML = U.esc(T('diag.title'));
+            Header($('dg-head'), { icon: 'diag', title: T('diag.title') });
             $('dg-sub').innerHTML = U.esc(Playlists.label(Api.account) + ' · ' + (Api.account.type === 'm3u' ? T('diag.m3u') : T('diag.xtream')));
             diagStart();
         },

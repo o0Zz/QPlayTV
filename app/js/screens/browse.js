@@ -5,9 +5,9 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Resume = QP.resume, Player = QP.player, Prefs = QP.prefs, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Resume = QP.resume, Player = QP.player, Prefs = QP.prefs, T = QP.t, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
-    var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, promptBox = UI.promptBox, imgTag = UI.imgTag, resumeBar = UI.resumeBar;
+    var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, promptBox = UI.promptBox, imgTag = UI.imgTag, resumeBar = UI.resumeBar, Row = UI.Row, Header = UI.Header;
 
     var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null };
 
@@ -16,11 +16,11 @@
         var counts = tabMem().counts, n;
         if (c.id === '@search' || c.id === '@sort') { return ''; }
         if (c.id === '@resume') { n = Resume.list(B.tab).length; } else if (c.id === '@fav') { n = QP.favs.list(B.tab).length; } else if (counts) { n = counts[c.id] || 0; }
-        return n === undefined ? '' : '<span class="cat-n">' + n + '</span>';
+        return n === undefined ? '' : String(n);
     }
 
     function renderCat(c) {
-        return '<div class="cat' + (c.pseudo ? ' pseudo' : '') + '">' + catCount(c) + Icon(c.icon || 'folder', 32) + U.esc(c.name) + '</div>';
+        return Row({ icon: c.icon || 'folder', label: c.name, count: catCount(c), dim: c.pseudo });
     }
 
     // The numbers come after the categories are on screen: they need the whole list of the section
@@ -65,8 +65,7 @@
 
     function browseDrawZone() {
         // The section is chosen on the home screen: here its name is only a title
-        $('b-title').className = 'ell t-' + B.tab;
-        $('b-title').innerHTML = Icon(B.tab, 44) + U.esc(T('tab.' + B.tab));
+        Header($('b-head'), { icon: B.tab, title: T('tab.' + B.tab), tone: B.tab });
         B.cats.setFocused(B.zone === 'cats');
         B.grid.setFocused(B.zone === 'items');
         B.list.setFocused(B.zone === 'items');

@@ -3,15 +3,13 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui, Session = QP.session;
+    var U = QP.util, Api = QP.api, T = QP.t, K = QP.KEY, UI = QP.ui, Session = QP.session;
     var $ = U.byId;
-    var screens = UI.screens, go = UI.go, back = UI.back;
+    var screens = UI.screens, back = UI.back, Bar = UI.Bar;
 
-    var LG = { idx: 0, busy: false, type: 'xtream', rows: [] };
+    var LG = { idx: 0, busy: false, type: 'xtream', rows: [], go: null, free: null };
     var LG_ROWS = { xtream: ['type', 'name', 'server', 'user', 'pass', 'go', 'free'], m3u: ['type', 'name', 'url', 'go', 'free'] };
     var LG_TYPES = ['xtream', 'm3u'];
-    // Last row, set apart from the form: ready-made playlists (QP.presets), nothing to type
-    var LG_BTNS = ['demo', 'freetv'];
     // The "server" row holds three fields side by side; LEFT and RIGHT go from one to the next
     var LG_SERVER = ['proto', 'host', 'port'];
     var LG_FIELDS = ['type', 'name', 'proto', 'host', 'port', 'url', 'user', 'pass'];
@@ -35,10 +33,9 @@
         $('f-port').placeholder = LG.proto === 'https' ? '443' : '80';
         $('fl-user').innerHTML = U.esc(T('add.user'));
         $('fl-pass').innerHTML = U.esc(T('add.pass'));
-        $('f-go').innerHTML = Icon('add', 34) + U.esc(T('add.go'));
+        LG.go.set([{ icon: 'add', label: T('add.go') }]);
         $('fl-free').innerHTML = U.esc(T('add.free'));
-        $('f-demo').innerHTML = Icon('vod', 34) + U.esc(T('add.demo'));
-        $('f-freetv').innerHTML = Icon('live', 34) + U.esc(T('pl.freetv'));
+        LG.free.set([{ id: 'demo', icon: 'vod', label: T('add.demo') }, { id: 'freetv', icon: 'live', label: T('pl.freetv') }]);
         $('f-type').innerHTML = U.esc(T('pl.' + LG.type));
         $('f-url').placeholder = 'http://192.168.1.10/playlist.m3u';
     }
@@ -54,11 +51,9 @@
             row = all[i];
             $('fw-' + row).className = 'field' + (cur === row ? ' focus' : '') + (active === $('f-' + row) ? ' edit' : '');
         }
-        $('f-go').className = 'btn' + (LG.rows[LG.idx] === 'go' ? ' focus' : '');
-        for (i = 0; i < LG_BTNS.length; i++) {
-            $('f-' + LG_BTNS[i]).className = 'btn' + (LG.rows[LG.idx] === 'free' && LG.btn === i ? ' focus' : '');
-        }
-        row = LG.rows[LG.idx] === 'free' ? LG_BTNS[LG.btn] : '';
+        LG.go.setFocused(LG.rows[LG.idx] === 'go');
+        LG.free.setFocused(LG.rows[LG.idx] === 'free');
+        row = LG.rows[LG.idx] === 'free' ? LG.free.current().id : '';
         $('login-note').innerHTML = QP.presets[row] ? U.esc(T('add.' + row + '.note')) : '';
     }
 
@@ -89,9 +84,13 @@
     screens.login = {
         el: $('s-login'),
         enter: function (arg) {
+            if (!LG.go) {
+                LG.go = new Bar($('f-go'));
+                LG.free = new Bar($('f-free'));
+            }
             LG.type = 'xtream';
             LG.idx = 0;
-            LG.btn = 0;
+            LG.free.index = 0;
             LG.sub = 1; // the address: the protocol is right most of the time
             LG.proto = 'http';
             $('f-host').value = '';
@@ -140,9 +139,9 @@
                 LG.proto = LG.proto === 'http' ? 'https' : 'http';
                 loginTexts();
             } else if (row === 'free' && (k === K.LEFT || k === K.RIGHT)) {
-                LG.btn = Math.max(0, Math.min(LG_BTNS.length - 1, LG.btn + (k === K.LEFT ? -1 : 1)));
+                LG.free.key(k);
             } else if (k === K.ENTER) {
-                if (row === 'go') { loginSubmit(null); } else if (row === 'free') { loginSubmit(LG_BTNS[LG.btn]); } else { $('f-' + loginField()).focus(); }
+                if (row === 'go') { loginSubmit(null); } else if (row === 'free') { loginSubmit(LG.free.current().id); } else { $('f-' + loginField()).focus(); }
             } else if (k === K.BACK) {
                 if (UI.depth() > 1) {
                     back();

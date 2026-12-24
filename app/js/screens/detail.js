@@ -5,21 +5,16 @@
 
     var U = QP.util, Api = QP.api, Resume = QP.resume, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
-    var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, setImg = UI.setImg;
+    var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, setImg = UI.setImg, Bar = UI.Bar;
 
-    var D = { item: null, btns: [], idx: 0, ext: '' };
+    var D = { item: null, bar: null, ext: '' };
 
     // Buttons: play (or resume and start again), then the favourite heart
     function detailButtons() {
-        var r = Resume.get('vod', D.item.id), html = '', i, b, fav = QP.favs.has('vod', D.item.id);
-        D.btns = r && r.t > 30 ? [{ label: T('detail.resume', U.fmtTime(r.t)), start: r.t * 1000, icon: 'play' }, { label: T('detail.start'), start: 0, icon: 'replay' }] : [{ label: T('detail.play'), start: 0, icon: 'play' }];
-        D.btns.push({ fav: true, label: T(fav ? 'detail.fav.on' : 'detail.fav.off'), icon: fav ? 'fav' : 'favoff' });
-        D.idx = Math.min(D.idx, D.btns.length - 1);
-        for (i = 0; i < D.btns.length; i++) {
-            b = D.btns[i];
-            html += '<span class="btn' + (i === 0 ? ' main' : '') + (b.fav ? ' heart' + (fav ? ' on' : '') : '') + (i === D.idx ? ' focus' : '') + '">' + Icon(b.icon, 34) + U.esc(b.label) + '</span>';
-        }
-        $('d-btns').innerHTML = html;
+        var r = Resume.get('vod', D.item.id), fav = QP.favs.has('vod', D.item.id), btns;
+        btns = r && r.t > 30 ? [{ label: T('detail.resume', U.fmtTime(r.t)), start: r.t * 1000, icon: 'play', cls: 'main' }, { label: T('detail.start'), start: 0, icon: 'replay' }] : [{ label: T('detail.play'), start: 0, icon: 'play', cls: 'main' }];
+        btns.push({ fav: true, label: T(fav ? 'detail.fav.on' : 'detail.fav.off'), icon: fav ? 'fav' : 'favoff', cls: 'heart' + (fav ? ' on' : '') });
+        D.bar.set(btns);
         // How far the film was watched
         $('d-prog').className = r && r.t > 30 && r.d > 0 ? 'on' : '';
         $('d-progfill').className = 'w' + (r && r.d > 0 ? Math.max(0, Math.min(100, Math.round(r.t * 100 / r.d))) : 0);
@@ -45,8 +40,9 @@
     screens.detail = {
         el: $('s-detail'),
         enter: function (item) {
+            if (!D.bar) { D.bar = new Bar($('d-btns')); }
             D.item = item;
-            D.idx = 0;
+            D.bar.index = 0;
             D.ext = item.ext || 'mp4';
             $('d-title').innerHTML = U.esc(item.name);
             $('d-meta').innerHTML = detailMeta({ rating: item.rating || 0 });
@@ -68,18 +64,13 @@
         },
         resume: function () { detailButtons(); },
         onKey: function (k) {
-            var item = D.item;
-            if (k === K.LEFT) {
-                D.idx = Math.max(0, D.idx - 1);
-                detailButtons();
-            } else if (k === K.RIGHT) {
-                D.idx = Math.min(D.btns.length - 1, D.idx + 1);
-                detailButtons();
-            } else if (k === K.ENTER && D.btns[D.idx].fav) {
+            var item = D.item, btn = D.bar.current();
+            if (D.bar.key(k)) { return true; }
+            if (k === K.ENTER && btn.fav) {
                 QP.favs.toggle({ kind: 'vod', id: item.id, name: item.name, icon: item.icon, rating: item.rating || 0, ext: D.ext });
                 detailButtons();
             } else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
-                go('player', { queue: [{ kind: 'vod', id: item.id, ext: D.ext, name: item.name, icon: item.icon }], index: 0, startMs: D.btns[D.btns[D.idx].fav ? 0 : D.idx].start });
+                go('player', { queue: [{ kind: 'vod', id: item.id, ext: D.ext, name: item.name, icon: item.icon }], index: 0, startMs: (btn.fav ? D.bar.items[0] : btn).start });
             } else if (k === K.BACK) {
                 back();
             }

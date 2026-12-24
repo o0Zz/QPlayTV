@@ -29,24 +29,24 @@
       <div class="field" id="fw-url"><label id="fl-url"></label><input id="f-url" type="text" autocomplete="off" spellcheck="false"></div>
       <div class="field" id="fw-user"><label id="fl-user"></label><input id="f-user" type="text" autocomplete="off" spellcheck="false"></div>
       <div class="field" id="fw-pass"><label id="fl-pass"></label><input id="f-pass" type="text" autocomplete="off" spellcheck="false"></div>
-      <div class="btn" id="f-go"></div><div id="login-msg"></div>
+      <span id="f-go"></span><div id="login-msg"></div>
       <div id="login-free">
         <div id="fl-free"></div>
-        <div class="btn" id="f-demo"></div><div class="btn" id="f-freetv"></div>
+        <div id="f-free"></div>
         <div id="login-note"></div>
       </div>
     </div>
   </div>
 
   <div id="s-playlists" class="bg screen">
-    <div class="pl-title" id="pl-title"></div>
+    <div id="pl-head"></div>
     <div id="pl-list"></div>
     <div id="pl-msg"></div>
     <div class="hint" id="pl-hint"></div>
   </div>
 
   <div id="s-diag" class="bg screen">
-    <div class="pl-title" id="dg-title"></div>
+    <div id="dg-head"></div>
     <div id="dg-sub"></div>
     <div id="dg-steps"></div>
     <div id="dg-log"></div>
@@ -54,7 +54,7 @@
   </div>
 
   <div id="s-terms" class="bg screen">
-    <div class="pl-title" id="tm-title"></div>
+    <div id="tm-head"></div>
     <div id="tm-text"></div>
     <div class="hint" id="tm-hint"></div>
   </div>
@@ -73,8 +73,7 @@
     <div class="bg" id="b-bg"></div>
     <div class="pvm bg" id="pvm-t"></div><div class="pvm bg" id="pvm-b"></div><div class="pvm bg" id="pvm-l"></div><div class="pvm bg" id="pvm-r"></div>
     <div id="pv-msg"></div>
-    <div id="b-title" class="ell"></div>
-    <div id="clock" class="clk"></div>
+    <div id="b-head"></div>
     <div id="cats"></div>
     <div id="grid"></div>
     <div id="list"></div>
@@ -83,8 +82,7 @@
   </div>
 
   <div id="s-settings" class="bg screen">
-    <div id="st-title" class="ell"></div>
-    <div id="st-clock" class="clk"></div>
+    <div id="st-head"></div>
     <div id="st-cats"></div>
     <div id="sett"></div>
     <div id="sett-info"></div>
@@ -137,7 +135,7 @@
     <div id="ov-box">
       <div id="ov-text"></div>
       <input id="ov-input" type="text" autocomplete="off" spellcheck="false">
-      <div id="ov-btns"><span class="btn" id="ov-yes"></span><span class="btn" id="ov-no"></span></div>
+      <div id="ov-btns"></div>
     </div>
   </div>
 
@@ -164,6 +162,12 @@
 <script src="js/platform/browser.js"></script>
 <script src="js/prefs.js"></script>
 <script src="js/player.js"></script>
+<script src="js/components/legend.js"></script>
+<script src="js/components/vgrid.js"></script>
+<script src="js/components/button.js"></script>
+<script src="js/components/row.js"></script>
+<script src="js/components/header.js"></script>
+<script src="js/components/dialog.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/session.js"></script>
 <script src="js/screens/login.js"></script>

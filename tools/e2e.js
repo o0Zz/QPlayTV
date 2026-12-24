@@ -150,7 +150,8 @@ const T0 = Date.now();
     await key('Escape'); await key('Escape'); await sleep(200);
     check('back twice returns home, TV tile focused', await active() === 's-home' && /TV$/.test((await txt('#h-tiles .focus')).trim()));
     await key('ArrowRight'); await key('Enter'); await sleep(700);
-    check('vod tab', /Films récents/.test(await txt('#cats .cur')) && /Films/.test(await txt('#b-title')));
+    check('vod tab', /Films récents/.test(await txt('#cats .cur')) && /Films/.test(await txt('#b-head')));
+    check('style sheet read to its end: grid and header at their place', await page.evaluate(() => document.getElementById('grid').offsetLeft === 470 && document.querySelector('#b-head .hd-t').offsetLeft === 60));
     check('no tab bar: only a title', await page.evaluate(() => !document.getElementById('tabs')));
     // sort: one line of the categories, OK goes to the next order, the choice is kept
     await key('ArrowUp', 2); await sleep(900);
@@ -179,7 +180,7 @@ const T0 = Date.now();
     // detail + play + resume
     await key('Enter'); await sleep(700);
     check('categories show their number of films', await page.evaluate(() => {
-        var cur = document.querySelector('#cats .cur .cat-n'), all = document.querySelectorAll('#cats .cat-n');
+        var cur = document.querySelector('#cats .cur .row-v'), all = document.querySelectorAll('#cats .row-v');
         return all.length >= 4 && cur && parseInt(cur.textContent, 10) > 0;
     }));
     check('detail screen', await active() === 's-detail');
@@ -277,13 +278,13 @@ const T0 = Date.now();
     await key('Enter'); await sleep(200);
     check('live format toggled', /Format/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.liveFmt')) === '"m3u8"');
     await key('ArrowLeft'); await key('ArrowUp'); await key('ArrowRight'); await key('ArrowDown', 2); await key('Enter'); await sleep(200);
-    check('language switched to English', await page.evaluate(() => localStorage.getItem('qp.lang')) === '"en"' && /Settings/.test(await txt('#st-title')) && /Language/.test(await txt('#sett .cur')));
+    check('language switched to English', await page.evaluate(() => localStorage.getItem('qp.lang')) === '"en"' && /Settings/.test(await txt('#st-head')) && /Language/.test(await txt('#sett .cur')));
     await shot('settings-en');
     check('sections follow the language', /General/.test(await txt('#st-cats')) && /About/.test(await txt('#st-cats')));
     await key('Escape'); await key('Escape'); await sleep(200);
     check('home in English', /Live/.test(await txt('#h-tiles')) && /Settings/.test(await txt('#h-tiles .focus')));
     await key('Escape'); await sleep(200);
-    check('exit confirm in English', await page.$eval('#overlay', e => e.className) === 'on' && /Exit/.test(await txt('#ov-text')) && /Yes/.test(await txt('#ov-yes')));
+    check('exit confirm in English', await page.$eval('#overlay', e => e.className) === 'on' && /Exit/.test(await txt('#ov-text')) && /Yes/.test(await txt('#ov-btns')));
     await shot('confirm');
     await key('Escape');
 
@@ -336,10 +337,10 @@ const T0 = Date.now();
     const logins = () => page.evaluate(() => performance.getEntriesByType('resource').filter(r => /player_api\.php\?username=test&password=test$/.test(r.name)).length);
     const before = await logins();
     await key('ArrowUp'); await sleep(100);
-    check('up on home focuses the refresh button', await page.evaluate(() => !!document.querySelector('#h-refresh.focus') && !document.querySelector('#h-tiles .focus')));
+    check('up on home focuses the refresh button', await page.evaluate(() => !!document.querySelector('#h-refresh .focus') && !document.querySelector('#h-tiles .focus')));
     await shot('home-refresh');
     await key('Enter'); await sleep(900);
-    check('refresh reloads the playlist and says so', await active() === 's-home' && /actualis/.test(await txt('#toast')) && (await logins()) === before + 1 && await page.evaluate(() => !!document.querySelector('#h-refresh.focus')));
+    check('refresh reloads the playlist and says so', await active() === 's-home' && /actualis/.test(await txt('#toast')) && (await logins()) === before + 1 && await page.evaluate(() => !!document.querySelector('#h-refresh .focus')));
     await key('ArrowDown');
 
     // settings no longer hold refresh nor delete
@@ -398,12 +399,12 @@ const T0 = Date.now();
     await demo.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
     check('Free-TV preset points to the project on GitHub', await demo.evaluate(() => /^https:\/\/raw\.githubusercontent\.com\/Free-TV\/IPTV\//.test(QP.presets.freetv.url)));
     for (let i = 0; i < 6; i++) { await demo.keyboard.press('ArrowDown'); await sleep(60); }
-    check('free content buttons sit under Add', await demo.evaluate(() => /Free movies/.test(document.getElementById('f-demo').innerText) && /Free-TV USA/.test(document.getElementById('f-freetv').innerText) && document.getElementById('f-demo').className === 'btn focus' &&
-        document.getElementById('f-demo').getBoundingClientRect().top > document.getElementById('f-go').getBoundingClientRect().bottom + 40));
+    check('free content buttons sit under Add', await demo.evaluate(() => /Free movies/.test(document.querySelectorAll('#f-free .btn')[0].innerText) && /Free-TV USA/.test(document.querySelectorAll('#f-free .btn')[1].innerText) && document.querySelectorAll('#f-free .btn')[0].className === 'btn focus' &&
+        document.querySelectorAll('#f-free .btn')[0].getBoundingClientRect().top > document.getElementById('f-go').getBoundingClientRect().bottom + 40));
     await demo.keyboard.press('ArrowRight'); await sleep(100);
-    check('Free-TV button focused, with its note', await demo.evaluate(() => document.getElementById('f-freetv').className === 'btn focus' && /Free-TV\/IPTV/.test(document.getElementById('login-note').innerText)));
+    check('Free-TV button focused, with its note', await demo.evaluate(() => document.querySelectorAll('#f-free .btn')[1].className === 'btn focus' && /Free-TV\/IPTV/.test(document.getElementById('login-note').innerText)));
     await demo.keyboard.press('ArrowLeft'); await sleep(100);
-    check('demo button focused, with its note', await demo.evaluate(() => document.getElementById('f-demo').className === 'btn focus' && /Blender/.test(document.getElementById('login-note').innerText)));
+    check('demo button focused, with its note', await demo.evaluate(() => document.querySelectorAll('#f-free .btn')[0].className === 'btn focus' && /Blender/.test(document.getElementById('login-note').innerText)));
     if (SHOTS) { await demo.screenshot({ path: path.join(OUT, 'add-buttons.png') }); }
     await demo.keyboard.press('Enter'); await sleep(600);
     check('demo playlist opens without a server', await demo.$eval('.screen.active', e => e.id) === 's-home' && /Free movies/.test(await demo.$eval('#h-info', e => e.innerText)));
