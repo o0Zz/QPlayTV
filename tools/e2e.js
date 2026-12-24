@@ -203,6 +203,7 @@ const T0 = Date.now();
     // player options: shape of the picture and size of the subtitles, kept for the next film
     await key('ArrowUp'); await sleep(150);
     check('player menu offers picture and subtitle size', /Image/i.test(await txt('#p-menu')) && /Taille des sous-titres/i.test(await txt('#p-menu')));
+    await shot('player-menu');
     await key('ArrowDown'); await key('Enter'); await key('ArrowDown', 5); await key('Enter'); await sleep(100);
     check('zoom and very large subtitles applied and kept', await page.evaluate(() => document.getElementById('html-player').style.objectFit === 'cover' &&
         document.getElementById('p-subs').className === 'sub-xl' && localStorage.getItem('qp.aspect') === '"fill"' && localStorage.getItem('qp.subSize') === '"xl"'));

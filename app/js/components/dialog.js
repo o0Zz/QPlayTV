@@ -19,12 +19,12 @@
     }
 
     // ================================================================ questions
-    var overlay = { active: false, mode: null, cb: null, bar: null };
+    var overlay = { active: false, mode: null, cb: null, bar: null, field: null };
 
     function overlayClose() {
         overlay.active = false;
         $('overlay').className = '';
-        $('ov-input').blur();
+        if (overlay.field) { overlay.field.blur(); }
     }
 
     // The cursor starts on "no": OK pressed twice by mistake deletes nothing
@@ -39,21 +39,21 @@
     }
 
     function promptBox(text, value, onSubmit) {
-        var input = $('ov-input');
+        if (!overlay.field) { overlay.field = new QP.ui.Field($('ov-field'), { id: 'ov-input' }); }
         overlay.active = true;
         overlay.mode = 'prompt';
         overlay.cb = onSubmit;
         $('ov-text').innerHTML = U.esc(text);
         $('overlay').className = 'on prompt';
-        input.value = value || '';
-        input.focus();
+        overlay.field.set(value);
+        overlay.field.edit();
     }
 
     function overlayKey(k) {
         var cb = overlay.cb, value;
         if (overlay.mode === 'prompt') {
             if (k === K.ENTER || k === K.IME_DONE) {
-                value = $('ov-input').value;
+                value = overlay.field.box.value;
                 overlayClose();
                 cb(value);
                 return true;

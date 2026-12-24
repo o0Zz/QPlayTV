@@ -69,6 +69,8 @@ app/                    the application, packed as is for both brands
     button.js           Button, and Bar: a line of choices with its cursor
     row.js              Row: a line of a list (icon, text, value)
     header.js           Header: icon, title, time
+    field.js            Field: a field of a form (text to type, or choice)
+    menu.js             Menu: grouped choices with check marks
     dialog.js           toast, confirmBox, promptBox
   js/ui.js              QP.ui: stack of screens, version, clock, small pieces of display
   js/session.js         QP.session: opening a playlist
@@ -167,7 +169,7 @@ A playlist that fails to open leaves the previous one active.
   the focus colour.
 - **Components** (`app/js/components/`): a screen writes no button, list line or title by hand. `Button`
   and `Bar` (a line of choices, LEFT and RIGHT move its cursor), `Row` (a line of a list, any height),
-  `Header` (icon, title, time), the boxes of `dialog.js`. One CSS rule gives the cursor its look
+  `Header` (icon, title, time), `Field` (form field), `Menu` (grouped choices), the boxes of `dialog.js`. One CSS rule gives the cursor its look
   everywhere. Cells that show content (channel, poster, episode) stay in their screen.
 - **Key legend**: `QP.ui.Legend(items)` is the one way to say what the keys do (each key in a
   small frame, then its effect). Every screen that shows a legend uses it; no key name in a text.

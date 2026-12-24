@@ -32,7 +32,7 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 
 /* ---------- components (js/components/): the same pieces on every screen ---------- */
 /* The cursor: one look, whatever is under it */
-.btn.focus, .tile.focus, .pm-i.focus, .vg.focused .cur > div { background: #2f81f7; color: #fff; border-color: #fff; }
+.btn.focus, .tile.focus, .mn-i.focus, .vg.focused .cur > div { background: #2f81f7; color: #fff; border-color: #fff; }
 
 /* Button (button.js). main: the first choice of a screen. round: an icon alone. heart: the favourite. */
 .btn {
@@ -53,6 +53,27 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .hd-t { position: absolute; left: 60px; top: 36px; width: 1300px; font-size: 44px; font-weight: bold; }
 .hd-t .ic { margin: -8px 18px 0 0; }
 .hd-c { position: absolute; right: 50px; top: 46px; font-size: 34px; color: #96969c; }
+
+/* Menu (menu.js): a title, groups, choices; the ones in use carry a check mark */
+.mn-t { font-size: 40px; font-weight: bold; margin: 0 10px 14px; }
+.mn-h { font-size: 24px; line-height: 40px; color: #96969c; margin: 26px 10px 8px; padding-bottom: 8px; border-bottom: 2px solid #2c2c31; text-transform: uppercase; letter-spacing: 1px; }
+.mn-h .ic { margin: -6px 14px 0 0; color: #ec4899; }
+.mn-i { height: 62px; margin-bottom: 4px; border-radius: 10px; border: 3px solid transparent; color: #cfcfd4; }
+.mn-i .row { height: 100%; }
+.mn-c { position: absolute; right: 18px; top: 50%; margin-top: -15px; display: none; }
+.mn-i.on { color: #fff; font-weight: bold; background: #1f1f24; background: rgba(255,255,255,.07); }
+.mn-i.on .mn-c { display: block; color: #3fb950; }
+.mn-i.on.focus { background: #2f81f7; }
+.mn-i.focus .mn-c { color: #fff; }
+
+/* Field (field.js): a label, then a text to type or a choice. focus: under the cursor. edit: being typed. */
+.field { margin-bottom: 12px; padding: 8px 20px; border-radius: 10px; border: 3px solid transparent; background: #18181b; text-align: left; }
+.field label { display: block; font-size: 22px; color: #96969c; margin-bottom: 6px; }
+.field.nolabel label { display: none; }
+.field input { width: 100%; background: transparent; border: 0; outline: 0; color: #ececf0; font-size: 32px; font-family: inherit; }
+.field-v { font-size: 32px; line-height: 38px; }
+.field.focus { border-color: #2f81f7; }
+.field.edit { border-color: #fff; background: #232327; }
 
 /* Row (row.js): a line of a list, placed from the middle of its cell so that any height fits.
    noic: no icon. vs: a short value on the right. vh: a value up to half of the line. two: two lines. */
@@ -98,21 +119,14 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .login-box { position: absolute; left: 510px; top: 24px; width: 900px; }
 .login-title { display: block; width: 367px; height: 100px; margin-left: -8px; }
 .login-sub { color: #96969c; margin-bottom: 16px; }
-.field { margin-bottom: 12px; padding: 8px 20px; border-radius: 10px; border: 3px solid transparent; background: #18181b; }
-.field label { display: block; font-size: 22px; color: #96969c; margin-bottom: 6px; }
-.field input { width: 100%; background: transparent; border: 0; outline: 0; color: #ececf0; font-size: 32px; font-family: inherit; }
-.field.focus { border-color: #2f81f7; }
-.field.edit { border-color: #fff; background: #232327; }
 /* on the line of the Add button, so that the free content block below does not move */
 #login-msg { display: inline-block; vertical-align: middle; width: 600px; color: #f0883e; font-size: 26px; }
-#f-type { font-size: 32px; }
 .m3u #fw-user, .m3u #fw-pass, .m3u #fw-server, .xtream #fw-url { display: none; }
 /* server: protocol, address and port side by side, 200 + 12 + 496 + 12 + 180 = 900 */
 #fw-server .field { display: inline-block; vertical-align: top; -webkit-box-sizing: border-box; box-sizing: border-box; }
 #fw-proto { width: 200px; margin-right: 12px; }
 #fw-host { width: 496px; margin-right: 12px; }
 #fw-port { width: 180px; }
-#f-proto { font-size: 32px; line-height: 38px; }
 /* ready-made playlists: under the form, behind a line, so that they read as another way in */
 #login-free { margin-top: 30px; padding-top: 22px; border-top: 2px solid #2c2c31; }
 #fl-free { font-size: 26px; color: #96969c; margin-bottom: 18px; }
@@ -294,22 +308,13 @@ html.tizen-old #av-player { display: block; }
 /* Options of the player: a panel on the right, one block per subject */
 #p-menu { position: absolute; right: 0; top: 0; width: 660px; height: 1080px; padding: 44px 34px; -webkit-box-sizing: border-box; box-sizing: border-box; background: #121215; background: rgba(14,14,17,.96); border-left: 2px solid #2c2c31; display: none; overflow: hidden; }
 #p-menu.on { display: block; }
-.pm-t { font-size: 40px; font-weight: bold; margin: 0 10px 14px; }
-.pm-h { font-size: 24px; line-height: 40px; color: #96969c; margin: 26px 10px 8px; padding-bottom: 8px; border-bottom: 2px solid #2c2c31; text-transform: uppercase; letter-spacing: 1px; }
-.pm-h .ic { margin: -6px 14px 0 0; color: #ec4899; }
-.pm-i { position: relative; padding: 0 64px 0 22px; height: 62px; line-height: 62px; margin-bottom: 4px; border-radius: 12px; font-size: 30px; border: 3px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cfcfd4; }
-.pm-i .ic { position: absolute; right: 18px; top: 13px; display: none; }
-.pm-i.on { color: #fff; font-weight: bold; background: #1f1f24; background: rgba(255,255,255,.07); }
-.pm-i.on .ic { display: block; color: #3fb950; }
-.pm-i.focus .ic { color: #fff; }
-
 /* ---------- overlay / toast ---------- */
 #overlay { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: rgba(0,0,0,.75); display: none; }
 #overlay.on { display: block; }
 #ov-box { position: absolute; left: 460px; top: 340px; width: 1000px; padding: 50px; border-radius: 16px; background: #18181b; text-align: center; }
 #ov-text { font-size: 36px; margin-bottom: 36px; }
-#ov-input { display: none; width: 100%; padding: 16px 20px; margin-bottom: 20px; font-size: 34px; font-family: inherit; color: #ececf0; background: #0a0a0c; border: 3px solid #2f81f7; border-radius: 10px; outline: 0; }
-#overlay.prompt #ov-input { display: block; }
+#ov-field { display: none; padding: 14px 20px; margin-bottom: 20px; }
+#overlay.prompt #ov-field { display: block; }
 #overlay.prompt #ov-btns { display: none; }
 #toast { position: absolute; left: 560px; bottom: 60px; width: 800px; padding: 18px 30px; border-radius: 12px; background: rgba(24,24,27,.96); border: 2px solid #36363b; text-align: center; font-size: 28px; display: none; }
 #toast.on { display: block; }

@@ -224,7 +224,6 @@
 
     // ---------------------------------------------------------------- tracks menu
     // Shape of the picture and size of the subtitles: choices of the user, kept between two starts
-    var MENU_ICONS = { audio: 'audio', text: 'subs', aspect: 'aspect', subsize: 'subsize' };
 
     function plAspect() {
         var list = Player.getAspects(), mode = Prefs.get('aspect');
@@ -239,37 +238,24 @@
     function plMenuOpen() {
         var tracks = Player.getTracks(), entries = [], i, aspects = Player.getAspects(), SUB_SIZES = Prefs.values('subSize');
         for (i = 0; i < tracks.audio.length; i++) {
-            entries.push({ head: i === 0 ? T('p.audio') : '', label: tracks.audio[i].label, on: tracks.audio[i].current, type: 'audio', index: tracks.audio[i].index });
+            entries.push({ icon: 'audio', head: i === 0 ? T('p.audio') : '', label: tracks.audio[i].label, on: tracks.audio[i].current, type: 'audio', index: tracks.audio[i].index });
         }
         if (tracks.text.length) {
-            entries.push({ head: T('p.subs'), label: T('p.subs.off'), on: PL.subIndex < 0, type: 'text', index: -1 });
+            entries.push({ icon: 'subs', head: T('p.subs'), label: T('p.subs.off'), on: PL.subIndex < 0, type: 'text', index: -1 });
             for (i = 0; i < tracks.text.length; i++) {
                 entries.push({ head: '', label: tracks.text[i].label, on: PL.subIndex === tracks.text[i].index, type: 'text', index: tracks.text[i].index });
             }
         }
         for (i = 0; aspects.length > 1 && i < aspects.length; i++) {
-            entries.push({ head: i === 0 ? T('p.aspect') : '', label: T('p.aspect.' + aspects[i]), on: plAspect() === aspects[i], type: 'aspect', index: aspects[i] });
+            entries.push({ icon: 'aspect', head: i === 0 ? T('p.aspect') : '', label: T('p.aspect.' + aspects[i]), on: plAspect() === aspects[i], type: 'aspect', index: aspects[i] });
         }
         for (i = 0; i < SUB_SIZES.length; i++) {
-            entries.push({ head: i === 0 ? T('p.subsize') : '', label: T('p.subsize.' + SUB_SIZES[i]), on: Prefs.get('subSize') === SUB_SIZES[i], type: 'subsize', index: SUB_SIZES[i] });
+            entries.push({ icon: 'subsize', head: i === 0 ? T('p.subsize') : '', label: T('p.subsize.' + SUB_SIZES[i]), on: Prefs.get('subSize') === SUB_SIZES[i], type: 'subsize', index: SUB_SIZES[i] });
         }
+        if (!PL.menuUi) { PL.menuUi = new UI.Menu($('p-menu')); }
         PL.menu = entries;
-        PL.menuIdx = 0;
-        plMenuDraw();
+        PL.menuUi.set(T('p.options'), entries, 0);
         $('p-menu').classList.add('on');
-    }
-
-    function plMenuDraw() {
-        var html = '<div class="pm-t">' + U.esc(T('p.options')) + '</div>', i, e;
-        for (i = 0; i < PL.menu.length; i++) {
-            e = PL.menu[i];
-            if (e.head) { html += '<div class="pm-h">' + Icon(MENU_ICONS[e.type], 30) + U.esc(e.head) + '</div>'; }
-            html += '<div class="pm-i' + (e.on ? ' on' : '') + (i === PL.menuIdx ? ' focus' : '') + '">' + U.esc(e.label) + Icon('check', 30) + '</div>';
-        }
-        $('p-menu').innerHTML = html;
-        // A long menu follows the cursor
-        e = $('p-menu').querySelector('.focus');
-        $('p-menu').scrollTop = e ? Math.max(0, e.offsetTop - 480) : 0;
     }
 
     function plMenuClose() {
@@ -279,14 +265,9 @@
 
     function plMenuKey(k) {
         var e, i, ok;
-        if (k === K.UP) {
-            PL.menuIdx = Math.max(0, PL.menuIdx - 1);
-            plMenuDraw();
-        } else if (k === K.DOWN) {
-            PL.menuIdx = Math.min(PL.menu.length - 1, PL.menuIdx + 1);
-            plMenuDraw();
-        } else if (k === K.ENTER) {
-            e = PL.menu[PL.menuIdx];
+        if (PL.menuUi.key(k)) { return; }
+        if (k === K.ENTER) {
+            e = PL.menuUi.current();
             if (e.type === 'aspect') {
                 Prefs.set('aspect', e.index);
                 ok = Player.setAspect(e.index);
@@ -305,7 +286,7 @@
             for (i = 0; i < PL.menu.length; i++) {
                 if (PL.menu[i].type === e.type) { PL.menu[i].on = PL.menu[i] === e; }
             }
-            plMenuDraw();
+            PL.menuUi.draw();
         } else if (k === K.BACK || k === K.LEFT) {
             plMenuClose();
         }

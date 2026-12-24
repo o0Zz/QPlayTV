@@ -31,8 +31,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 - Listes longues : grille virtuelle (`VGrid`).
 - Tout texte affiché passe par `QP.t('clé')`, en français et en anglais (`app/js/i18n.js`).
 - Un fichier par écran dans `app/js/screens/`. Un écran se construit avec les composants de
-  `app/js/components/` (`Button`, `Bar`, `Row`, `Header`, `Legend`, `VGrid`, boîtes de `dialog.js`),
-  tous dans `QP.ui` : pas de bouton, de ligne de liste ni de titre écrit à la main dans un écran, et un
+  `app/js/components/` (`Button`, `Bar`, `Row`, `Header`, `Field`, `Menu`, `Legend`, `VGrid`, boîtes de `dialog.js`),
+  tous dans `QP.ui` : pas de bouton, de ligne de liste, de champ ni de titre écrit à la main dans un écran, et un
   seul style de curseur (règle commune en tête de `app/css/app.css`). Le reste du partagé : `app/js/ui.js`.
   Un nouveau fichier s'ajoute aussi dans `app/index.html`.
 - Les écrans ne connaissent que `QP.api` (`app/js/api.js`). Derrière, une source par type de playlist
