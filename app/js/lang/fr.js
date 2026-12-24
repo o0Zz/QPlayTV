@@ -147,6 +147,7 @@ QP.langs.fr = {
     "p.k.zap": "Chaîne",
     "p.k.list": "Liste des chaînes",
     "p.live": "EN DIRECT",
+    "p.next": "Ensuite : {0}  {1}",
     "p.options": "Options",
     "p.aspect": "Image",
     "p.aspect.fit": "Adaptée (image entière)",

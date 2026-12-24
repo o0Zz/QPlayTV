@@ -147,6 +147,7 @@ QP.langs.en = {
     "p.k.zap": "Channel",
     "p.k.list": "Channel list",
     "p.live": "LIVE",
+    "p.next": "Next: {0}  {1}",
     "p.options": "Options",
     "p.aspect": "Picture",
     "p.aspect.fit": "Fit (whole picture)",

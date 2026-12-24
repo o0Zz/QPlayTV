@@ -147,6 +147,7 @@ QP.langs.pl = {
     "p.k.zap": "Kanał",
     "p.k.list": "Lista kanałów",
     "p.live": "NA ŻYWO",
+    "p.next": "Następnie: {0}  {1}",
     "p.options": "Opcje",
     "p.aspect": "Obraz",
     "p.aspect.fit": "Dopasowany (cały obraz)",

@@ -24,9 +24,29 @@
             $('p-state').className = PL.shownPaused ? 'paused' : '';
             $('p-state').innerHTML = Icon(PL.shownPaused ? 'pause' : 'play', 44);
         }
+        if (PL.live) { return plDrawEpg(); }
         $('p-cur').innerHTML = U.fmtTime(shown / 1000);
         $('p-dur').innerHTML = PL.dur ? U.fmtTime(PL.dur / 1000) : '';
         $('p-fill').style.width = (PL.dur ? Math.min(100, shown * 100 / PL.dur) : 0) + '%';
+    }
+
+    // Live: the bar shows the programme on air (title, start, end, how far it is) and the one after.
+    // Texts are rewritten only when the programme changes; the line moves at each call.
+    function plDrawEpg() {
+        var list = PL.epg || [], now = new Date().getTime() / 1000, cur = null, next = null, i;
+        for (i = 0; i < list.length; i++) {
+            if (!cur && list[i].start <= now && list[i].stop > now) { cur = list[i]; } else if (!next && list[i].start > now) { next = list[i]; }
+        }
+        if (PL.shownProg !== cur || PL.shownNext !== next) {
+            PL.shownProg = cur;
+            PL.shownNext = next;
+            screens.player.el.className = 'screen active live' + (cur ? ' epg' : '');
+            $('p-now').innerHTML = cur ? '<span class="p-badge">' + U.esc(T('p.live')) + '</span>' + U.esc(cur.title) : '';
+            $('p-cur').innerHTML = cur ? U.fmtClock(new Date(cur.start * 1000)) : '';
+            $('p-dur').innerHTML = cur ? U.fmtClock(new Date(cur.stop * 1000)) : '';
+            $('p-sub').innerHTML = next ? U.esc(T('p.next', U.fmtClock(new Date(next.start * 1000)), next.title)) : '';
+        }
+        if (cur) { $('p-fill').style.width = Math.max(0, Math.min(100, (now - cur.start) * 100 / (cur.stop - cur.start))) + '%'; }
     }
 
     function plShowOsd(sticky) {
@@ -53,17 +73,18 @@
             [[['left', 'right'], 'p.k.seek'], ['ok', 'p.k.pause'], ['up', 'p.k.options'], ['back', 'p.k.exit']]);
         $('p-live').innerHTML = U.esc(T('p.live'));
         PL.shownPaused = null;
+        clearTimeout(PL.epgTimer);
         if (PL.live) {
-            screens.browse.epgGet({ id: it.id }, function (list) {
-                var now = new Date().getTime() / 1000, i;
-                if (plItem() !== it) { return; }
-                for (i = 0; i < list.length; i++) {
-                    if (list[i].start <= now && list[i].stop > now) {
-                        $('p-sub').innerHTML = U.esc(U.fmtClock(new Date(list[i].start * 1000)) + ' – ' + U.fmtClock(new Date(list[i].stop * 1000)) + '  ' + list[i].title);
-                        return;
-                    }
-                }
-            });
+            PL.epg = null;
+            PL.shownProg = false; // forces a redraw
+            // After the zapping pause: ten channels crossed do not ask for ten programme guides
+            PL.epgTimer = setTimeout(function () {
+                screens.browse.epgGet({ id: it.id }, function (list) {
+                    if (plItem() !== it || !PL.live) { return; }
+                    PL.epg = list;
+                    if (plOsdVisible()) { plDrawEpg(); }
+                });
+            }, 300);
         }
     }
 
@@ -313,6 +334,7 @@
             clearTimeout(PL.retryTimer);
             clearTimeout(PL.zapTimer);
             clearTimeout(PL.subTimer);
+            clearTimeout(PL.epgTimer);
             plMenuClose();
             plMsg('');
             $('p-subs').innerHTML = '';

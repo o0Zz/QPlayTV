@@ -147,6 +147,7 @@ QP.langs.tr = {
     "p.k.zap": "Kanal",
     "p.k.list": "Kanal listesi",
     "p.live": "CANLI",
+    "p.next": "Sıradaki: {0}  {1}",
     "p.options": "Seçenekler",
     "p.aspect": "Görüntü",
     "p.aspect.fit": "Sığdır (tüm görüntü)",

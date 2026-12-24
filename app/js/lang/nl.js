@@ -147,6 +147,7 @@ QP.langs.nl = {
     "p.k.zap": "Zender",
     "p.k.list": "Zenderlijst",
     "p.live": "LIVE",
+    "p.next": "Straks: {0}  {1}",
     "p.options": "Opties",
     "p.aspect": "Beeld",
     "p.aspect.fit": "Passend (heel beeld)",

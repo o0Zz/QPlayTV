@@ -147,6 +147,7 @@ QP.langs.de = {
     "p.k.zap": "Sender",
     "p.k.list": "Senderliste",
     "p.live": "LIVE",
+    "p.next": "Danach: {0}  {1}",
     "p.options": "Optionen",
     "p.aspect": "Bild",
     "p.aspect.fit": "Angepasst (ganzes Bild)",

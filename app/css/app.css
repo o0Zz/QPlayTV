@@ -296,6 +296,11 @@ html.tizen-old #av-player { display: block; }
 #p-live { position: absolute; left: 196px; top: 126px; height: 40px; line-height: 40px; padding: 0 18px; border-radius: 8px; background: #e5484d; color: #fff; font-size: 24px; font-weight: bold; letter-spacing: 1px; display: none; }
 .live #p-bar, .live #p-cur, .live #p-dur { display: none; }
 .live #p-live { display: block; }
+/* Live with a programme guide: title of the programme on air, its start, its end, how far it is */
+#p-now { position: absolute; left: 196px; top: 56px; width: 1644px; height: 48px; line-height: 48px; font-size: 36px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: none; }
+.p-badge { display: inline-block; vertical-align: top; height: 40px; line-height: 40px; margin: 4px 22px 0 0; padding: 0 18px; border-radius: 8px; background: #e5484d; color: #fff; font-size: 24px; letter-spacing: 1px; }
+.live.epg #p-now, .live.epg #p-bar, .live.epg #p-cur, .live.epg #p-dur { display: block; }
+.live.epg #p-live, .live #p-knob { display: none; }
 /* What the keys do: one chip per key */
 #p-hint { position: absolute; left: 62px; top: 212px; width: 1778px; height: 60px; line-height: 56px; white-space: nowrap; overflow: hidden; }
 /* Key legend (Legend in app.js), the same on every screen: .kc one entry, .kk a key in its frame, .kl its effect */

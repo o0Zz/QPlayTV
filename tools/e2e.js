@@ -130,6 +130,7 @@ const T0 = Date.now();
     check('live title', /TNT 21/.test(await txt('#p-title')));
     v = await vid();
     check('full screen keeps the preview stream (no reload)', v.w === 1920 && v.src === previewSrc && v.loads === loadsBefore && v.t > 1);
+    check('bar shows the programme on air and the next one', /mission n°1/.test(await txt('#p-now')) && /mission n°2/.test(await txt('#p-sub')) && /^\d\d:\d\d$/.test((await txt('#p-cur')).trim()) && await page.evaluate(() => document.getElementById('p-bar').offsetWidth === 1180 && parseFloat(document.getElementById('p-fill').style.width) > 20));
     await shot('player-live');
     await key('ArrowDown'); await sleep(1200);
     check('zap next', /TNT 22/.test(await txt('#p-title')));
