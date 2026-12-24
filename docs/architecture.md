@@ -27,7 +27,7 @@ content sources in [protocol.md](protocol.md).
 
 | Key | Browsing | Film or episode | Live |
 |---|---|---|---|
-| Arrows | move | left/right: ±10 s. Up: tracks. Down: show information | up/down: previous/next channel |
+| Arrows | move | left/right: ±10 s. Up: tracks. Down: show information | up: next channel, down: previous one (as CH+ and CH-) |
 | OK | select | pause / resume | show information, then audio tracks |
 | Back | content, categories, home, then exit | stop | back to the list, the stream goes on in the preview |
 | CH+ / CH- | previous/next page | | next/previous channel |

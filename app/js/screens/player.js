@@ -369,7 +369,8 @@
             }
 
             if (PL.live) {
-                if (k === K.UP || k === K.CHDOWN) { plZap(-1); } else if (k === K.DOWN || k === K.CHUP) { plZap(1); } else if (k === K.ENTER) {
+                // Up is channel +, as the CH key of a remote control: the next channel of the list
+                if (k === K.UP || k === K.CHUP) { plZap(1); } else if (k === K.DOWN || k === K.CHDOWN) { plZap(-1); } else if (k === K.ENTER) {
                     if (PL.failed) {
                         PL.retries = 0;
                         plStart(0);
