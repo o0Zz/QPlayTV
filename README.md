@@ -31,7 +31,7 @@ QPlayTV asks for nothing: add your Xtream Codes server or your M3U link and watc
   subscription in view.
 - **Light.** 160 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,
   no third-party server: the TV talks to your server only.
-- **Yours.** No account to create in the application. French and English.
+- **Yours.** No account to create in the application. Ten languages: French, English, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Russian.
 
 ## Screenshots
 

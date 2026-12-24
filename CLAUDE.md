@@ -29,7 +29,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 - Jamais d'attribut `style="..."` dans le HTML produit : une TV Samsung l'ignore. Classes CSS, ou
   `element.style` depuis le code.
 - Listes longues : grille virtuelle (`VGrid`).
-- Tout texte affiché passe par `QP.t('clé')`, en français et en anglais (`app/js/i18n.js`).
+- Tout texte affiché passe par `QP.t('clé')`. Un fichier par langue dans `app/js/lang/`, mêmes clés partout :
+  une clé ajoutée ou retirée l'est dans tous les fichiers (`npm test` le vérifie).
 - Un fichier par écran dans `app/js/screens/`. Un écran se construit avec les composants de
   `app/js/components/` (`Button`, `Bar`, `Row`, `Header`, `Field`, `Menu`, `Legend`, `VGrid`, boîtes de `dialog.js`),
   tous dans `QP.ui` : pas de bouton, de ligne de liste, de champ ni de titre écrit à la main dans un écran, et un

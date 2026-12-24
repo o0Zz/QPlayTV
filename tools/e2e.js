@@ -269,17 +269,19 @@ const T0 = Date.now();
     // settings: reached from home, kept choices
     await key('Escape'); await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(300);
     check('settings open on their sections', await active() === 's-settings' && /Général/.test(await txt('#st-cats .cur')) && /Lecture/.test(await txt('#st-cats')) && /À propos/.test(await txt('#st-cats')) &&
-        await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 4);
+        await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 3);
     await key('ArrowRight');
     check('settings from the home tile', await active() === 's-settings' && /Playlists/.test(await txt('#sett .cur')));
     await key('ArrowDown');
     check('settings show the expiry', /Expiration/.test(await txt('#sett .cur')) && /restants/.test(await txt('#sett .cur')));
-    await key('ArrowLeft'); await key('ArrowDown'); await key('ArrowRight');
+    await key('ArrowLeft'); await key('ArrowDown', 2); await key('ArrowRight');
     await shot('settings');
     await key('Enter'); await sleep(200);
     check('live format toggled', /Format/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.liveFmt')) === '"m3u8"');
-    await key('ArrowLeft'); await key('ArrowUp'); await key('ArrowRight'); await key('ArrowDown', 2); await key('Enter'); await sleep(200);
-    check('language switched to English', await page.evaluate(() => localStorage.getItem('qp.lang')) === '"en"' && /Settings/.test(await txt('#st-head')) && /Language/.test(await txt('#sett .cur')));
+    await key('ArrowLeft'); await key('ArrowUp'); await sleep(100);
+    check('language section lists the languages, the one in use checked', /Langue/.test(await txt('#st-cats .cur')) && /Deutsch/.test(await txt('#sett')) && await page.evaluate(() => QP.i18n.list().length >= 10 && /Français/.test(document.querySelector('#sett .row-c').parentNode.innerText)));
+    await key('ArrowRight'); await key('ArrowDown'); await key('Enter'); await sleep(200);
+    check('language switched to English', await page.evaluate(() => localStorage.getItem('qp.lang')) === '"en"' && /Settings/.test(await txt('#st-head')) && /Language/.test(await txt('#st-cats .cur')) && /English/.test(await txt('#sett .cur')) && await page.evaluate(() => !!document.querySelector('#sett .cur .row-c')));
     await shot('settings-en');
     check('sections follow the language', /General/.test(await txt('#st-cats')) && /About/.test(await txt('#st-cats')));
     await key('Escape'); await key('Escape'); await sleep(200);
@@ -292,11 +294,11 @@ const T0 = Date.now();
     // restart with one playlist: straight to home, settings kept
     await page.reload({ waitUntil: 'networkidle0' }); await sleep(600);
     check('one playlist: home after restart, language kept', await active() === 's-home' && /Movies/.test(await txt('#h-tiles')));
-    await key('ArrowRight', 3); await key('Enter'); await sleep(300); await key('ArrowRight'); await key('ArrowDown', 2); await key('Enter'); await sleep(200);
-    check('language back to French', /Langue/.test(await txt('#sett .cur')));
+    await key('ArrowRight', 3); await key('Enter'); await sleep(300); await key('ArrowDown'); await key('ArrowRight'); await key('Enter'); await sleep(200);
+    check('language back to French', /Langue/.test(await txt('#st-cats .cur')) && await page.evaluate(() => localStorage.getItem('qp.lang')) === '"fr"');
 
     // second playlist, M3U
-    await key('ArrowUp', 2); await key('Enter'); await sleep(300);
+    await key('ArrowLeft'); await key('ArrowUp'); await key('ArrowRight'); await key('Enter'); await sleep(300);
     check('playlist list shows the expiry', /Xtream Codes · .*restants/.test(await txt('#pl-list')));
     check('playlists screen lists 1 playlist and the add entry', await active() === 's-playlists' && await page.evaluate(() => document.querySelectorAll('#pl-list .vg-cell').length) === 2);
     await key('ArrowDown'); await key('Enter'); await sleep(200);
@@ -346,7 +348,7 @@ const T0 = Date.now();
 
     // settings no longer hold refresh nor delete
     await key('ArrowRight', 3); await key('Enter'); await sleep(300);
-    await key('ArrowDown');
+    await key('ArrowDown', 2);
     check('settings: no refresh, no delete', await page.evaluate(() => /automatique/.test(document.getElementById('sett').innerText)) && !/Actualiser|Supprimer/.test(await txt('#sett')));
 
     // connection test: every step with its result, and the journal, without address nor credentials
@@ -366,7 +368,7 @@ const T0 = Date.now();
     await key('ArrowRight'); await key('Enter'); await sleep(200);
     check('terms and conditions screen fits', await active() === 's-terms' && /responsabilit/.test(await txt('#tm-text')) && await page.$eval('#tm-text', e => e.offsetTop + e.offsetHeight) < 1000);
     await key('Escape'); await sleep(200);
-    await key('ArrowLeft'); await key('ArrowUp', 3); await key('ArrowRight');
+    await key('ArrowLeft'); await key('ArrowUp', 4); await key('ArrowRight');
 
     // delete from the playlists screen
     await key('Enter'); await sleep(300);
@@ -392,6 +394,14 @@ const T0 = Date.now();
     check('old oz.* settings carried over to qp.*', await old.evaluate(() => localStorage.getItem('qp.lang') === '"en"' && localStorage.getItem('oz.lang') === null && QP.i18n.get() === 'en'));
     await old.evaluate(() => localStorage.clear());
     await old.close();
+
+    check('every language holds the same texts as English, with the same {0} {1}', await page.evaluate(() => {
+
+        var en = QP.langs.en, keys = Object.keys(en).sort().join('|'), marks = t => (t.match(/\{\d\}/g) || []).sort().join('');
+
+        return QP.i18n.list().every(l => { var t = QP.langs[l.code]; return Object.keys(t).sort().join('|') === keys && Object.keys(t).every(k => t[k] !== '' && marks(t[k]) === marks(en[k]) && t[k].split(',').length === en[k].split(',').length || !/^date\./.test(k) && t[k] !== '' && marks(t[k]) === marks(en[k])); });
+
+    }));
 
     check('favicon served', await page.evaluate(() => fetch(document.querySelector('link[rel=icon]').href).then(r => r.ok && /png/.test(r.headers.get('content-type')))));
     // built-in demo playlist: no server, no request for the list

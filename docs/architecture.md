@@ -20,7 +20,7 @@ content sources in [protocol.md](protocol.md).
 - Pseudo categories: Search, Resume (appears once a position is saved), All.
 - **Player**: pause, seeking (10 s, faster when held), audio tracks, embedded subtitles, automatic
   reconnection on live (3 tries).
-- **Settings**: playlists, language (French, English), live format (MPEG-TS or HLS), clear
+- **Settings**: playlists, language (ten of them), live format (MPEG-TS or HLS), clear
   positions, exit. Shows the model, firmware and device identifier.
 
 ### Remote control
@@ -52,7 +52,8 @@ app/                    the application, packed as is for both brands
     xtream.js           Xtream Codes server (player_api.php)
     m3u.js              M3U link, and the playlist built into the package
   js/api.js             QP.api: the catalogue the screens know; it asks the source of the playlist in use
-  js/i18n.js            French and English texts, QP.t('key')
+  js/lang/              the texts, one file per language (fr, en, es, de, it, pt, nl, pl, tr, ru)
+  js/i18n.js            QP.t('key'), QP.i18n: language in use, list of languages
   js/icons.js           QP.icon('name', size), Material Icons font
   js/platform/          what changes from one device to the next
     platform.js         QP.Platform, QP.PlayerEngine, QP.KEY, QP.platforms
@@ -157,7 +158,10 @@ A playlist that fails to open leaves the previous one active.
 ### Interface
 
 - Text fields are real `<input>` elements that take the focus on OK, which opens the TV keyboard.
-- Every text goes through `QP.t('key')` and exists in French and English.
+- Every text goes through `QP.t('key')`. One file per language in `app/js/lang/`, all with the same keys
+  (`npm test` checks it); a key missing in a language shows the English text. A new language: its file,
+  its line in `index.html`, its code in `LANGS` (`i18n.js`). The first start takes the language of the TV.
+  Right-to-left languages are not handled by the layout.
 - **Icons**: a subset of Google's Material Icons with the glyphs in use
   (`app/fonts/material-icons.otf`, 3 KB). `tools/make-font.sh` rebuilds it from a local Flutter
   SDK when an icon is added. The licence file must stay in the package.

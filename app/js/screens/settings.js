@@ -7,12 +7,15 @@
     var $ = U.byId;
     var Platform = QP.platforms.current();
     var screens = UI.screens, go = UI.go, back = UI.back, VGrid = UI.VGrid, confirmBox = UI.confirmBox, expiry = UI.expiry, VERSION = UI.VERSION, Row = UI.Row, Header = UI.Header;
+    var Icon = QP.icon;
 
     var ST = { zone: 'cats', built: false, cats: null, list: null };
 
     function renderSection(c) { return Row({ icon: c.icon, label: c.name }); }
 
     function renderSetting(s) {
+        // A choice in a list (a language): a check mark on the one in use
+        if (s.choice) { return Row({ icon: s.icon, label: s.label, after: s.on ? '<span class="row-c">' + Icon('check', 36) + '</span>' : '<span></span>' }); }
         return Row({ icon: s.id, label: s.label, value: s.value || '' });
     }
 
@@ -34,6 +37,7 @@
     function settingsSections() {
         return [
             { id: 'general', name: T('set.sec.general'), icon: 'settings' },
+            { id: 'lang', name: T('set.lang'), icon: 'lang' },
             { id: 'playback', name: T('set.sec.playback'), icon: 'play' },
             { id: 'tools', name: T('set.sec.tools'), icon: 'diag' },
             { id: 'about', name: T('set.sec.about'), icon: 'terms' }
@@ -57,11 +61,15 @@
                 { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) }
             ];
         }
+        if (section === 'lang') {
+            return QP.i18n.list().map(function (l) {
+                return { id: 'lang', choice: true, icon: 'lang', code: l.code, label: l.name, on: l.code === QP.i18n.get() };
+            });
+        }
         if (section === 'about') { return [{ id: 'terms', label: T('set.terms'), value: '' }]; }
         return [
             { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
             { id: 'exp', label: T('set.exp'), value: e.text },
-            { id: 'lang', label: T('set.lang'), value: T('lang.name') },
             { id: 'exit', label: T('set.exit'), value: '' }
         ];
     }
@@ -81,7 +89,7 @@
         if (s.id === 'playlists') {
             go('playlists', {});
         } else if (s.id === 'lang') {
-            QP.i18n.next(); // kept for the next starts
+            QP.i18n.set(s.code); // kept for the next starts
             UI.clock();
             settingsRender();
         } else if (PREF_OF[s.id]) {

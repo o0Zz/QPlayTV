@@ -87,6 +87,8 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .row.vh .row-v { left: 50%; font-size: 26px; text-align: right; overflow: hidden; text-overflow: ellipsis; }
 .row.two .row-l { margin-top: -42px; line-height: 46px; font-size: 32px; }
 .row-s { position: absolute; left: 74px; right: 20px; top: 50%; margin-top: 6px; line-height: 34px; font-size: 24px; color: #96969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-c { position: absolute; right: 20px; top: 50%; margin-top: -18px; color: #3fb950; }
+.vg.focused .cur .row-c { color: #fff; }
 .row.dim { color: #96969c; }
 .vg.focused .cur .row-v, .vg.focused .cur .row-s, .vg.focused .cur .row.dim { color: #fff; }
 

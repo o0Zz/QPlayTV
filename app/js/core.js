@@ -92,10 +92,10 @@ var QP = window.QP || {};
         return QP.i18n.has('err.' + code) ? QP.t('err.' + code, err.status) : QP.t('err.unknown');
     };
 
-    // French: 31/12/2027. English: 2027-12-31
+    // In the way of the language ('date.format'). French: 31/12/2027. English: 2027-12-31
     U.fmtDate = function (date) {
         var d = U.pad2(date.getDate()), m = U.pad2(date.getMonth() + 1), y = date.getFullYear();
-        return QP.i18n.get() === 'fr' ? d + '/' + m + '/' + y : y + '-' + m + '-' + d;
+        return QP.t('date.format').replace('d', d).replace('m', m).replace('y', y);
     };
 
     U.trim = function (s) { return String(s === null || s === undefined ? '' : s).replace(/^\s+|\s+$/g, ''); };
