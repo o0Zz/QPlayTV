@@ -32,6 +32,7 @@ QP.langs.en = {
     "exp.none": "No expiry date",
     "exp.unknown": "—",
     "set.exp": "Subscription expiry",
+    "set.server": "Server version",
     "pl.choose": "Playlists",
     "pl.add": "Add a playlist",
     "k.open": "Open",

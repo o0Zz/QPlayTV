@@ -84,11 +84,13 @@
 
             connect: function (cb) {
                 request({}, function (err, data) {
-                    var u = data && data.user_info;
+                    var u = data && data.user_info, version = data && data.server_info && data.server_info.version;
                     if (err) { return cb(err); }
                     if (!u || String(u.auth) === '0') { return cb({ code: 'auth' }); }
                     // exp: end of the subscription in seconds since 1970, 0 when the server gives none
-                    cb(null, null, { exp: parseInt(u.exp_date, 10) || 0, status: String(u.status || ''), max: parseInt(u.max_connections, 10) || 0, active: parseInt(u.active_cons, 10) || 0 });
+                    cb(null, null, { exp: parseInt(u.exp_date, 10) || 0, status: String(u.status || ''), max: parseInt(u.max_connections, 10) || 0, active: parseInt(u.active_cons, 10) || 0,
+                        // Not in the Xtream Codes answer: some servers add their version, shown when it is there
+                        server: typeof version === 'string' || typeof version === 'number' ? String(version).slice(0, 30) : '' });
                 }, 15000);
             },
 

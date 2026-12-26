@@ -27,6 +27,8 @@ How QPlayTV uses it:
   search load the full list of the section (timeout raised to 90 s).
 - To list everything, QPlayTV omits `category_id`. Some servers also accept `category_id=*`.
 - `user_info.exp_date` gives the end of the subscription shown on the home screen.
+- `server_info.version` is not part of Xtream Codes. A server that adds it gets its version shown on the home
+  screen and in the settings (About); without it, nothing is shown.
 - Expect 401 for wrong credentials. Some servers answer 429 when the address is blocked after
   failed logins or when `max_connections` is reached.
 - In a browser, the server must send `access-control-allow-origin`. On a TV the packaged

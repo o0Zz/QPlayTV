@@ -32,6 +32,7 @@ QP.langs.pt = {
     "exp.none": "Sem data limite",
     "exp.unknown": "—",
     "set.exp": "Fim da subscrição",
+    "set.server": "Versão do servidor",
     "pl.choose": "Listas",
     "pl.add": "Adicionar uma lista",
     "k.open": "Abrir",

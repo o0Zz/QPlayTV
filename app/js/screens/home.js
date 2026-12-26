@@ -21,7 +21,8 @@
         H.bar.focused = H.row === 0;
         H.bar.set(TILES);
         $('h-info').innerHTML = Icon('playlists', 30) + U.esc(Playlists.label(a)) + '<span class="sep"></span>' +
-            Icon('exp', 28) + '<span class="' + e.cls + '">' + U.esc(H.busy ? T('loading') : e.text) + '</span>';
+            Icon('exp', 28) + '<span class="' + e.cls + '">' + U.esc(H.busy ? T('loading') : e.text) + '</span>' +
+            (info && info.server ? '<span class="sep"></span>' + Icon('type', 28) + U.esc(T('set.server') + ' ' + info.server) : '');
         $('h-refresh').innerHTML = Button({ icon: 'refresh', cls: 'round' }, H.row === 1);
         $('h-foot').innerHTML = U.esc(T('home.foot', VERSION, new Date().getFullYear()));
     }

@@ -16,7 +16,7 @@
     function renderSetting(s) {
         // A choice in a list (a language): a check mark on the one in use
         if (s.choice) { return Row({ icon: s.icon, label: s.label, after: s.on ? '<span class="row-c">' + Icon('check', 36) + '</span>' : '<span></span>' }); }
-        return Row({ icon: s.id, label: s.label, value: s.value || '' });
+        return Row({ icon: s.icon || s.id, label: s.label, value: s.value || '' });
     }
 
     function settingsZone(zone) {
@@ -66,7 +66,11 @@
                 return { id: 'lang', choice: true, icon: 'lang', code: l.code, label: l.name, on: l.code === QP.i18n.get() };
             });
         }
-        if (section === 'about') { return [{ id: 'terms', label: T('set.terms'), value: '' }]; }
+        if (section === 'about') {
+            items = [{ id: 'terms', label: T('set.terms'), value: '' }];
+            if (Api.info && Api.info.server) { items.push({ id: 'server', icon: 'type', label: T('set.server'), value: Api.info.server }); }
+            return items;
+        }
         return [
             { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
             { id: 'exp', label: T('set.exp'), value: e.text },

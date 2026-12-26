@@ -32,6 +32,7 @@ QP.langs.pl = {
     "exp.none": "Bez terminu",
     "exp.unknown": "—",
     "set.exp": "Koniec abonamentu",
+    "set.server": "Wersja serwera",
     "pl.choose": "Playlisty",
     "pl.add": "Dodaj playlistę",
     "k.open": "Otwórz",

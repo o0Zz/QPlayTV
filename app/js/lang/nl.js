@@ -32,6 +32,7 @@ QP.langs.nl = {
     "exp.none": "Geen einddatum",
     "exp.unknown": "—",
     "set.exp": "Einde van het abonnement",
+    "set.server": "Serverversie",
     "pl.choose": "Afspeellijsten",
     "pl.add": "Afspeellijst toevoegen",
     "k.open": "Openen",
