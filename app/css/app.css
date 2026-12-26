@@ -154,9 +154,16 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #pf-list.c1 .cur .btn.pf-ren { background: #2f81f7; border-color: #fff; color: #fff; }
 #pf-list.c2 .cur .btn.pl-del { background: #f85149; border-color: #fff; color: #fff; }
 #pf-list.focused .cur .btn.pl-del, #pf-list.focused .cur .btn.pf-ren { color: #fff; }
-/* the profile in use, on the home screen, left of the clock: only when there are several */
-#h-profile { position: absolute; right: 520px; top: 66px; width: 500px; height: 66px; text-align: right; }
-#h-profile .btn { margin: 0; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the profile in use, on the home screen: a round badge with its initial in the top right corner, its name
+   below. Only when there are several: the clock and the refresh button then move left to make room. */
+#h-profile { position: absolute; right: 100px; top: 66px; width: 66px; height: 66px; }
+#s-home.many #h-refresh { right: 190px; }
+#s-home.many #h-clock, #s-home.many #h-date { right: 280px; }
+.btn.round.av { line-height: 60px; text-align: center; font-size: 30px; font-weight: bold; color: #fff; }
+.btn.av0 { background: #8250df; } .btn.av1 { background: #1f9d8f; } .btn.av2 { background: #d4a72c; }
+.btn.av3 { background: #db61a2; } .btn.av4 { background: #3fb950; } .btn.av5 { background: #f0883e; }
+.btn.round.av.focus { background: #2f81f7; }
+.h-pn { position: absolute; left: -47px; top: 74px; width: 160px; text-align: center; font-size: 20px; line-height: 26px; color: #96969c; }
 
 /* ---------- home ---------- */
 #h-logo { position: absolute; left: 92px; top: 60px; width: 477px; height: 130px; }

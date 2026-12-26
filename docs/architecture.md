@@ -32,8 +32,8 @@ content sources in [protocol.md](protocol.md).
 - **Profiles** (`screens/profiles.js`, reached from the settings): one per person who watches, six at
   most. A profile owns what its user leaves behind: positions, favourites, watched marks, last channel
   and the taste behind the suggestions. Playlists, language and settings are shared. The application
-  opens on the profile used last; with several profiles the home screen shows a button with its name,
-  left of the clock. With one profile nothing shows and nothing more runs. No code, no hidden content.
+  opens on the profile used last; with several profiles the home screen shows a round badge with its initial in
+  the top right corner, its name below. With one profile nothing shows and nothing more runs. No code, no hidden content.
 - **Suggestions** (films): a category that lists films of the kind the user watches, best rated first.
   `taste.js` keeps one profile for every playlist: a weight per category name and per genre (film
   started +1, watched to its end +2, favourite +3). The list is worked out when the category is opened,

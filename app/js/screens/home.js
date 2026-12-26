@@ -9,7 +9,7 @@
 
     // Row 0: the four sections. Row 1: the small "refresh the catalogue" button next to the clock.
     // Row 2: the films and episodes left in progress, when there are some.
-    // top: on row 1, 0 = the profile in use (shown when there are several), 1 = refresh
+    // top: on row 1, 1 = refresh, 0 = the profile in use, right of it (shown when there are several)
     var H = { bar: null, cont: null, row: 0, top: 1, busy: false };
     var CONT_MAX = 5;
     var TILES = ['live', 'vod', 'series', 'settings'];
@@ -36,8 +36,10 @@
 
     function homeDraw() {
         var a = Api.account, info = Api.info, e = expiry(info ? info.exp : undefined), cont = contItems();
-        var many = QP.profiles.all().length > 1;
+        var profiles = QP.profiles.all(), many = profiles.length > 1, me = QP.profiles.current(), name = QP.profiles.label(me), n = 0, i;
+        for (i = 0; i < profiles.length; i++) { if (profiles[i].id === me.id) { n = i; } }
         if (!many) { H.top = 1; }
+        if (many) { $('s-home').classList.add('many'); } else { $('s-home').classList.remove('many'); }
         if (H.row === 2 && !cont.length) { H.row = 0; } // the last one was watched to its end
         H.cont.focused = H.row === 2;
         H.cont.set(cont);
@@ -48,7 +50,9 @@
             Icon('exp', 28) + '<span class="' + e.cls + '">' + U.esc(H.busy ? T('loading') : e.text) + '</span>' +
             (info && info.server ? '<span class="sep"></span>' + Icon('type', 28) + U.esc(T('set.server') + ' ' + info.server) : '');
         $('h-refresh').innerHTML = Button({ icon: 'refresh', cls: 'round' }, H.row === 1 && H.top === 1);
-        $('h-profile').innerHTML = many ? Button({ icon: 'conn', label: QP.profiles.label(QP.profiles.current()) }, H.row === 1 && H.top === 0) : '';
+        // a round badge with the initial, one colour per profile
+        $('h-profile').innerHTML = many ? Button({ label: name.charAt(0).toUpperCase(), cls: 'round av av' + n }, H.row === 1 && H.top === 0) +
+            '<div class="h-pn ell">' + U.esc(name) + '</div>' : '';
         $('h-foot').innerHTML = U.esc(T('home.foot', VERSION, new Date().getFullYear()));
     }
 
@@ -105,7 +109,7 @@
             } else if ((H.row === 0 && H.bar.key(k)) || (H.row === 2 && H.cont.key(k))) {
                 return true;
             } else if (H.row === 1 && (k === K.LEFT || k === K.RIGHT)) {
-                H.top = k === K.LEFT ? 0 : 1;
+                H.top = k === K.LEFT ? 1 : 0;
             } else if (k === K.ENTER) {
                 if (H.row === 1 && H.top === 0) { return go('profiles'), true; }
                 if (H.row === 1) { return homeRefresh(), true; }
