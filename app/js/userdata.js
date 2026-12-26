@@ -9,141 +9,126 @@
     // ---------------------------------------------------------------- scope
     // What a user leaves behind is kept per profile and per playlist: 'resume.<profile>.<playlist>'. The first
     // profile has no id, so its keys are the ones of the versions without profiles: 'resume.<playlist>'.
-    var BASES = ['resume', 'fav', 'watched', 'last'];
     var scope = { profile: '', playlist: '' };
+    var boxes = []; // every Kept, to move them all to another profile or playlist
 
     function keyOf(base, profile, playlist) { return base + (profile ? '.' + profile : '') + (playlist ? '.' + playlist : ''); }
+
+    // One table of the device, 'kind:id' -> entry, for the profile and the playlist in use. Read once then held
+    // in memory: a grid asks for it at every cell it draws, which must never cost a read of the device.
+    function Kept(base) {
+        this.base = base;
+        this.key = base;
+        this.mem = null;
+        boxes.push(this);
+    }
+
+    Kept.prototype.all = function () {
+        if (!this.mem) { this.mem = Store.get(this.key, {}); }
+        return this.mem;
+    };
+
+    Kept.prototype.get = function (kind, id) { return this.all()[kind + ':' + id] || null; };
+
+    Kept.prototype.has = function (kind, id) { return !!this.all()[kind + ':' + id]; };
+
+    // Writes an entry, or removes it when value is undefined. No more than max entries: the oldest go,
+    // by age(entry).
+    Kept.prototype.put = function (kind, id, value, max, age) {
+        var all = this.all(), keys, i;
+        if (value === undefined) { delete all[kind + ':' + id]; } else { all[kind + ':' + id] = value; }
+        keys = Object.keys(all);
+        if (max && keys.length > max) {
+            keys.sort(function (x, y) { return age(all[x]) - age(all[y]); });
+            for (i = 0; i < keys.length - max; i++) { delete all[keys[i]]; }
+        }
+        Store.set(this.key, all);
+    };
+
+    // The entries of one kind, newest first
+    Kept.prototype.list = function (kind) {
+        var all = this.all(), out = [], k;
+        for (k in all) {
+            if (all.hasOwnProperty(k) && all[k].kind === kind) { out.push(all[k]); }
+        }
+        out.sort(function (x, y) { return y.ts - x.ts; });
+        return out;
+    };
+
+    Kept.prototype.clear = function () {
+        this.mem = null;
+        Store.del(this.key);
+    };
+
+    function now() { return new Date().getTime(); }
+
+    function tsOf(entry) { return entry.ts; }
+
+    function self(time) { return time; }
 
     QP.userdata = {
         // Called when a playlist opens and when the profile changes
         setScope: function (profile, playlist) {
+            var i;
             scope = { profile: profile, playlist: playlist };
-            resumeKey = keyOf('resume', profile, playlist);
-            favKey = keyOf('fav', profile, playlist);
-            watchedKey = keyOf('watched', profile, playlist);
-            lastKey = keyOf('last', profile, playlist);
-            resumeMem = favMem = watchedMem = null;
+            for (i = 0; i < boxes.length; i++) {
+                boxes[i].key = keyOf(boxes[i].base, profile, playlist);
+                boxes[i].mem = null;
+            }
             Favs.changes++;
             if (QP.taste) { QP.taste.setScope(profile); }
         }
     };
 
     // ---------------------------------------------------------------- resume positions
-    var Resume = QP.resume = {};
+    // An entry: { kind, id, ext, name, icon, t, d, cat, genre, ts }
     var RESUME_MAX = 100;
-    var resumeKey = 'resume';
-    var resumeMem = null; // what the device holds, read once: a grid asks for it at every poster it draws
-
-    Resume.all = function () {
-        if (!resumeMem) { resumeMem = Store.get(resumeKey, {}); }
-        return resumeMem;
-    };
-
-    Resume.get = function (kind, id) { return Resume.all()[kind + ':' + id] || null; };
-
-    Resume.set = function (entry) {
-        var all = Resume.all(), keys, i;
-        entry.ts = new Date().getTime();
-        all[entry.kind + ':' + entry.id] = entry;
-        keys = Object.keys(all);
-        if (keys.length > RESUME_MAX) {
-            keys.sort(function (a, b) { return all[a].ts - all[b].ts; });
-            for (i = 0; i < keys.length - RESUME_MAX; i++) { delete all[keys[i]]; }
-        }
-        Store.set(resumeKey, all);
-    };
-
-    Resume.remove = function (kind, id) {
-        var all = Resume.all();
-        if (all[kind + ':' + id]) {
-            delete all[kind + ':' + id];
-            Store.set(resumeKey, all);
-        }
-    };
-
-    Resume.list = function (kind) {
-        var all = Resume.all(), out = [], k;
-        for (k in all) {
-            if (all.hasOwnProperty(k) && all[k].kind === kind) { out.push(all[k]); }
-        }
-        out.sort(function (a, b) { return b.ts - a.ts; });
-        return out;
-    };
-
-    Resume.clear = function () {
-        resumeMem = null;
-        Store.del(resumeKey);
+    var resume = new Kept('resume');
+    QP.resume = {
+        get: function (kind, id) { return resume.get(kind, id); },
+        set: function (entry) {
+            entry.ts = now();
+            resume.put(entry.kind, entry.id, entry, RESUME_MAX, tsOf);
+        },
+        remove: function (kind, id) { if (resume.has(kind, id)) { resume.put(kind, id); } },
+        list: function (kind) { return resume.list(kind); },
+        clear: function () { resume.clear(); }
     };
 
     // ---------------------------------------------------------------- favourites
-    // Titles and channels the user marked, per playlist like the playback positions. An entry holds what a
-    // list needs to show it without asking the server: { kind, id, name, icon, rating, ext }.
-    var Favs = QP.favs = { changes: 0 }; // changes: goes up at each toggle, a list redraws its hearts only then
-    var favKey = 'fav';
-    var favMem = null; // read once, as the positions: the channel list asks for it at every line it draws
-
-    Favs.all = function () {
-        if (!favMem) { favMem = Store.get(favKey, {}); }
-        return favMem;
-    };
-
-    Favs.has = function (kind, id) { return !!Favs.all()[kind + ':' + id]; };
-
-    // Adds or removes. Returns true when the title is now a favourite.
-    Favs.toggle = function (entry) {
-        var all = Favs.all(), key = entry.kind + ':' + entry.id, on = !all[key];
-        if (on) {
-            entry.ts = new Date().getTime();
-            all[key] = entry;
-        } else {
-            delete all[key];
-        }
-        Store.set(favKey, all);
-        Favs.changes++;
-        return on;
-    };
-
-    Favs.list = function (kind) {
-        var all = Favs.all(), out = [], k;
-        for (k in all) {
-            if (all.hasOwnProperty(k) && all[k].kind === kind) { out.push(all[k]); }
-        }
-        out.sort(function (a, b) { return b.ts - a.ts; });
-        return out;
-    };
-
-    // ---------------------------------------------------------------- last channel
-    // The channel last watched in full screen, per playlist: { cat: id of its category, id }. For "start on the
-    // last channel".
-    var lastKey = 'last';
-    QP.lastChannel = {
-        get: function () { return Store.get(lastKey, null); },
-        set: function (channel) { Store.set(lastKey, channel); }
+    // Titles and channels the user marked. An entry holds what a list needs to show it without asking the
+    // server: { kind, id, name, icon, rating, ext }.
+    var favs = new Kept('fav');
+    var Favs = QP.favs = {
+        changes: 0, // goes up at each toggle, a list redraws its hearts only then
+        has: function (kind, id) { return favs.has(kind, id); },
+        // Adds or removes. Returns true when the title is now a favourite.
+        toggle: function (entry) {
+            var on = !favs.has(entry.kind, entry.id);
+            entry.ts = now();
+            favs.put(entry.kind, entry.id, on ? entry : undefined);
+            Favs.changes++;
+            return on;
+        },
+        list: function (kind) { return favs.list(kind); }
     };
 
     // ---------------------------------------------------------------- watched
-    // Films and episodes played to their end, per playlist: 'kind:id' -> time of the mark. Lists show a check.
-    var Watched = QP.watched = {};
+    // Films and episodes played to their end: 'kind:id' -> time of the mark. Lists show a check.
     var WATCHED_MAX = 2000;
-    var watchedKey = 'watched';
-    var watchedMem = null; // read once, as the positions
-
-    Watched.all = function () {
-        if (!watchedMem) { watchedMem = Store.get(watchedKey, {}); }
-        return watchedMem;
+    var watched = new Kept('watched');
+    QP.watched = {
+        all: function () { return watched.all(); },
+        has: function (kind, id) { return watched.has(kind, id); },
+        add: function (kind, id) { watched.put(kind, id, now(), WATCHED_MAX, self); }
     };
 
-    Watched.has = function (kind, id) { return !!Watched.all()[kind + ':' + id]; };
-
-    Watched.add = function (kind, id) {
-        var all = Watched.all(), keys, i;
-        all[kind + ':' + id] = new Date().getTime();
-        keys = Object.keys(all);
-        if (keys.length > WATCHED_MAX) { // the oldest marks go
-            keys.sort(function (a, b) { return all[a] - all[b]; });
-            for (i = 0; i < keys.length - WATCHED_MAX; i++) { delete all[keys[i]]; }
-        }
-        Store.set(watchedKey, all);
+    // ---------------------------------------------------------------- last channel
+    // The channel last watched in full screen: { cat: id of its category, id }. For "start on the last channel".
+    var last = new Kept('last');
+    QP.lastChannel = {
+        get: function () { return Store.get(last.key, null); },
+        set: function (channel) { Store.set(last.key, channel); }
     };
 
     // ---------------------------------------------------------------- profiles
@@ -155,10 +140,10 @@
         var i, j, k;
         for (i = 0; i < profiles.length; i++) {
             for (j = 0; j < playlistIds.length; j++) {
-                for (k = 0; k < BASES.length; k++) { Store.del(keyOf(BASES[k], profiles[i].id, playlistIds[j])); }
+                for (k = 0; k < boxes.length; k++) { Store.del(keyOf(boxes[k].base, profiles[i].id, playlistIds[j])); }
             }
         }
-        resumeMem = favMem = watchedMem = null;
+        for (k = 0; k < boxes.length; k++) { boxes[k].mem = null; }
     }
 
     Profiles.all = function () {

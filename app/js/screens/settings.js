@@ -29,94 +29,86 @@
         return ['QPlayTV ' + VERSION].concat(Platform.deviceInfo()).join('<br>');
     }
 
-    // The lines that hold a preference (QP.prefs): OK goes to its next value
-    var PREF_OF = { fmt: 'liveFmt', englive: 'engLive', engvod: 'engVod', autonext: 'autoNext', decor: 'decor', startlive: 'startLive' };
+    // ---------------------------------------------------------------- lines
+    // A line: { id, icon, label, value, act }. Its text is 'set.<id>', its icon <id> unless given. act is what
+    // OK does; a line without act only shows a fact.
+    function line(id, value, act, icon) { return { id: id, icon: icon, label: T('set.' + id), value: value || '', act: act }; }
+
+    // A line that holds a preference (QP.prefs): OK goes to its next value. then: what the change needs at once.
+    function pref(id, key, value, icon, then) {
+        return line(id, value, function () {
+            Prefs.next(key);
+            if (then) { then(); }
+        }, icon);
+    }
+
+    function onOff(key) { return T(Prefs.get(key) ? 'set.on' : 'set.off'); }
+
+    function opens(screen) { return function () { go(screen, {}); }; }
 
     // The settings are sorted in a few sections, listed on the left like the categories of the other
     // screens: every section fits on the screen, nothing is hidden below the last line.
-    function settingsSections() {
-        return [
-            { id: 'general', name: T('set.sec.general'), icon: 'settings' },
-            { id: 'lang', name: T('set.lang'), icon: 'lang' },
-            { id: 'playback', name: T('set.sec.playback'), icon: 'play' },
-            { id: 'tools', name: T('set.sec.tools'), icon: 'diag' },
-            { id: 'about', name: T('set.sec.about'), icon: 'terms' }
-        ];
-    }
-
-    function settingsItems(section) {
-        var a = Api.account, fmt = Prefs.get('liveFmt'), e = expiry(Api.info ? Api.info.exp : undefined), items;
-        if (section === 'playback') {
-            items = [{ id: 'fmt', label: T('set.fmt'), value: fmt === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)' }];
-            if (Prefs.values('engLive').length > 1) { // a choice only where the device has two players
-                items.push({ id: 'englive', label: T('set.englive'), value: T('set.eng.' + Prefs.get('engLive')) },
-                    { id: 'engvod', label: T('set.engvod'), value: T('set.eng.' + Prefs.get('engVod')) });
-            }
-            items.push({ id: 'autonext', label: T('set.autonext'), value: T(Prefs.get('autoNext') ? 'set.on' : 'set.off') });
-            items.push({ id: 'startlive', icon: 'live', label: T('set.startlive'), value: T(Prefs.get('startLive') ? 'set.on' : 'set.off') });
-            return items;
-        }
-        if (section === 'tools') {
+    var SECTIONS = [
+        { id: 'general', name: 'set.sec.general', icon: 'settings', lines: function () {
             return [
-                { id: 'diag', label: T('set.diag'), value: '' },
-                { id: 'history', label: T('set.history'), value: T('set.history.count', Resume.list('vod').length + Resume.list('series').length) }
+                line('playlists', Playlists.label(Api.account), opens('playlists')),
+                line('exp', expiry(Api.info ? Api.info.exp : undefined).text),
+                pref('decor', 'decor', onOff('decor'), 'star', UI.applySeason),
+                line('profiles', QP.profiles.label(QP.profiles.current()), opens('profiles'), 'conn'),
+                line('exit', '', UI.exitApp)
             ];
-        }
-        if (section === 'lang') {
+        } },
+        { id: 'lang', name: 'set.lang', icon: 'lang', lines: function () {
             return QP.i18n.list().map(function (l) {
-                return { id: 'lang', choice: true, icon: 'lang', code: l.code, label: l.name, on: l.code === QP.i18n.get() };
+                return { id: 'lang', choice: true, icon: 'lang', label: l.name, on: l.code === QP.i18n.get(), act: function () {
+                    QP.i18n.set(l.code); // kept for the next starts
+                    UI.clock();
+                } };
             });
-        }
-        if (section === 'about') {
-            items = [{ id: 'terms', label: T('set.terms'), value: '' }];
-            if (Api.info && Api.info.server) { items.push({ id: 'server', icon: 'type', label: T('set.server'), value: Api.info.server }); }
+        } },
+        { id: 'playback', name: 'set.sec.playback', icon: 'play', lines: function () {
+            var items = [pref('fmt', 'liveFmt', Prefs.get('liveFmt') === 'ts' ? 'MPEG-TS' : 'HLS (m3u8)')];
+            if (Prefs.values('engLive').length > 1) { // a choice only where the device has two players
+                items.push(pref('englive', 'engLive', T('set.eng.' + Prefs.get('engLive'))), pref('engvod', 'engVod', T('set.eng.' + Prefs.get('engVod'))));
+            }
+            items.push(pref('autonext', 'autoNext', onOff('autoNext')), pref('startlive', 'startLive', onOff('startLive'), 'live'));
             return items;
-        }
-        return [
-            { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
-            { id: 'exp', label: T('set.exp'), value: e.text },
-            { id: 'decor', icon: 'star', label: T('set.decor'), value: T(Prefs.get('decor') ? 'set.on' : 'set.off') },
-            { id: 'profiles', icon: 'conn', label: T('set.profiles'), value: QP.profiles.label(QP.profiles.current()) },
-            { id: 'exit', label: T('set.exit'), value: '' }
-        ];
+        } },
+        { id: 'tools', name: 'set.sec.tools', icon: 'diag', lines: function () {
+            return [
+                line('diag', '', opens('diag')),
+                line('history', T('set.history.count', Resume.list('vod').length + Resume.list('series').length), function () {
+                    confirmBox(T('set.history.confirm'), function () {
+                        Resume.clear();
+                        settingsRender();
+                    });
+                })
+            ];
+        } },
+        { id: 'about', name: 'set.sec.about', icon: 'terms', lines: function () {
+            var items = [line('terms', '', opens('terms'))];
+            if (Api.info && Api.info.server) { items.push(line('server', Api.info.server, null, 'type')); }
+            return items;
+        } }
+    ];
+
+    function settingsSections() {
+        return SECTIONS.map(function (sec) { return { id: sec.id, name: T(sec.name), icon: sec.icon, lines: sec.lines }; });
     }
 
     // first: the section has just changed, the cursor goes back to its first line
     function settingsRender(first) {
-        var section;
         Header($('st-head'), { icon: 'settings', title: T('tab.settings') });
         ST.cats.setItems(settingsSections(), ST.cats.index);
-        section = ST.cats.current().id;
-        ST.list.setItems(settingsItems(section), first ? 0 : ST.list.index);
+        ST.list.setItems(ST.cats.current().lines(), first ? 0 : ST.list.index);
         // The facts about the device close the "about" section
-        $('sett-info').innerHTML = section === 'about' ? deviceInfo() : '';
+        $('sett-info').innerHTML = ST.cats.current().id === 'about' ? deviceInfo() : '';
     }
 
     function settingsActivate(s) {
-        if (s.id === 'playlists') {
-            go('playlists', {});
-        } else if (s.id === 'profiles') {
-            go('profiles');
-        } else if (s.id === 'lang') {
-            QP.i18n.set(s.code); // kept for the next starts
-            UI.clock();
-            settingsRender();
-        } else if (PREF_OF[s.id]) {
-            Prefs.next(PREF_OF[s.id]);
-            if (s.id === 'decor') { UI.applySeason(); }
-            settingsRender();
-        } else if (s.id === 'diag') {
-            go('diag', {});
-        } else if (s.id === 'terms') {
-            go('terms', {});
-        } else if (s.id === 'history') {
-            confirmBox(T('set.history.confirm'), function () {
-                Resume.clear();
-                settingsRender();
-            });
-        } else if (s.id === 'exit') {
-            UI.exitApp();
-        }
+        if (!s.act) { return; }
+        s.act();
+        if (UI.topScreen() === screens.settings) { settingsRender(); } // the new value; not when the line opened a screen
     }
 
     screens.settings = {

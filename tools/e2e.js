@@ -85,7 +85,7 @@ const T0 = Date.now();
     check('url normalized', (await playlists())[0].url === 'http://localhost:8090');
     check('home shows 4 tiles and the playlist', await page.evaluate(() => document.querySelectorAll('#h-tiles .tile').length) === 4 && /test @ localhost:8090/.test(await txt('#h-info')));
     check('home shows the expiry date with the days left', /20 j restants/.test(await txt('#h-info')) && await page.evaluate(() => !!document.querySelector('#h-info .warn')));
-    check('home shows the version of the server when the server gives one', /Version du serveur 9\.8\.7/.test(await txt('#h-info')));
+    check('version of the server: read when the server gives one, kept for the settings, not on the home screen', await page.evaluate(() => QP.api.info.server === '9.8.7') && !/9\.8\.7/.test(await txt('#h-info')));
     check('home: playlist under the logo, refresh next to the clock', await page.$eval('#h-info', e => e.getBoundingClientRect().top < 260) && await page.$eval('#h-refresh', e => e.getBoundingClientRect().top < 120 && e.getBoundingClientRect().left > 1700));
     check('home shows the time and the day', /^\d\d:\d\d$/.test(await txt('#h-clock')) && /^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi) \d+ \S+$/.test(await txt('#h-date')));
     check('home footer: name, version, licence', /QPlayTV v\d+\.\d+\.\d+(\+[0-9.-]+)? · © \d{4} o0Zz · Licence MIT/.test(await txt('#h-foot')));

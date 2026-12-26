@@ -302,31 +302,63 @@
 
     function plApplySubSize() { $('p-subs').className = 'sub-' + Prefs.get('subSize'); }
 
-    function plMenuOpen() {
-        var tracks = Player.getTracks(), entries = [], i, aspects = Player.getAspects(), SUB_SIZES = Prefs.values('subSize'), fav;
+    // A line of the options: { icon, head, label, on, group, pick }. pick is what OK does; it returns false when
+    // the device refuses. Lines of one group are one choice: the line picked gets the mark, the others lose it.
+    function plFavEntry() {
+        var it = plItem(), e = { head: T('cat.fav') };
+        function show(on) {
+            e.on = on;
+            e.icon = on ? 'fav' : 'favoff';
+            e.label = T(on ? 'detail.fav.on' : 'detail.fav.off');
+        }
+        show(QP.favs.has('live', it.id));
+        e.pick = function () { show(QP.favs.toggle({ kind: 'live', id: it.id, name: it.name, icon: it.icon || '' })); };
+        return e;
+    }
+
+    function plSubEntry(label, index, head) {
+        return { icon: head ? 'subs' : '', head: head || '', label: label, on: PL.subIndex === index, group: 'text', pick: function () {
+            if (!Player.setSubtitle(index)) { return false; }
+            PL.subIndex = index;
+            if (index < 0) { plSubtitle(''); }
+        } };
+    }
+
+    function plMenuEntries() {
+        var tracks = Player.getTracks(), aspects = Player.getAspects(), sizes = Prefs.values('subSize'), entries = [], last = plLastIndex();
         if (PL.live) { // first line: one more OK keeps the channel as a favourite
-            fav = QP.favs.has('live', plItem().id);
-            entries.push({ icon: fav ? 'fav' : 'favoff', head: T('cat.fav'), label: T(fav ? 'detail.fav.on' : 'detail.fav.off'), on: fav, type: 'fav' });
-            if (plLastIndex() >= 0) { entries.push({ icon: 'replay', head: T('p.last'), label: PL.q[plLastIndex()].name, type: 'last' }); }
-        }
-        for (i = 0; i < tracks.audio.length; i++) {
-            entries.push({ icon: 'audio', head: i === 0 ? T('p.audio') : '', label: tracks.audio[i].label, on: tracks.audio[i].current, type: 'audio', index: tracks.audio[i].index });
-        }
-        if (tracks.text.length) {
-            entries.push({ icon: 'subs', head: T('p.subs'), label: T('p.subs.off'), on: PL.subIndex < 0, type: 'text', index: -1 });
-            for (i = 0; i < tracks.text.length; i++) {
-                entries.push({ head: '', label: tracks.text[i].label, on: PL.subIndex === tracks.text[i].index, type: 'text', index: tracks.text[i].index });
+            entries.push(plFavEntry());
+            if (last >= 0) {
+                entries.push({ icon: 'replay', head: T('p.last'), label: PL.q[last].name, pick: function () {
+                    plMenuClose();
+                    plLast();
+                } });
             }
         }
-        for (i = 0; aspects.length > 1 && i < aspects.length; i++) {
-            entries.push({ icon: 'aspect', head: i === 0 ? T('p.aspect') : '', label: T('p.aspect.' + aspects[i]), on: plAspect() === aspects[i], type: 'aspect', index: aspects[i] });
-        }
-        for (i = 0; i < SUB_SIZES.length; i++) {
-            entries.push({ icon: 'subsize', head: i === 0 ? T('p.subsize') : '', label: T('p.subsize.' + SUB_SIZES[i]), on: Prefs.get('subSize') === SUB_SIZES[i], type: 'subsize', index: SUB_SIZES[i] });
-        }
+        tracks.audio.forEach(function (a, i) {
+            entries.push({ icon: 'audio', head: i === 0 ? T('p.audio') : '', label: a.label, on: a.current, group: 'audio', pick: function () { return Player.setAudio(a.index); } });
+        });
+        if (tracks.text.length) { entries.push(plSubEntry(T('p.subs.off'), -1, T('p.subs'))); }
+        tracks.text.forEach(function (t) { entries.push(plSubEntry(t.label, t.index)); });
+        (aspects.length > 1 ? aspects : []).forEach(function (mode, i) {
+            entries.push({ icon: 'aspect', head: i === 0 ? T('p.aspect') : '', label: T('p.aspect.' + mode), on: plAspect() === mode, group: 'aspect', pick: function () {
+                Prefs.set('aspect', mode);
+                return Player.setAspect(mode);
+            } });
+        });
+        sizes.forEach(function (size, i) {
+            entries.push({ icon: 'subsize', head: i === 0 ? T('p.subsize') : '', label: T('p.subsize.' + size), on: Prefs.get('subSize') === size, group: 'subsize', pick: function () {
+                Prefs.set('subSize', size);
+                plApplySubSize();
+            } });
+        });
+        return entries;
+    }
+
+    function plMenuOpen() {
         if (!PL.menuUi) { PL.menuUi = new UI.Menu($('p-menu')); }
-        PL.menu = entries;
-        PL.menuUi.set(T('p.options'), entries, 0);
+        PL.menu = plMenuEntries();
+        PL.menuUi.set(T('p.options'), PL.menu, 0);
         $('p-menu').classList.add('on');
     }
 
@@ -336,44 +368,79 @@
     }
 
     function plMenuKey(k) {
-        var e, i, ok;
+        var e, i;
         if (PL.menuUi.key(k)) { return; }
-        if (k === K.ENTER) {
-            e = PL.menuUi.current();
-            if (e.type === 'last') {
-                plMenuClose();
-                return plLast();
-            }
-            if (e.type === 'fav') {
-                i = plItem();
-                e.on = QP.favs.toggle({ kind: 'live', id: i.id, name: i.name, icon: i.icon || '' });
-                e.icon = e.on ? 'fav' : 'favoff';
-                e.label = T(e.on ? 'detail.fav.on' : 'detail.fav.off');
-                return PL.menuUi.draw();
-            }
-            if (e.type === 'aspect') {
-                Prefs.set('aspect', e.index);
-                ok = Player.setAspect(e.index);
-            } else if (e.type === 'subsize') {
-                Prefs.set('subSize', e.index);
-                plApplySubSize();
-                ok = true;
-            } else {
-                ok = e.type === 'audio' ? Player.setAudio(e.index) : Player.setSubtitle(e.index);
-            }
-            if (!ok) { return toast(T('p.track.refused')); }
-            if (e.type === 'text') {
-                PL.subIndex = e.index;
-                if (e.index < 0) { plSubtitle(''); }
-            }
-            for (i = 0; i < PL.menu.length; i++) {
-                if (PL.menu[i].type === e.type) { PL.menu[i].on = PL.menu[i] === e; }
-            }
-            PL.menuUi.draw();
-        } else if (k === K.BACK || k === K.LEFT) {
-            plMenuClose();
+        if (k === K.BACK || k === K.LEFT) { return plMenuClose(); }
+        if (k !== K.ENTER) { return; }
+        e = PL.menuUi.current();
+        if (e.pick() === false) { return toast(T('p.track.refused')); }
+        if (!PL.menu) { return; } // the line closed the options
+        for (i = 0; e.group && i < PL.menu.length; i++) {
+            if (PL.menu[i].group === e.group) { PL.menu[i].on = PL.menu[i] === e; }
         }
+        PL.menuUi.draw();
     }
+
+    // ---------------------------------------------------------------- keys
+    // What a key does: one table for every content, one for live TV, one for films and episodes.
+    function keys(table) {
+        var map = {}, i, j;
+        for (i = 0; i < table.length; i++) {
+            for (j = 0; j < table[i][0].length; j++) { map[table[i][0][j]] = table[i][1]; }
+        }
+        return map;
+    }
+
+    function plShow() { plShowOsd(); }
+
+    var KEYS_ALL = keys([
+        [[K.BACK, K.STOP], plExit],
+        [[K.INFO, K.TOOLS, K.YELLOW], plMenuOpen]
+    ]);
+
+    var KEYS_LIVE = keys([
+        // Up is channel +, as the CH key of a remote control: the next channel of the list
+        [[K.UP, K.CHUP], function () { plZap(1); }],
+        [[K.DOWN, K.CHDOWN], function () { plZap(-1); }],
+        [[K.LAST], plLast],
+        [[K.ENTER], function () {
+            if (PL.failed) {
+                PL.retries = 0;
+                plStart(0);
+            } else if (plOsdVisible() && PL.ready) {
+                plMenuOpen();
+            } else {
+                plShowOsd();
+            }
+        }]
+    ]);
+
+    var KEYS_VOD = keys([
+        [[K.ENTER, K.PLAYPAUSE], function () {
+            if (PL.failed) {
+                plStart(PL.pos);
+            } else if (PL.ready) {
+                Player.toggle();
+                plShowOsd();
+            }
+        }],
+        [[K.PLAY], function () {
+            Player.play();
+            plShowOsd();
+        }],
+        [[K.PAUSE], function () {
+            Player.pause();
+            plShowOsd();
+        }],
+        [[K.LEFT], function () { plSeek(-10000); }],
+        [[K.RIGHT], function () { plSeek(10000); }],
+        [[K.RW], function () { plSeek(-60000); }],
+        [[K.FF], function () { plSeek(60000); }],
+        [[K.UP], plMenuOpen],
+        [[K.DOWN], plShow],
+        [[K.NEXT], function () { plQueueMove(1); }],
+        [[K.PREV], function () { plQueueMove(-1); }]
+    ]);
 
     screens.player = {
         el: $('s-player'),
@@ -428,69 +495,14 @@
         },
         onShow: function () { Player.restore(); },
         onKey: function (k) {
+            var act;
             if (PL.menu) {
                 plMenuKey(k);
                 return true;
             }
             if (PL.live && PL.num.key(k)) { return true; }
-            if (PL.live && k === K.LAST) {
-                plLast();
-                return true;
-            }
-            if (k === K.BACK || k === K.STOP) {
-                plExit();
-                return true;
-            }
-            if (k === K.INFO || k === K.TOOLS || k === K.YELLOW) {
-                plMenuOpen();
-                return true;
-            }
-
-            if (PL.live) {
-                // Up is channel +, as the CH key of a remote control: the next channel of the list
-                if (k === K.UP || k === K.CHUP) { plZap(1); } else if (k === K.DOWN || k === K.CHDOWN) { plZap(-1); } else if (k === K.ENTER) {
-                    if (PL.failed) {
-                        PL.retries = 0;
-                        plStart(0);
-                    } else if (plOsdVisible() && PL.ready) {
-                        plMenuOpen();
-                    } else {
-                        plShowOsd();
-                    }
-                }
-                return true;
-            }
-
-            if (k === K.ENTER || k === K.PLAYPAUSE) {
-                if (PL.failed) {
-                    plStart(PL.pos);
-                } else if (PL.ready) {
-                    Player.toggle();
-                    plShowOsd();
-                }
-            } else if (k === K.PLAY) {
-                Player.play();
-                plShowOsd();
-            } else if (k === K.PAUSE) {
-                Player.pause();
-                plShowOsd();
-            } else if (k === K.LEFT) {
-                plSeek(-10000);
-            } else if (k === K.RIGHT) {
-                plSeek(10000);
-            } else if (k === K.RW) {
-                plSeek(-60000);
-            } else if (k === K.FF) {
-                plSeek(60000);
-            } else if (k === K.UP) {
-                plMenuOpen();
-            } else if (k === K.DOWN) {
-                plShowOsd();
-            } else if (k === K.NEXT) {
-                plQueueMove(1);
-            } else if (k === K.PREV) {
-                plQueueMove(-1);
-            }
+            act = KEYS_ALL[k] || (PL.live ? KEYS_LIVE : KEYS_VOD)[k];
+            if (act) { act(); }
             return true;
         }
     };
