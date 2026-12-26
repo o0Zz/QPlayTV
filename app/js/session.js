@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Store = QP.store, Resume = QP.resume, Playlists = QP.playlists, T = QP.t, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Store = QP.store, Playlists = QP.playlists, T = QP.t, UI = QP.ui;
 
     var opening = null; // what was active before the attempt in progress
 
@@ -36,10 +36,7 @@
                 playlist.exp = Api.info.exp;
                 Playlists.update(playlist.id, { exp: Api.info.exp });
             }
-            Resume.setScope(playlist.id);
-            QP.favs.setScope(playlist.id);
-            QP.watched.setScope(playlist.id);
-            QP.lastChannel.setScope(playlist.id);
+            QP.userdata.setScope(QP.profiles.current().id, playlist.id);
             Store.set('playlist', playlist.id);
             UI.screens.browse.reset(); // what was kept of the other playlist
             UI.resetTo('home');

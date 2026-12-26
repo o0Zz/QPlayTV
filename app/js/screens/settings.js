@@ -76,6 +76,7 @@
             { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
             { id: 'exp', label: T('set.exp'), value: e.text },
             { id: 'decor', icon: 'star', label: T('set.decor'), value: T(Prefs.get('decor') ? 'set.on' : 'set.off') },
+            { id: 'profiles', icon: 'conn', label: T('set.profiles'), value: QP.profiles.label(QP.profiles.current()) },
             { id: 'exit', label: T('set.exit'), value: '' }
         ];
     }
@@ -94,6 +95,8 @@
     function settingsActivate(s) {
         if (s.id === 'playlists') {
             go('playlists', {});
+        } else if (s.id === 'profiles') {
+            go('profiles');
         } else if (s.id === 'lang') {
             QP.i18n.set(s.code); // kept for the next starts
             UI.clock();

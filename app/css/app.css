@@ -145,6 +145,18 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #pl-list.del .cur .btn.pl-del { background: #f85149; border-color: #fff; color: #fff; }
 #pl-list.focused .cur .btn.pl-del { color: #fff; }
 
+/* ---------- profiles: as the playlists, with a "rename" button before the bin ---------- */
+#pf-list { left: 510px; top: 220px; }
+#pf-list .row-l { right: 340px; }
+.row .btn.pf-ren { position: absolute; right: 96px; top: 50%; margin: -33px 0 0; background: transparent; color: #96969c; }
+#pf-list.c1.focused .cur > div, #pf-list.c2.focused .cur > div { background: #232327; border-color: transparent; color: #ececf0; }
+#pf-list.c1 .cur .btn.pf-ren { background: #2f81f7; border-color: #fff; color: #fff; }
+#pf-list.c2 .cur .btn.pl-del { background: #f85149; border-color: #fff; color: #fff; }
+#pf-list.focused .cur .btn.pl-del, #pf-list.focused .cur .btn.pf-ren { color: #fff; }
+/* the profile in use, on the home screen, left of the clock: only when there are several */
+#h-profile { position: absolute; right: 520px; top: 66px; width: 500px; height: 66px; text-align: right; }
+#h-profile .btn { margin: 0; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ---------- home ---------- */
 #h-logo { position: absolute; left: 92px; top: 60px; width: 477px; height: 130px; }
 /* one colour per section, taken from the logo */

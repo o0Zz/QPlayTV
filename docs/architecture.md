@@ -29,6 +29,11 @@ content sources in [protocol.md](protocol.md).
 - **Start on the last channel** (setting, off by default): the channel last watched in full screen is
   kept per playlist (`qp.last.<playlist id>`, written once its picture is there, never between a key
   and the picture). At start the application goes through the channel list to full screen on it.
+- **Profiles** (`screens/profiles.js`, reached from the settings): one per person who watches, six at
+  most. A profile owns what its user leaves behind: positions, favourites, watched marks, last channel
+  and the taste behind the suggestions. Playlists, language and settings are shared. The application
+  opens on the profile used last; with several profiles the home screen shows a button with its name,
+  left of the clock. With one profile nothing shows and nothing more runs. No code, no hidden content.
 - **Suggestions** (films): a category that lists films of the kind the user watches, best rated first.
   `taste.js` keeps one profile for every playlist: a weight per category name and per genre (film
   started +1, watched to its end +2, favourite +3). The list is worked out when the category is opened,
@@ -65,7 +70,8 @@ app/                    the application, packed as is for both brands
   js/version.js         QP.version, written by tools/set-version.js
   js/defaults.js        built-in playlist (empty by default)
   js/core.js            utilities, storage, journal of the requests, HTTP client
-  js/userdata.js        what the device keeps: playlists, playback positions, favourites, watched marks
+  js/userdata.js        what the device keeps: playlists, profiles, and per profile and playlist the
+                        playback positions, favourites, watched marks, last channel
   js/sources/           one catalogue source per kind of playlist, same interface
     xtream.js           Xtream Codes server (player_api.php)
     m3u.js              M3U link, and the playlist built into the package
@@ -97,6 +103,7 @@ app/                    the application, packed as is for both brands
   js/screens/           one file per screen
     login.js            add a playlist
     playlists.js        the playlists kept on the device
+    profiles.js         the profiles: choose, add, rename, delete
     home.js             the four tiles, what is left to watch
     browse.js           catalogue of a section, channel preview, programme guide
     detail.js           a movie
@@ -169,8 +176,12 @@ This is the first requirement of the project.
 ### Storage
 
 `localStorage`, keys `qp.playlists`, `qp.playlist` (last opened), `qp.lang`, `qp.liveFmt`,
-`qp.resume.<playlist id>`, `qp.fav.<playlist id>`, `qp.watched.<playlist id>` (2000 marks at most), `qp.taste` (one for every playlist), and
-one key per preference of `prefs.js`. Keys of older versions (`oz.*`) are carried over at start-up.
+`qp.resume.<playlist id>`, `qp.fav.<playlist id>`, `qp.watched.<playlist id>` (2000 marks at most),
+`qp.last.<playlist id>`, `qp.taste` (one for every playlist), `qp.profiles` (list, absent with a single
+profile), `qp.profile` (the one in use), and one key per preference of `prefs.js`.
+The first profile has no id and uses the keys above, which are those of the versions without profiles:
+nothing to convert. Another profile (`u2`, `u3`...) puts its id in the key: `qp.resume.u2.<playlist id>`,
+`qp.taste.u2`. `QP.userdata.setScope(profile, playlist)` is the one place that builds these keys. Keys of older versions (`oz.*`) are carried over at start-up.
 Positions, favourites and watched marks are read once and kept in memory (`userdata.js`): a grid asks
 for them at every cell it draws, so they must never cost a read of `localStorage`.
 

@@ -39,6 +39,9 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 - Les écrans ne connaissent que `QP.api` (`app/js/api.js`). Derrière, une source par type de playlist
   (`app/js/sources/xtream.js`, `m3u.js`), même interface : jamais de test du type hors de ces fichiers.
 - Un choix gardé de l'utilisateur se déclare dans `app/js/prefs.js` (`QP.prefs`), pas avec `QP.store`.
+- Ce qu'un utilisateur laisse derrière lui (reprises, favoris, vus, dernière chaîne, goûts) passe par
+  `app/js/userdata.js` ou `taste.js`, rangé par profil et par playlist (`QP.userdata.setScope`). Playlists et
+  réglages sont communs aux profils.
 - Rien de propre à une marque hors de `app/js/platform/` (`tizen.js`, `webos.js`, `android.js`,
   `browser.js`) et de `android/` (coquille Android : WebView + lecteur ExoPlayer, Java).
 

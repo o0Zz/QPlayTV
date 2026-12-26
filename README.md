@@ -33,6 +33,8 @@ QPlayTV asks for nothing: add your Xtream Codes server or your M3U link and watc
 - **It remembers.** What is left to watch waits on the home screen, watched films and episodes get
   a mark, a series goes on at the next episode, and films are suggested from the kind you watch,
   best rated first.
+- **Profiles.** One per person: each has their own history, favourites and suggestions. Playlists
+  and settings are shared.
 - **Several playlists.** Xtream Codes or M3U, switch at start-up, with the end date of each
   subscription in view.
 - **Light.** 420 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,

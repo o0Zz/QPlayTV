@@ -9,7 +9,8 @@
 
     // Row 0: the four sections. Row 1: the small "refresh the catalogue" button next to the clock.
     // Row 2: the films and episodes left in progress, when there are some.
-    var H = { bar: null, cont: null, row: 0, busy: false };
+    // top: on row 1, 0 = the profile in use (shown when there are several), 1 = refresh
+    var H = { bar: null, cont: null, row: 0, top: 1, busy: false };
     var CONT_MAX = 5;
     var TILES = ['live', 'vod', 'series', 'settings'];
 
@@ -35,6 +36,8 @@
 
     function homeDraw() {
         var a = Api.account, info = Api.info, e = expiry(info ? info.exp : undefined), cont = contItems();
+        var many = QP.profiles.all().length > 1;
+        if (!many) { H.top = 1; }
         if (H.row === 2 && !cont.length) { H.row = 0; } // the last one was watched to its end
         H.cont.focused = H.row === 2;
         H.cont.set(cont);
@@ -44,7 +47,8 @@
         $('h-info').innerHTML = Icon('playlists', 30) + U.esc(Playlists.label(a)) + '<span class="sep"></span>' +
             Icon('exp', 28) + '<span class="' + e.cls + '">' + U.esc(H.busy ? T('loading') : e.text) + '</span>' +
             (info && info.server ? '<span class="sep"></span>' + Icon('type', 28) + U.esc(T('set.server') + ' ' + info.server) : '');
-        $('h-refresh').innerHTML = Button({ icon: 'refresh', cls: 'round' }, H.row === 1);
+        $('h-refresh').innerHTML = Button({ icon: 'refresh', cls: 'round' }, H.row === 1 && H.top === 1);
+        $('h-profile').innerHTML = many ? Button({ icon: 'conn', label: QP.profiles.label(QP.profiles.current()) }, H.row === 1 && H.top === 0) : '';
         $('h-foot').innerHTML = U.esc(T('home.foot', VERSION, new Date().getFullYear()));
     }
 
@@ -59,6 +63,7 @@
             toast(message);
         }, function () {
             H.row = 1;
+            H.top = 1;
             homeDraw();
             toast(T('set.refreshed'));
         });
@@ -74,6 +79,7 @@
             H.bar.index = 0;
             H.cont.index = 0;
             H.row = 0;
+            H.top = 1;
             H.busy = false;
             homeDraw();
         },
@@ -98,7 +104,10 @@
                 H.row = H.row === 1 ? 0 : (H.cont.items.length ? 2 : 0);
             } else if ((H.row === 0 && H.bar.key(k)) || (H.row === 2 && H.cont.key(k))) {
                 return true;
+            } else if (H.row === 1 && (k === K.LEFT || k === K.RIGHT)) {
+                H.top = k === K.LEFT ? 0 : 1;
             } else if (k === K.ENTER) {
+                if (H.row === 1 && H.top === 0) { return go('profiles'), true; }
                 if (H.row === 1) { return homeRefresh(), true; }
                 if (H.row === 2) { // straight to the picture, where it stopped
                     r = H.cont.current();

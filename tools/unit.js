@@ -376,6 +376,78 @@ test('suggestions: sixty films at most, and names of object fields do no harm', 
     assert(r.every((f, i) => i === 0 || f.rating <= r[i - 1].rating));
 });
 
+// ---------------------------------------------------------------- profiles
+// What the device holds under a key, undefined when nothing
+const raw = (QP, k) => { const v = QP.store.get(k, undefined); return v === undefined ? undefined : plain(v); };
+
+test('profiles: the first one keeps the keys of the versions without profiles', () => {
+    const QP = load();
+    assert.deepStrictEqual(plain(QP.profiles.all()), [{ id: '', name: '' }]);
+    assert.strictEqual(QP.profiles.current().id, '');
+    QP.userdata.setScope('', 'p1');
+    QP.resume.set({ kind: 'vod', id: 1, t: 40 });
+    QP.favs.toggle({ kind: 'live', id: 2 });
+    QP.watched.add('vod', 3);
+    QP.lastChannel.set({ cat: '*', id: 2 });
+    ['resume.p1', 'fav.p1', 'watched.p1', 'last.p1'].forEach(k => assert.notStrictEqual(raw(QP, k), undefined, k));
+});
+
+test('profiles: a second one starts empty, writes under its own keys, leaves the first intact', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.userdata.setScope('', 'p1');
+    QP.resume.set({ kind: 'vod', id: 1, t: 40 });
+    QP.taste.note({ cat: '1' }, 2);
+    const p = QP.profiles.add('Kids');
+    assert.strictEqual(p.id, 'u2');
+    QP.profiles.use(p.id);
+    assert.strictEqual(QP.profiles.current().name, 'Kids');
+    assert.strictEqual(QP.resume.get('vod', 1), null);
+    assert.strictEqual(QP.taste.empty(), true);
+    QP.resume.set({ kind: 'vod', id: 9, t: 70 });
+    QP.favs.toggle({ kind: 'vod', id: 9 });
+    QP.taste.note({ cat: '2' }, 1);
+    ['resume.u2.p1', 'fav.u2.p1', 'taste.u2'].forEach(k => assert.notStrictEqual(raw(QP, k), undefined, k));
+    QP.profiles.use('');
+    assert.strictEqual(QP.resume.get('vod', 1).t, 40);
+    assert.strictEqual(QP.resume.get('vod', 9), null);
+    assert.strictEqual(QP.favs.has('vod', 9), false);
+    assert.strictEqual(QP.taste.empty(), false);
+});
+
+test('profiles: removing one deletes its keys only; removing a playlist deletes it for every profile', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.store.set('playlists', [{ id: 'p1', type: 'm3u', url: 'http://a/x.m3u' }, { id: 'p2', type: 'm3u', url: 'http://b/x.m3u' }]);
+    const fill = (profile, pl) => { QP.userdata.setScope(profile, pl); QP.resume.set({ kind: 'vod', id: 1, t: 40 }); QP.favs.toggle({ kind: 'vod', id: 1 }); QP.watched.add('vod', 1); QP.lastChannel.set({ cat: '*', id: 1 }); };
+    const a = QP.profiles.add('A'), b = QP.profiles.add('B');
+    assert.deepStrictEqual([a.id, b.id], ['u2', 'u3']);
+    ['', 'u2', 'u3'].forEach(pr => ['p1', 'p2'].forEach(pl => fill(pr, pl)));
+    QP.profiles.use('u2');
+    QP.taste.note({ cat: '1' }, 2);
+    assert.strictEqual(QP.profiles.remove(''), false);
+    assert.strictEqual(QP.profiles.remove('u2'), true);
+    assert.strictEqual(QP.profiles.current().id, ''); // the one in use is gone: back on the first
+    assert.strictEqual(raw(QP, 'profile'), undefined);
+    ['resume.u2.p1', 'fav.u2.p1', 'watched.u2.p2', 'last.u2.p2', 'taste.u2'].forEach(k => assert.strictEqual(raw(QP, k), undefined, k));
+    ['resume.p1', 'fav.p2', 'resume.u3.p1', 'last.u3.p2'].forEach(k => assert.notStrictEqual(raw(QP, k), undefined, k));
+    assert.strictEqual(QP.profiles.add('C').id, 'u2'); // a free id is used again: nothing of the old one is left under it
+    QP.playlists.remove('p2');
+    ['resume.p2', 'fav.u3.p2', 'watched.u3.p2', 'last.p2'].forEach(k => assert.strictEqual(raw(QP, k), undefined, k));
+    ['resume.p1', 'resume.u3.p1'].forEach(k => assert.notStrictEqual(raw(QP, k), undefined, k));
+});
+
+test('profiles: six at most, renamed in place', () => {
+    const QP = load();
+    for (let i = 0; i < 5; i++) { assert.notStrictEqual(QP.profiles.add('P' + i), null); }
+    assert.strictEqual(QP.profiles.add('one too many'), null);
+    assert.strictEqual(QP.profiles.all().length, 6);
+    QP.profiles.rename('u3', 'Renamed');
+    assert.strictEqual(QP.profiles.all()[2].name, 'Renamed');
+    QP.profiles.rename('', 'Me');
+    assert.strictEqual(QP.profiles.label(QP.profiles.all()[0]), 'Me');
+});
+
 // ---------------------------------------------------------------- helpers the sources rely on
 test('helpers: address of a server, texts folded for the search, base64', () => {
     const QP = load(), U = QP.util;

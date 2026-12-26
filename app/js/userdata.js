@@ -1,21 +1,38 @@
-// What the device keeps for the user: the playlists, the playback positions, the favourites and what was watched.
+// What the device keeps for the user: the playlists, the profiles, and for each profile and playlist the
+// playback positions, the favourites, what was watched and the last channel.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
 
     var U = QP.util, Store = QP.store;
 
+    // ---------------------------------------------------------------- scope
+    // What a user leaves behind is kept per profile and per playlist: 'resume.<profile>.<playlist>'. The first
+    // profile has no id, so its keys are the ones of the versions without profiles: 'resume.<playlist>'.
+    var BASES = ['resume', 'fav', 'watched', 'last'];
+    var scope = { profile: '', playlist: '' };
+
+    function keyOf(base, profile, playlist) { return base + (profile ? '.' + profile : '') + (playlist ? '.' + playlist : ''); }
+
+    QP.userdata = {
+        // Called when a playlist opens and when the profile changes
+        setScope: function (profile, playlist) {
+            scope = { profile: profile, playlist: playlist };
+            resumeKey = keyOf('resume', profile, playlist);
+            favKey = keyOf('fav', profile, playlist);
+            watchedKey = keyOf('watched', profile, playlist);
+            lastKey = keyOf('last', profile, playlist);
+            resumeMem = favMem = watchedMem = null;
+            Favs.changes++;
+            if (QP.taste) { QP.taste.setScope(profile); }
+        }
+    };
+
     // ---------------------------------------------------------------- resume positions
     var Resume = QP.resume = {};
     var RESUME_MAX = 100;
     var resumeKey = 'resume';
     var resumeMem = null; // what the device holds, read once: a grid asks for it at every poster it draws
-
-    // One set of positions per playlist: the same id is another title in another playlist
-    Resume.setScope = function (playlistId) {
-        resumeKey = 'resume.' + playlistId;
-        resumeMem = null;
-    };
 
     Resume.all = function () {
         if (!resumeMem) { resumeMem = Store.get(resumeKey, {}); }
@@ -65,11 +82,6 @@
     var favKey = 'fav';
     var favMem = null; // read once, as the positions: the channel list asks for it at every line it draws
 
-    Favs.setScope = function (playlistId) {
-        favKey = 'fav.' + playlistId;
-        favMem = null;
-    };
-
     Favs.all = function () {
         if (!favMem) { favMem = Store.get(favKey, {}); }
         return favMem;
@@ -105,7 +117,6 @@
     // last channel".
     var lastKey = 'last';
     QP.lastChannel = {
-        setScope: function (playlistId) { lastKey = 'last.' + playlistId; },
         get: function () { return Store.get(lastKey, null); },
         set: function (channel) { Store.set(lastKey, channel); }
     };
@@ -116,11 +127,6 @@
     var WATCHED_MAX = 2000;
     var watchedKey = 'watched';
     var watchedMem = null; // read once, as the positions
-
-    Watched.setScope = function (playlistId) {
-        watchedKey = 'watched.' + playlistId;
-        watchedMem = null;
-    };
 
     Watched.all = function () {
         if (!watchedMem) { watchedMem = Store.get(watchedKey, {}); }
@@ -138,6 +144,71 @@
             for (i = 0; i < keys.length - WATCHED_MAX; i++) { delete all[keys[i]]; }
         }
         Store.set(watchedKey, all);
+    };
+
+    // ---------------------------------------------------------------- profiles
+    // One per person who watches: { id, name }. Nothing kept = one profile, without id nor name.
+    var Profiles = QP.profiles = { MAX: 6 };
+
+    // Deletes what these profiles kept for these playlists
+    function forget(profiles, playlistIds) {
+        var i, j, k;
+        for (i = 0; i < profiles.length; i++) {
+            for (j = 0; j < playlistIds.length; j++) {
+                for (k = 0; k < BASES.length; k++) { Store.del(keyOf(BASES[k], profiles[i].id, playlistIds[j])); }
+            }
+        }
+        resumeMem = favMem = watchedMem = null;
+    }
+
+    Profiles.all = function () {
+        var list = Store.get('profiles', null);
+        return list && list.length ? list : [{ id: '', name: '' }];
+    };
+
+    Profiles.current = function () {
+        var list = Profiles.all(), id = Store.get('profile', ''), i;
+        for (i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } }
+        return list[0];
+    };
+
+    Profiles.label = function (p) { return p.name || QP.t('profile.first'); };
+
+    // Returns the new profile, or null when there are already as many as allowed
+    Profiles.add = function (name) {
+        var list = Profiles.all(), used = {}, n = 2, i, p;
+        if (list.length >= Profiles.MAX) { return null; }
+        for (i = 0; i < list.length; i++) { used[list[i].id] = true; }
+        while (used['u' + n]) { n++; }
+        p = { id: 'u' + n, name: name };
+        list.push(p);
+        Store.set('profiles', list);
+        return p;
+    };
+
+    Profiles.rename = function (id, name) {
+        var list = Profiles.all(), i;
+        for (i = 0; i < list.length; i++) { if (list[i].id === id) { list[i].name = name; } }
+        Store.set('profiles', list);
+    };
+
+    // The first profile stays: it holds what was kept before there were profiles
+    Profiles.remove = function (id) {
+        var list = Profiles.all(), out = [], gone = [], playlists = Playlists.all(), ids = [], i;
+        if (!id) { return false; }
+        for (i = 0; i < list.length; i++) { (list[i].id === id ? gone : out).push(list[i]); }
+        for (i = 0; i < playlists.length; i++) { ids.push(playlists[i].id); }
+        Store.set('profiles', out);
+        forget(gone, ids);
+        Store.del('taste.' + id);
+        if (Store.get('profile', '') === id) { Profiles.use(''); }
+        return true;
+    };
+
+    // Makes it the profile in use, for the playlist that is open
+    Profiles.use = function (id) {
+        if (id) { Store.set('profile', id); } else { Store.del('profile'); }
+        QP.userdata.setScope(Profiles.current().id, scope.playlist);
     };
 
     // ---------------------------------------------------------------- playlists
@@ -193,13 +264,7 @@
         var list = Playlists.all(), out = [], i;
         for (i = 0; i < list.length; i++) { if (list[i].id !== id) { out.push(list[i]); } }
         Store.set('playlists', out);
-        Store.del('resume.' + id);
-        Store.del('fav.' + id);
-        Store.del('watched.' + id);
-        Store.del('last.' + id);
-        watchedMem = null;
-        resumeMem = null;
-        favMem = null;
+        forget(Profiles.all(), [id]);
     };
 
     Playlists.label = function (p) {

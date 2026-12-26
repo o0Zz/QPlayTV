@@ -1,5 +1,5 @@
 // QP.taste: what kind of films the user watches, and the films suggested from it.
-// One profile for every playlist: weights per category name and per genre, kept under one key. A film
+// One taste per profile, for every playlist: weights per category name and per genre, kept under one key. A film
 // started, watched to its end or kept as a favourite adds to the weight of its category and genres.
 // Nothing here runs at start nor while a video plays: the suggestions are worked out when the user opens
 // their category, from the list of films already in memory. No request of its own.
@@ -9,10 +9,15 @@
 
     var U = QP.util, Store = QP.store;
 
-    var KEY = 'taste';
+    var KEY = 'taste'; // 'taste.<profile>' for the profiles after the first one
     var MAX = 60; // films suggested at most: ten lines of the grid
 
     var Taste = QP.taste = {};
+
+    Taste.setScope = function (profile) {
+        KEY = 'taste' + (profile ? '.' + profile : '');
+        mem = null;
+    };
     var mem = null; // { c: { category name: weight }, g: { genre: weight } }, read once
 
     function all() {
