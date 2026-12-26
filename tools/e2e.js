@@ -241,7 +241,7 @@ const T0 = Date.now();
     check('paused', await page.$eval('#html-player', v => v.paused));
     await shot('player-vod');
     await key('Enter'); await sleep(300);
-    await page.$eval('#html-player', v => { v.currentTime = Math.min(40, v.duration * 0.5); }); await sleep(1200);
+    await page.$eval('#html-player', v => { v.currentTime = Math.min(40, v.duration * 0.6); }); await sleep(1200);
     await key('Escape'); await sleep(400);
     check('back to detail', await active() === 's-detail');
     const resume = await page.evaluate(() => localStorage.getItem('qp.resume.p1'));
