@@ -56,7 +56,7 @@ Download the package for your TV from the
 |---|---|---|
 | Samsung (Tizen, 2015 and later) | `QPlayTV-<version>-samsung.wgt` | [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) |
 | LG (webOS) | `QPlayTV-<version>-lg.ipk` | [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) |
-| Android TV, Google TV, Fire TV | `QPlayTV-<version>-android.apk` | `adb install`, or a downloader application on the device |
+| Android TV, Google TV, Fire TV | `QPlayTV-<version>-android.apk` | the Downloader application on the device, or `adb install` from a PC |
 
 The two tools are free programs for the PC, made by other people. The PC and the TV must be on the
 same network. Samsung and LG do not let an individual install an application without a free
@@ -109,14 +109,8 @@ Things to know:
 3. On the PC: start webOS Dev Manager, "Add Device", enter the IP address and the passphrase.
    Then Apps, Install, and pick the downloaded `.ipk`.
 
-Things to know:
-
-- **The developer mode session expires.** LG's documentation gives 50 hours. When it runs out,
-  the TV removes the applications installed that way. Renew it before that: "Extend Session
-  Time" in the Developer Mode app, or "Renew session" in webOS Dev Manager. This is the main
-  weakness of the LG route for a TV in someone else's home.
-- Rooted TVs with the Homebrew Channel keep their applications without a session. Rooting
-  depends on the model and firmware, and is outside the scope of this project.
+> **Looking for a developer with an LG TV.** The LG package has never run on a real TV. If you
+> have one and can test it, please open an issue with what you see.
 
 <details>
 <summary>By hand, with LG's command line tools</summary>
@@ -132,18 +126,44 @@ npx -p @webos-tools/cli ares-launch --device tv com.qplaytv.app
 
 ### Known limits on LG
 
-- LG has no equivalent of Samsung's AVPlay for web applications: the video goes through the
-  `<video>` element. What plays depends on the TV. LG lists mkv, mp4 and ts containers, H.264
-  and HEVC, Dolby Digital and AAC for recent models; DTS is often missing.
-- Live channels are asked as HLS (`.m3u8`) by default on LG, because LG documents HLS and does
-  not promise a raw MPEG-TS stream. Change it in Settings, "Live format", if your server prefers TS.
-- Audio track choice: only if the TV lists the tracks. Subtitles: not done.
-- Not verified: whether the TV lets the application call a server on the local network, the Back
-  key on every model, the zapping delay.
+- **The developer mode session lasts 50 hours.** When it runs out, the TV removes the application.
+  Renew it before that: "Extend Session Time" in the Developer Mode app.
+- The video goes through the `<video>` element: what plays depends on the TV. Live channels are
+  asked as HLS (`.m3u8`) by default; change it in Settings, "Live format".
+- Subtitles: not done.
 
 ### Android TV, Google TV and Fire TV
 
-First draft, never run on a device. No account, and the installation does not expire.
+First draft, never run on a device. No account, and the installation does not expire. Two ways:
+with the Downloader application, on the device alone, or with `adb` from a PC.
+
+#### With Downloader (no PC)
+
+1. Install **Downloader** (by AFTVnews) from the Amazon Appstore, or from Google Play on Android TV.
+   Take the one by AFTVnews: copies with a similar name exist.
+2. Allow it to install applications. On a Fire TV: Settings, My Fire TV, About, press OK seven times
+   on the device name; then Settings, My Fire TV, Developer options, "Install unknown apps", turn
+   **Downloader** on. On Android TV: Settings, Apps, Security and restrictions, Unknown sources.
+3. Open Downloader and type the address of the package, or its short code (below). It downloads the
+   file, then offers **Install**.
+
+The address of a release file is long to type with a remote:
+
+```
+https://github.com/o0Zz/QPlayTV/releases/download/v<version>/QPlayTV-<version>-android.apk
+```
+
+Make a short code for it, once per version:
+
+1. On the [latest release](https://github.com/o0Zz/QPlayTV/releases/latest) page, right-click
+   `QPlayTV-<version>-android.apk` and copy the link address.
+2. Paste it in [go.aftvnews.com](https://go.aftvnews.com/), the link shortener of the author of
+   Downloader. It gives a number.
+3. Type that number in Downloader, in place of the address.
+
+Any other link shortener works too: type its short address in Downloader.
+
+#### With adb (from a PC)
 
 1. On a Fire TV stick: Settings, My Fire TV, About, press OK seven times on the device name, then
    in Developer options turn on "ADB debugging".
