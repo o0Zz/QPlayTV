@@ -22,6 +22,11 @@ content sources in [protocol.md](protocol.md).
   its line.
 - **Favourites**: films from their page, channels from the first line of the live options.
 - **Home**: under the tiles, up to five films and episodes left in progress; OK plays from the position.
+- **Suggestions** (films): a category that lists films of the kind the user watches, best rated first.
+  `taste.js` keeps one profile for every playlist: a weight per category name and per genre (film
+  started +1, watched to its end +2, favourite +3). The list is worked out when the category is opened,
+  from the films already in memory: films watched, in progress or without a rating are left out, sixty
+  at most. No request, nothing at start. The category exists once the profile holds something.
 - Pseudo categories: Search, Resume (appears once a position is saved), Favourites (once there is
   one), All.
 - **Player**: pause, seeking (10 s, faster when held), audio tracks, embedded subtitles, automatic
@@ -58,6 +63,7 @@ app/                    the application, packed as is for both brands
     xtream.js           Xtream Codes server (player_api.php)
     m3u.js              M3U link, and the playlist built into the package
   js/api.js             QP.api: the catalogue the screens know; it asks the source of the playlist in use
+  js/taste.js           QP.taste: the kind of films the user watches, and the films suggested from it
   js/lang/              the texts, one file per language (fr, en, es, de, it, pt, nl, pl, tr, ru)
   js/i18n.js            QP.t('key'), QP.i18n: language in use, list of languages
   js/icons.js           QP.icon('name', size), Material Icons font
@@ -155,7 +161,7 @@ This is the first requirement of the project.
 ### Storage
 
 `localStorage`, keys `qp.playlists`, `qp.playlist` (last opened), `qp.lang`, `qp.liveFmt`,
-`qp.resume.<playlist id>`, `qp.fav.<playlist id>`, `qp.watched.<playlist id>` (2000 marks at most), and
+`qp.resume.<playlist id>`, `qp.fav.<playlist id>`, `qp.watched.<playlist id>` (2000 marks at most), `qp.taste` (one for every playlist), and
 one key per preference of `prefs.js`. Keys of older versions (`oz.*`) are carried over at start-up.
 Positions, favourites and watched marks are read once and kept in memory (`userdata.js`): a grid asks
 for them at every cell it draws, so they must never cost a read of `localStorage`.

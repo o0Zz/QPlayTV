@@ -40,7 +40,8 @@
             if (type === 'series') {
                 out.push({ cat: String(s.category_id), id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), plot: s.plot || '', genre: s.genre || '', year: yearOf(s) });
             } else if (type === 'vod') {
-                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), year: yearOf(s), ext: s.container_extension || 'mp4' });
+                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), year: yearOf(s), ext: s.container_extension || 'mp4',
+                    genre: typeof s.genre === 'string' ? s.genre : '' }); // not in Xtream Codes: some servers add it, the suggestions use it
             } else {
                 out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', num: s.num || (i + 1) });
             }

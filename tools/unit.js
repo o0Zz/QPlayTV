@@ -1,4 +1,5 @@
-// Unit tests of the catalogue sources (app/js/sources/xtream.js, m3u.js) and of the helpers they use.
+// Unit tests of the catalogue sources (app/js/sources/xtream.js, m3u.js), of the helpers they use and of the
+// suggestions (app/js/taste.js).
 // No browser, no server: the files run in a bare context and the HTTP client is replaced by canned answers.
 //   node tools/unit.js
 const fs = require('fs');
@@ -16,7 +17,7 @@ function load() {
         localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }, key: i => Object.keys(store)[i] || null, get length() { return Object.keys(store).length; } }
     };
     const ctx = vm.createContext({ window, setTimeout, clearTimeout, XMLHttpRequest: function () {}, escape, decodeURIComponent, encodeURIComponent, console });
-    ['core.js', 'sources/xtream.js', 'sources/m3u.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), ctx, { filename: f }));
+    ['core.js', 'userdata.js', 'sources/xtream.js', 'sources/m3u.js', 'taste.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), ctx, { filename: f }));
     const QP = ctx.QP;
     QP.t = k => '[' + k + ']';
     QP.calls = [];
@@ -103,16 +104,16 @@ test('xtream streams: one shape per section', () => {
     const QP = load(), s = QP.sources.xtream(ACCOUNT);
     QP.serve({
         get_live_streams: [{ stream_id: 11, name: 'One', stream_icon: 'http://i/1.png', category_id: 5, num: 101 }, null, { stream_id: 12, category_id: '5' }],
-        get_vod_streams: [{ stream_id: 21, name: 'Alien (1979)', rating: '8.5', category_id: '1', container_extension: 'mkv' }, { stream_id: 22, name: 'Plain', rating: '', category_id: 1, year: '2011' }, { stream_id: 23, name: 'Old [1955]', rating: 'n/a', releaseDate: '1956-02-01' }],
+        get_vod_streams: [{ stream_id: 21, name: 'Alien (1979)', rating: '8.5', category_id: '1', container_extension: 'mkv' }, { stream_id: 22, name: 'Plain', rating: '', category_id: 1, year: '2011', genre: 'Action, Drama' }, { stream_id: 23, name: 'Old [1955]', rating: 'n/a', releaseDate: '1956-02-01', genre: ['x'] }],
         get_series: [{ series_id: 31, name: 'Show', cover: 'http://i/s.png', rating: 7, plot: 'P', genre: 'G', category_id: 9, release_date: '2020-01-05' }]
     });
     assert.deepStrictEqual(plain(get(cb => s.streams('live', null, cb)).value), [
         { cat: '5', id: 11, name: 'One', icon: 'http://i/1.png', num: 101 },
         { cat: '5', id: 12, name: '', icon: '', num: 3 }]);
     assert.deepStrictEqual(plain(get(cb => s.streams('vod', null, cb)).value), [
-        { cat: '1', id: 21, name: 'Alien (1979)', icon: '', rating: 8.5, year: '1979', ext: 'mkv' },
-        { cat: '1', id: 22, name: 'Plain', icon: '', rating: 0, year: '2011', ext: 'mp4' },
-        { cat: 'undefined', id: 23, name: 'Old [1955]', icon: '', rating: 0, year: '1956', ext: 'mp4' }]);
+        { cat: '1', id: 21, name: 'Alien (1979)', icon: '', rating: 8.5, year: '1979', ext: 'mkv', genre: '' },
+        { cat: '1', id: 22, name: 'Plain', icon: '', rating: 0, year: '2011', ext: 'mp4', genre: 'Action, Drama' },
+        { cat: 'undefined', id: 23, name: 'Old [1955]', icon: '', rating: 0, year: '1956', ext: 'mp4', genre: '' }]);
     assert.deepStrictEqual(plain(get(cb => s.streams('series', null, cb)).value), [
         { cat: '9', id: 31, name: 'Show', icon: 'http://i/s.png', rating: 7, plot: 'P', genre: 'G', year: '2020' }]);
 });
@@ -289,6 +290,90 @@ test('m3u: a show named like an object field does not break the file', () => {
     const shows = plain(get(cb => s.streams('series', null, cb)).value);
     assert.strictEqual(shows.length, 1);
     assert.strictEqual(get(cb => s.seriesInfo(shows[0].id, cb)).value.seasons[0].episodes.length, 2);
+});
+
+// ---------------------------------------------------------------- suggestions
+// A playlist as the screens see it: categories and films, answered at once
+function playlist(QP, cats, films) {
+    QP.api = { source: {}, categories: (type, cb) => cb(null, cats), streams: (type, cat, cb) => cb(null, films) };
+}
+const CATS = [{ id: '1', name: 'Action' }, { id: '2', name: 'Comédie ' }, { id: '3', name: 'Documentaires' }];
+const FILMS = [
+    { id: 1, cat: '1', name: 'A1', rating: 6 }, { id: 2, cat: '1', name: 'A2', rating: 9 }, { id: 3, cat: '1', name: 'A3', rating: 0 },
+    { id: 4, cat: '2', name: 'C1', rating: 7.5 }, { id: 5, cat: '2', name: 'C2', rating: 9 }, { id: 6, cat: '3', name: 'D1', rating: 9.9 },
+    { id: 7, cat: '3', name: 'D2', rating: 8, genre: 'Nature / Espace' }, { id: 8, cat: '1', name: 'A4', rating: 6 }];
+const ids = r => Array.from(r.value, f => f.id);
+
+test('suggestions: nothing before the user watched anything', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    assert.strictEqual(QP.taste.empty(), true);
+    assert.deepStrictEqual(ids(get(cb => QP.taste.suggest(cb))), []);
+});
+
+test('suggestions: films of the liked category, best rated first, unrated left out', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.taste.note({ cat: '1' }, 1);
+    assert.strictEqual(QP.taste.empty(), false);
+    assert.deepStrictEqual(ids(get(cb => QP.taste.suggest(cb))), [2, 1, 8]);
+});
+
+test('suggestions: equal ratings, the kind watched most comes first', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.taste.note({ cat: '1' }, 1);
+    QP.taste.note({ cat: '2' }, 3);
+    assert.deepStrictEqual(ids(get(cb => QP.taste.suggest(cb))), [5, 2, 4, 1, 8]);
+});
+
+test('suggestions: films watched or in progress are left out', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.taste.note({ cat: '1' }, 2);
+    QP.watched.add('vod', 2);
+    QP.resume.set({ kind: 'vod', id: 8, t: 40, d: 100 });
+    assert.deepStrictEqual(ids(get(cb => QP.taste.suggest(cb))), [1]);
+});
+
+test('suggestions: a genre given by the list counts, whatever the category', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.taste.note({ cat: 'none', genre: 'Drame, ESPACE' }, 2);
+    assert.deepStrictEqual(ids(get(cb => QP.taste.suggest(cb))), [7]);
+    assert.deepStrictEqual(plain(JSON.parse(QP.store.get('taste', null) ? JSON.stringify(QP.store.get('taste')) : '{}')), { c: {}, g: { drame: 2, espace: 2 } });
+});
+
+test('suggestions: a favourite removed takes its weight back', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.taste.note({ cat: '2', genre: 'Humour' }, 3);
+    QP.taste.note({ cat: '2', genre: 'Humour' }, -3);
+    assert.strictEqual(QP.taste.empty(), true);
+    QP.taste.note({ cat: '2' }, -3); // never below nothing
+    assert.strictEqual(QP.taste.empty(), true);
+});
+
+test('suggestions: one profile for every playlist, by the name of the category', () => {
+    const QP = load();
+    playlist(QP, CATS, FILMS);
+    QP.taste.note({ cat: '2' }, 2); // "Comédie " in the first playlist
+    playlist(QP, [{ id: 'x9', name: 'COMEDIE' }, { id: 'x1', name: 'Horreur' }], [{ id: 50, cat: 'x9', name: 'Other', rating: 5 }, { id: 51, cat: 'x1', name: 'No', rating: 9 }]);
+    assert.deepStrictEqual(ids(get(cb => QP.taste.suggest(cb))), [50]);
+});
+
+test('suggestions: sixty films at most, and names of object fields do no harm', () => {
+    const QP = load(), many = [];
+    for (let i = 0; i < 200; i++) { many.push({ id: i, cat: 'k', name: 'F' + i, rating: 1 + (i % 9), genre: 'constructor' }); }
+    playlist(QP, [{ id: 'k', name: 'constructor' }, { id: 'p', name: '__proto__' }], many);
+    assert.deepStrictEqual(ids(get(cb => QP.taste.suggest(cb))), []);
+    QP.taste.note({ cat: 'p', genre: '__proto__' }, 2);
+    assert.strictEqual(QP.taste.empty(), true);
+    QP.taste.note({ cat: 'k' }, 1);
+    const r = get(cb => QP.taste.suggest(cb)).value;
+    assert.strictEqual(r.length, 60);
+    assert.strictEqual(r[0].rating, 9);
+    assert(r.every((f, i) => i === 0 || f.rating <= r[i - 1].rating));
 });
 
 // ---------------------------------------------------------------- helpers the sources rely on

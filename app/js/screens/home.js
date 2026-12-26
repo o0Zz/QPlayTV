@@ -102,7 +102,7 @@
                 if (H.row === 1) { return homeRefresh(), true; }
                 if (H.row === 2) { // straight to the picture, where it stopped
                     r = H.cont.current();
-                    return go('player', { queue: [{ kind: r.kind, id: r.id, ext: r.ext, name: r.name, icon: r.icon }], index: 0, startMs: r.t * 1000 }), true;
+                    return go('player', { queue: [{ kind: r.kind, id: r.id, ext: r.ext, name: r.name, icon: r.icon, cat: r.cat, genre: r.genre }], index: 0, startMs: r.t * 1000 }), true;
                 }
                 return (H.bar.current() === 'settings' ? go('settings') : go('browse', { tab: H.bar.current() })), true;
             } else if (k === K.BACK) {

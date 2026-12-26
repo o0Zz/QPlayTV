@@ -96,16 +96,24 @@
         if (text) { PL.subTimer = setTimeout(function () { el.innerHTML = ''; }, durationMs || 3000); }
     }
 
+    // A film counts once for the suggestions when it is started, and once more when it is watched to its end
+    function plTaste(it, weight) {
+        if (it.kind === 'vod' && !QP.watched.has('vod', it.id)) { QP.taste.note(it, weight); }
+    }
+
     function plSave() {
         var it = plItem();
         if (!it || PL.live || !PL.ready) { return; }
         PL.lastSave = PL.pos;
         if (PL.pos < 30000) { return; }
         if (PL.dur && PL.pos > PL.dur * 0.95) { // the credits: watched, nothing to resume
+            plTaste(it, 2);
             QP.watched.add(it.kind, it.id);
             return Resume.remove(it.kind, it.id);
         }
-        Resume.set({ kind: it.kind, id: it.id, ext: it.ext, name: it.sub ? it.name + ' — ' + it.sub : it.name, icon: it.icon || '', t: Math.floor(PL.pos / 1000), d: Math.floor(PL.dur / 1000) });
+        if (!Resume.get(it.kind, it.id)) { plTaste(it, 1); }
+        Resume.set({ kind: it.kind, id: it.id, ext: it.ext, name: it.sub ? it.name + ' — ' + it.sub : it.name, icon: it.icon || '', t: Math.floor(PL.pos / 1000), d: Math.floor(PL.dur / 1000),
+            cat: it.cat, genre: it.genre }); // kind of the film, for the suggestions when it is resumed from another screen
     }
 
     function plReset(startMs, ready) {
@@ -192,6 +200,7 @@
         var it = plItem();
         if (PL.live) { return plRetry(T('p.ended')); }
         Resume.remove(it.kind, it.id);
+        plTaste(it, 2);
         QP.watched.add(it.kind, it.id);
         if (it.kind === 'series' && PL.i < PL.q.length - 1 && Prefs.get('autoNext')) {
             PL.i++;

@@ -14,7 +14,7 @@
     // Number of titles of a category, once known (see loadCounts). Nothing for "Rechercher".
     function catCount(c) {
         var counts = tabMem().counts, n;
-        if (c.id === '@search' || c.id === '@sort') { return ''; }
+        if (c.id === '@search' || c.id === '@sort' || c.id === '@suggest') { return ''; } // suggestions are worked out when the user enters, not for a number
         if (c.id === '@resume') { n = Resume.list(B.tab).length; } else if (c.id === '@fav') { n = QP.favs.list(B.tab).length; } else if (counts) { n = counts[c.id] || 0; }
         return n === undefined ? '' : String(n);
     }
@@ -110,12 +110,13 @@
     }
 
     // Categories the application adds before those of the server. "Reprendre" and "Favoris" exist only
-    // while they hold something.
+    // while they hold something, "Suggestions" once the user watched or kept a film.
     function pseudoCats(tab) {
         var list = [{ id: '@search', name: T('cat.search'), pseudo: true, icon: 'search' }];
         if (tab !== 'live') { list.push({ id: '@sort', name: sortLabel(tab), pseudo: true, icon: 'sort' }); }
         if (tab !== 'live' && Resume.list(tab).length) { list.push({ id: '@resume', name: T('cat.resume'), pseudo: true, icon: 'resume' }); }
         if (QP.favs.list(tab).length) { list.push({ id: '@fav', name: T('cat.fav'), pseudo: true, icon: 'fav' }); }
+        if (tab === 'vod' && !QP.taste.empty()) { list.push({ id: '@suggest', name: T('cat.suggest'), pseudo: true, icon: 'star' }); }
         list.push({ id: '*', name: T('cat.all'), pseudo: true, icon: 'all' });
         return list;
     }
@@ -154,6 +155,15 @@
         }
         if (cat.id === '@fav') {
             return showItems(QP.favs.list(tab), index, T('cat.empty'));
+        }
+        if (cat.id === '@suggest') { // films of the kind the user watches, best rated first: worked out here, on entry
+            itemsGrid().setItems([]);
+            browseMsg(T('loading'));
+            return QP.taste.suggest(function (err, list) {
+                if (token !== B.token) { return; }
+                if (err) { return browseMsg(U.errMsg(err)); }
+                showItems(list, Math.min(index || 0, Math.max(0, list.length - 1)), T('suggest.none'));
+            });
         }
 
         itemsGrid().setItems([]);
@@ -361,6 +371,8 @@
                 loadItems(0);
             } else if (cat && (cat.id === '@resume' || cat.id === '@fav')) {
                 loadItems(Math.min(itemsGrid().index, Math.max(0, (cat.id === '@fav' ? QP.favs : Resume).list(B.tab).length - 1)));
+            } else if (cat && cat.id === '@suggest') { // a film just watched leaves the suggestions
+                loadItems(itemsGrid().index);
             } else {
                 itemsGrid().redraw();
             }

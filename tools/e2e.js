@@ -215,10 +215,20 @@ const T0 = Date.now();
     check('film added to the favourites', /heart on focus/.test(await page.$eval('#d-btns .heart', e => e.className)) && /favoris/i.test(await txt('#d-btns .heart')));
     await key('Escape'); await sleep(300);
     check('favourites category appeared', /Favoris/.test(await txt('#cats')));
-    await key('Enter'); await sleep(400); await key('ArrowRight'); await key('Enter'); await sleep(100);
+    // suggestions: films of the kind the user keeps, best rated first, worked out when the category opens
+    check('suggestions category appeared with the first favourite', /Suggestions/.test(await txt('#cats')) && await page.evaluate(() => JSON.parse(localStorage.getItem('qp.taste')).c['films recents'] === 3));
+    await key('Escape'); await key('ArrowUp', 2); await sleep(900);
+    check('suggestions: films of the liked category, best rated first', /Suggestions/.test(await txt('#cats .cur')) && !/\d/.test(await txt('#cats .cur')) && await page.evaluate(() => {
+        var r = [].map.call(document.querySelectorAll('#grid .po-r'), e => parseFloat(e.innerText.replace(/[^0-9.]/g, '')));
+        return r.length >= 12 && r[0] === 9.4 && r.slice(0, 12).every((x, i) => i === 0 || x <= r[i - 1]);
+    }));
+    await shot('suggested');
+    await key('ArrowUp'); await sleep(900); await key('ArrowRight'); await key('Enter'); await sleep(400); await key('ArrowRight'); await key('Enter'); await sleep(100);
     check('film removed from the favourites', await active() === 's-detail' && !/ on/.test(await page.$eval('#d-btns .heart', e => e.className)));
-    await key('Escape'); await sleep(300);
-    check('favourites category gone', !/Favoris/.test(await txt('#cats')));
+    await key('Escape'); await sleep(900);
+    check('favourites and suggestions categories gone', !/Favoris|Suggestions/.test(await txt('#cats')) && await page.evaluate(() => QP.taste.empty()));
+    await key('Escape'); await key('ArrowDown'); await sleep(900); await key('ArrowRight', 4); await key('ArrowDown', 60, 20); await sleep(300);
+    check('back on the last film of the category', /Films récents/.test(await txt('#cats .cur')) && await page.evaluate(() => /film 238/.test(document.querySelector('#grid .cur .po-t').innerText)));
     await key('Enter'); await sleep(400);
     await shot('detail');
     await key('Enter'); await sleep(2500);
@@ -265,7 +275,7 @@ const T0 = Date.now();
     await key('ArrowUp'); await key('Enter'); await sleep(700); await key('ArrowRight'); await sleep(200);
 
     // search
-    await key('Escape'); check('resume category appeared', /Reprendre/.test(await txt('#cats')) && /Films récents/.test(await txt('#cats .cur'))); await key('ArrowUp', 4); await sleep(500);
+    await key('Escape'); check('resume category appeared', /Reprendre/.test(await txt('#cats')) && /Films récents/.test(await txt('#cats .cur'))); await key('ArrowUp', 5); await sleep(500);
     check('on search category', /Rechercher/.test(await txt('#cats .cur')));
     await key('Enter'); await page.keyboard.type('animé n°1'); await shot('search-prompt'); await key('Enter'); await sleep(900);
     const found = await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length);
@@ -282,6 +292,10 @@ const T0 = Date.now();
     check('film played to its end is kept as watched', await page.evaluate(() => /^vod:\d+$/.test(Object.keys(JSON.parse(localStorage.getItem('qp.watched.p1') || '{}')).join()) && QP.watched.has('vod', Object.keys(QP.watched.all())[0].split(':')[1])));
     await key('Escape'); await sleep(900);
     check('resume category removed', !/Reprendre/.test(await txt('#cats')));
+    check('watched film is not suggested, the others of its category are', await page.evaluate(() => new Promise(done => QP.taste.suggest((err, list) => {
+        var seen = Object.keys(QP.watched.all())[0].split(':')[1];
+        done(!err && list.length > 10 && list.length <= 60 && list.every(f => String(f.id) !== seen && f.rating > 0));
+    }))));
     check('fell back on Tout', /Tout/.test(await txt('#cats .cur')) && await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) > 6);
 
     // empty category

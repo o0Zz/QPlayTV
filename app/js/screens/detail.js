@@ -7,7 +7,7 @@
     var $ = U.byId;
     var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, setImg = UI.setImg, Bar = UI.Bar;
 
-    var D = { item: null, bar: null, ext: '' };
+    var D = { item: null, bar: null, ext: '', genre: '' };
 
     // Buttons: play (or resume and start again), then the favourite heart
     function detailButtons() {
@@ -44,6 +44,7 @@
             D.item = item;
             D.bar.index = 0;
             D.ext = item.ext || 'mp4';
+            D.genre = item.genre || '';
             $('d-title').innerHTML = U.esc(item.name);
             $('d-meta').innerHTML = detailMeta({ rating: item.rating || 0 });
             $('d-plot').innerHTML = '';
@@ -54,6 +55,7 @@
             Api.vodInfo(item.id, function (err, info) {
                 if (err || D.item !== item || topScreen() !== screens.detail) { return; }
                 if (info.ext) { D.ext = info.ext; }
+                if (!D.genre) { D.genre = info.genre || ''; }
                 if (!info.rating) { info.rating = item.rating || 0; }
                 $('d-meta').innerHTML = detailMeta(info);
                 $('d-plot').innerHTML = U.esc(info.plot);
@@ -64,13 +66,14 @@
         },
         resume: function () { detailButtons(); },
         onKey: function (k) {
-            var item = D.item, btn = D.bar.current();
+            var item = D.item, btn = D.bar.current(), on;
             if (D.bar.key(k)) { return true; }
             if (k === K.ENTER && btn.fav) {
-                QP.favs.toggle({ kind: 'vod', id: item.id, name: item.name, icon: item.icon, rating: item.rating || 0, ext: D.ext });
+                on = QP.favs.toggle({ kind: 'vod', id: item.id, name: item.name, icon: item.icon, rating: item.rating || 0, ext: D.ext, cat: item.cat, genre: D.genre });
+                QP.taste.note({ cat: item.cat, genre: D.genre }, on ? 3 : -3);
                 detailButtons();
             } else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
-                go('player', { queue: [{ kind: 'vod', id: item.id, ext: D.ext, name: item.name, icon: item.icon }], index: 0, startMs: (btn.fav ? D.bar.items[0] : btn).start });
+                go('player', { queue: [{ kind: 'vod', id: item.id, ext: D.ext, name: item.name, icon: item.icon, cat: item.cat, genre: D.genre }], index: 0, startMs: (btn.fav ? D.bar.items[0] : btn).start });
             } else if (k === K.BACK) {
                 back();
             }
