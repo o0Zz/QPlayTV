@@ -29,6 +29,9 @@ content sources in [protocol.md](protocol.md).
 - **Start on the last channel** (setting, off by default): the channel last watched in full screen is
   kept per playlist (`qp.last.<playlist id>`, written once its picture is there, never between a key
   and the picture). At start the application goes through the channel list to full screen on it.
+- **Editing a playlist**: "Edit" on its row of the playlists screen opens the add screen (`screens/login.js`)
+  with its fields filled. The type cannot change. The playlist keeps its id, so what the profiles kept for
+  it stays, and it is saved only once the server answers: a wrong address never replaces a good one.
 - **Profiles** (`screens/profiles.js`, reached from the settings): one per person who watches, six at
   most. A profile owns what its user leaves behind: positions, favourites, watched marks, last channel
   and the taste behind the suggestions. Playlists, language and settings are shared. The application
@@ -102,7 +105,7 @@ app/                    the application, packed as is for both brands
   js/session.js         QP.session: opening a playlist
   js/screens/           one file per screen
     login.js            add a playlist
-    playlists.js        the playlists kept on the device
+    playlists.js        the playlists kept on the device: open, add, edit, delete
     profiles.js         the profiles: choose, add, rename, delete
     home.js             the four tiles, what is left to watch
     browse.js           catalogue of a section, channel preview, programme guide

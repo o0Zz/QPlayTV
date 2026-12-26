@@ -18,7 +18,7 @@
         return Row({
             icon: p.id === Profiles.current().id ? 'check' : 'conn',
             label: Profiles.label(p),
-            after: Button({ label: T('profile.rename'), cls: 'pf-ren' }) + (p.id ? Button({ icon: 'delete', cls: 'round pl-del' }) : '')
+            after: Button({ label: T('profile.rename'), cls: 'row-b' }) + (p.id ? Button({ icon: 'delete', cls: 'round pl-del' }) : '')
         });
     }
 

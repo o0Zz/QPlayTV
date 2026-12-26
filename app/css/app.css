@@ -130,6 +130,7 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #fw-host { width: 496px; margin-right: 12px; }
 #fw-port { width: 180px; }
 /* ready-made playlists: under the form, behind a line, so that they read as another way in */
+#s-login.edit #login-free, #s-login.edit #fw-type { display: none; }
 #login-free { margin-top: 30px; padding-top: 22px; border-top: 2px solid #2c2c31; }
 #fl-free { font-size: 26px; color: #96969c; margin-bottom: 18px; }
 #login-note { font-size: 24px; color: #96969c; margin-top: 16px; height: 30px; white-space: nowrap; }
@@ -140,20 +141,23 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #pl-msg { position: absolute; left: 510px; top: 880px; width: 900px; min-height: 40px; color: #f0883e; }
 /* the bin of a playlist: quiet until the cursor is on its row */
 .row .btn.pl-del { position: absolute; right: 12px; top: 50%; margin-top: -33px; background: transparent; }
-/* the bin is the target: the row goes quiet, the bin lights up */
-#pl-list.del.focused .cur > div { background: #232327; border-color: transparent; color: #ececf0; }
+#pl-list .row-l, #pl-list .row-s { right: 340px; }
+/* "edit" or the bin is the target: the row goes quiet, the target lights up */
+#pl-list.edit.focused .cur > div, #pl-list.del.focused .cur > div { background: #232327; border-color: transparent; color: #ececf0; }
+#pl-list.edit .cur .btn.row-b { background: #2f81f7; border-color: #fff; color: #fff; }
 #pl-list.del .cur .btn.pl-del { background: #f85149; border-color: #fff; color: #fff; }
-#pl-list.focused .cur .btn.pl-del { color: #fff; }
+#pl-list.focused .cur .btn.pl-del, #pl-list.focused .cur .btn.row-b { color: #fff; }
 
 /* ---------- profiles: as the playlists, with a "rename" button before the bin ---------- */
 #pf-list { left: 510px; top: 220px; }
 #pf-list .row-l { right: 340px; }
-/* as high as the bin next to it (66px with its border): a button of the usual height is cut by the row */
-.row .btn.pf-ren { position: absolute; right: 96px; top: 50%; margin: -33px 0 0; height: 60px; line-height: 60px; padding: 0 28px; font-size: 28px; background: transparent; color: #96969c; }
+/* the text button of a row ("rename", "edit"), as high as the bin next to it (66px with its border): a
+   button of the usual height is cut by the row */
+.row .btn.row-b { position: absolute; right: 96px; top: 50%; margin: -33px 0 0; height: 60px; line-height: 60px; padding: 0 28px; font-size: 28px; background: transparent; color: #96969c; }
 #pf-list.c1.focused .cur > div, #pf-list.c2.focused .cur > div { background: #232327; border-color: transparent; color: #ececf0; }
-#pf-list.c1 .cur .btn.pf-ren { background: #2f81f7; border-color: #fff; color: #fff; }
+#pf-list.c1 .cur .btn.row-b { background: #2f81f7; border-color: #fff; color: #fff; }
 #pf-list.c2 .cur .btn.pl-del { background: #f85149; border-color: #fff; color: #fff; }
-#pf-list.focused .cur .btn.pl-del, #pf-list.focused .cur .btn.pf-ren { color: #fff; }
+#pf-list.focused .cur .btn.pl-del, #pf-list.focused .cur .btn.row-b { color: #fff; }
 /* the profile in use, on the home screen: a round badge with its initial in the top right corner, its name
    below. Only when there are several: the clock and the refresh button then move left to make room. */
 #h-profile { position: absolute; right: 100px; top: 66px; width: 66px; height: 66px; }

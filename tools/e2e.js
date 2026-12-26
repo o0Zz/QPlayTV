@@ -494,15 +494,23 @@ const T0 = Date.now();
     // delete from the playlists screen
     await key('Enter'); await sleep(300);
     check('playlists screen, current one selected', await active() === 's-playlists' && /test @/.test(await txt('#pl-list .cur')));
-    await key('ArrowRight'); await sleep(100);
-    check('right targets the bin', await page.$eval('#pl-list', e => e.classList.contains('del')));
+    // edit: the fields start with what is kept; a name is given, the playlist is saved once it answers
+    await key('ArrowRight'); await key('Enter'); await sleep(300);
+    check('edit screen starts with what is kept', await active() === 's-login' && /Modifier/.test(await txt('#login-sub')) && await page.evaluate(() => document.getElementById('f-host').value === 'localhost' && document.getElementById('f-port').value === '8090' && document.getElementById('f-user').value === 'test' && document.getElementById('login-free').offsetHeight === 0));
+    await shot('playlist-edit');
+    await key('Enter'); await page.keyboard.type('Maison'); await key('Enter'); await key('ArrowDown', 3); await key('Enter'); await sleep(900);
+    check('edited playlist saved under the same id and opened', await active() === 's-home' && /Maison/.test(await txt('#h-info')) && await page.evaluate(() => { var l = JSON.parse(localStorage.getItem('qp.playlists')); return l.length === 2 && l[0].id === 'p1' && l[0].name === 'Maison' && l[0].user === 'test'; }));
+    await key('ArrowRight', 3); await key('Enter'); await sleep(300); await key('ArrowRight'); await key('Enter'); await sleep(300);
+    check('playlists screen again, on the edited one', await active() === 's-playlists' && /Maison/.test(await txt('#pl-list .cur')));
+    await key('ArrowRight', 2); await sleep(100);
+    check('right twice targets the bin', await page.$eval('#pl-list', e => e.classList.contains('del')));
     await shot('playlists-delete');
     await key('Enter'); await sleep(200);
     check('delete asks first', await page.$eval('#overlay', e => e.className) === 'on');
     await key('Enter'); await sleep(200);
     check('answering no keeps it', (await playlists()).length === 2);
     await key('Enter'); await key('ArrowLeft'); await key('Enter'); await sleep(400);
-    check('deleted: one playlist left, still on the playlists screen', (await playlists()).length === 1 && await active() === 's-playlists' && !/test @/.test(await txt('#pl-list')));
+    check('deleted: one playlist left, still on the playlists screen', (await playlists()).length === 1 && await active() === 's-playlists' && !/Maison/.test(await txt('#pl-list')));
     await key('Escape'); await sleep(200);
     check('no way back into the deleted playlist', await active() === 's-playlists');
     await key('Escape');

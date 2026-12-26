@@ -1,4 +1,4 @@
-// Screen: the playlists kept on the device. Open one, add one, delete one.
+// Screen: the playlists kept on the device. Open one, add one, edit one, delete one.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
@@ -7,7 +7,7 @@
     var $ = U.byId;
     var screens = UI.screens, go = UI.go, back = UI.back, resetTo = UI.resetTo, VGrid = UI.VGrid, Legend = UI.Legend, confirmBox = UI.confirmBox, expiry = UI.expiry, Row = UI.Row, Button = UI.Button, Header = UI.Header;
 
-    // One row per playlist, with two targets: the row opens it, the bin on its right deletes it.
+    // One row per playlist, with three targets: the row opens it, then "edit", then the bin.
     var PLS = { grid: null, busy: false, col: 0 };
 
     function renderPlaylist(p) {
@@ -18,15 +18,17 @@
             icon: p.type === 'm3u' ? 'link' : 'playlists',
             label: Playlists.label(p),
             sub: U.esc(T('pl.' + p.type)) + (e ? ' · <span class="' + e.cls + '">' + U.esc(e.text) + '</span>' : ''),
-            after: Button({ icon: 'delete', cls: 'round pl-del' })
+            after: Button({ label: T('k.edit'), cls: 'row-b' }) + Button({ icon: 'delete', cls: 'round pl-del' })
         });
     }
 
     function plsMsg(text) { $('pl-msg').innerHTML = U.esc(text || ''); }
 
     function plsCol(col) {
+        var list = $('pl-list').classList;
         PLS.col = col;
-        if (col) { $('pl-list').classList.add('del'); } else { $('pl-list').classList.remove('del'); }
+        if (col === 1) { list.add('edit'); } else { list.remove('edit'); }
+        if (col === 2) { list.add('del'); } else { list.remove('del'); }
     }
 
     function plsFill() {
@@ -37,7 +39,7 @@
         PLS.grid.setItems(list.concat([{ add: true }]), idx);
         PLS.grid.setFocused(true);
         Header($('pl-head'), { icon: 'playlists', title: T('pl.choose') });
-        $('pl-hint').innerHTML = Legend([['ok', 'k.open'], ['right', 'k.delete'], ['back', 'k.back']]);
+        $('pl-hint').innerHTML = Legend([['ok', 'k.open'], ['right', 'k.edit'], ['back', 'k.back']]);
     }
 
     function plsDelete(p) {
@@ -80,12 +82,14 @@
                 plsCol(0);
                 PLS.grid.move(0, k === K.UP ? -1 : 1);
             } else if (k === K.RIGHT && p && !p.add) {
-                plsCol(1);
+                plsCol(Math.min(PLS.col + 1, 2));
             } else if (k === K.LEFT) {
-                plsCol(0);
+                plsCol(Math.max(PLS.col - 1, 0));
             } else if (k === K.ENTER && p) {
                 if (p.add) {
                     go('login', {});
+                } else if (PLS.col === 1) {
+                    go('login', { edit: p });
                 } else if (PLS.col) {
                     plsDelete(p);
                 } else {

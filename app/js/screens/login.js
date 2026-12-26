@@ -1,13 +1,16 @@
-// Screen: add a playlist (Xtream Codes account, M3U link, or a ready-made one).
+// Screen: add a playlist (Xtream Codes account, M3U link, or a ready-made one), or edit one that is kept.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
 
     var U = QP.util, Api = QP.api, T = QP.t, K = QP.KEY, UI = QP.ui, Session = QP.session;
     var $ = U.byId;
-    var screens = UI.screens, back = UI.back, Bar = UI.Bar, Field = UI.Field;
+    var screens = UI.screens, back = UI.back, Bar = UI.Bar, Field = UI.Field, Playlists = QP.playlists;
 
-    var LG = { idx: 0, busy: false, type: 'xtream', rows: [], go: null, free: null, f: null };
+    // edit: the playlist being edited, null when one is added
+    var LG = { idx: 0, busy: false, type: 'xtream', rows: [], go: null, free: null, f: null, edit: null };
+    // Editing: the type stays what it is, and no ready-made playlist is offered
+    var LG_EDIT_ROWS = { xtream: ['name', 'server', 'user', 'pass', 'go'], m3u: ['name', 'url', 'go'] };
     var LG_ROWS = { xtream: ['type', 'name', 'server', 'user', 'pass', 'go', 'free'], m3u: ['type', 'name', 'url', 'go', 'free'] };
     var LG_TYPES = ['xtream', 'm3u'];
     // The "server" row holds three fields side by side; LEFT and RIGHT go from one to the next
@@ -36,24 +39,25 @@
 
     function loginTexts() {
         var i;
-        $('login-sub').innerHTML = U.esc(T('add.title'));
+        $('login-sub').innerHTML = U.esc(T(LG.edit ? 'edit.title' : 'add.title'));
         for (i = 0; i < LG_FIELDS.length; i++) { LG.f[LG_FIELDS[i]].setLabel(T(LG_LABELS[LG_FIELDS[i]])); }
         LG.f.type.set(T('pl.' + LG.type));
         LG.f.proto.set(LG.proto + '://');
         LG.f.host.setHint('192.168.1.10');
         LG.f.port.setHint(LG.proto === 'https' ? '443' : '80');
         LG.f.url.setHint('http://192.168.1.10/playlist.m3u');
-        LG.go.set([{ icon: 'add', label: T('add.go') }]);
+        LG.go.set([LG.edit ? { icon: 'check', label: T('edit.go') } : { icon: 'add', label: T('add.go') }]);
         $('fl-free').innerHTML = U.esc(T('add.free'));
         LG.free.set([{ id: 'demo', icon: 'vod', label: T('add.demo') }, { id: 'freetv', icon: 'live', label: T('pl.freetv') }]);
     }
 
     function loginDraw() {
         var i, row, cur;
-        LG.rows = LG_ROWS[LG.type];
+        LG.rows = (LG.edit ? LG_EDIT_ROWS : LG_ROWS)[LG.type];
         LG.idx = Math.min(LG.idx, LG.rows.length - 1);
         for (i = 0; i < LG_TYPES.length; i++) { screens.login.el.classList.remove(LG_TYPES[i]); }
         screens.login.el.classList.add(LG.type);
+        if (LG.edit) { screens.login.el.classList.add('edit'); } else { screens.login.el.classList.remove('edit'); }
         cur = loginField();
         for (i = 0; i < LG_FIELDS.length; i++) { LG.f[LG_FIELDS[i]].setFocused(cur === LG_FIELDS[i]); }
         LG.go.setFocused(LG.rows[LG.idx] === 'go');
@@ -80,16 +84,20 @@
         }
         LG.busy = true;
         loginMsg(T(p.type === 'm3u' ? 'add.loading.m3u' : 'connecting'));
-        Session.open(p, true, function (message) {
+        if (LG.edit) { p.id = LG.edit.id; } // same playlist: what the profiles kept for it stays
+        // An edited playlist is kept only once it answers: a wrong address never replaces a good one
+        Session.open(p, !LG.edit, function (message) {
             LG.busy = false;
             loginMsg(message);
-        }, null, loginMsg);
+        }, LG.edit ? function () {
+            Playlists.update(p.id, { name: p.name, url: p.url, user: p.user, pass: p.pass });
+        } : null, loginMsg);
     }
 
     screens.login = {
         el: $('s-login'),
         enter: function (arg) {
-            var i;
+            var i, p, m;
             loginBuild();
             LG.type = 'xtream';
             LG.idx = 0;
@@ -98,6 +106,21 @@
             LG.proto = 'http';
             LG.busy = false;
             for (i = 0; i < LG_FIELDS.length; i++) { LG.f[LG_FIELDS[i]].set(''); }
+            LG.edit = (arg && arg.edit) || null;
+            if (LG.edit) { // the fields start with what is kept
+                p = LG.edit;
+                LG.type = p.type;
+                LG.f.name.set(p.name || '');
+                LG.f.url.set(p.url);
+                m = /^(https?):\/\/([^\/:]+)(?::(\d+))?/i.exec(p.url);
+                if (m) {
+                    LG.proto = m[1].toLowerCase();
+                    LG.f.host.set(m[2]);
+                    LG.f.port.set(m[3] || '');
+                }
+                LG.f.user.set(p.user || '');
+                LG.f.pass.set(p.pass || '');
+            }
             loginTexts();
             loginMsg(arg && arg.message);
             loginDraw();
