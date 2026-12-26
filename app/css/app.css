@@ -344,3 +344,8 @@ html.tizen-old #av-player { display: block; }
 #overlay.prompt #ov-btns { display: none; }
 #toast { position: absolute; left: 560px; bottom: 60px; width: 800px; padding: 18px 30px; border-radius: 12px; background: rgba(24,24,27,.96); border: 2px solid #36363b; text-align: center; font-size: 28px; display: none; }
 #toast.on { display: block; }
+/* A channel number being typed (js/components/numentry.js) */
+#num { position: absolute; right: 80px; top: 150px; min-width: 200px; max-width: 620px; padding: 14px 34px 18px; border-radius: 16px; background: #121215; background: rgba(14,14,17,.94); border: 3px solid #2f81f7; text-align: right; display: none; }
+#num.on { display: block; }
+.num-n { font-size: 96px; line-height: 104px; font-weight: bold; }
+.num-l { font-size: 28px; line-height: 36px; color: #cfcfd4; }

@@ -89,6 +89,9 @@ jobs:
           cp dist/QPlayTV.wgt "out/QPlayTV-$version-samsung.wgt"
           cp dist/*.ipk "out/QPlayTV-$version-lg.ipk"
           cp android/app/build/outputs/apk/release/app-release.apk "out/QPlayTV-$version-android.apk"
+          # Same file under a name without version: its address in the latest release never changes, so one
+          # short code typed in the Downloader application of a Fire TV serves every version
+          cp android/app/build/outputs/apk/release/app-release.apk "out/QPlayTV-android.apk"
           ls -l out
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

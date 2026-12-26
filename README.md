@@ -25,25 +25,39 @@ QPlayTV asks for nothing: add your Xtream Codes server or your M3U link and watc
 
 - **Zap fast.** Browse the channel list with a live preview of the channel under the cursor.
   Press OK for full screen, Back to return to the list: the stream is never reopened.
+- **Zap your way.** Up and down, the channel number on the digits of the remote, 0 for the channel
+  before, favourite channels in their own list, and the application can open straight on the last
+  channel.
 - **Everything in one place.** Live TV with the programme guide, films and series with posters,
   ratings and synopsis, search, and resume where you stopped.
+- **It remembers.** What is left to watch waits on the home screen, watched films and episodes get
+  a mark, a series goes on at the next episode, and films are suggested from the kind you watch,
+  best rated first.
 - **Several playlists.** Xtream Codes or M3U, switch at start-up, with the end date of each
   subscription in view.
-- **Light.** 160 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,
+- **Light.** 420 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,
   no third-party server: the TV talks to your server only.
 - **Yours.** No account to create in the application. Ten languages: French, English, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Russian.
 
 ## Screenshots
 
-| Live TV with preview and guide | Films |
+| Live TV with preview and guide | Full screen: programme on air, next one |
 |---|---|
-| ![Live TV](docs/screenshots/live.jpg) | ![Films](docs/screenshots/films.jpg) |
+| ![Live TV](docs/screenshots/live.jpg) | ![Full screen](docs/screenshots/player.jpg) |
 
-| Series | Playlists |
+| Films: watched marks, positions | Suggested: the kind you watch, best rated first |
 |---|---|
-| ![Series](docs/screenshots/series.jpg) | ![Playlists](docs/screenshots/playlists.jpg) |
+| ![Films](docs/screenshots/films.jpg) | ![Suggested](docs/screenshots/suggested.jpg) |
 
-Screenshots show the demo data of the test server.
+| A film | A series |
+|---|---|
+| ![Film](docs/screenshots/film.jpg) | ![Series](docs/screenshots/series.jpg) |
+
+| Settings | Playlists |
+|---|---|
+| ![Settings](docs/screenshots/settings.jpg) | ![Playlists](docs/screenshots/playlists.jpg) |
+
+Screenshots show the demo data of the test server. They are made by `node tools/shots.js`.
 
 QPlayTV is a player. It comes with no channels and no content: you bring your own server or playlist.
 
@@ -147,21 +161,20 @@ with the Downloader application, on the device alone, or with `adb` from a PC.
 3. Open Downloader and type the address of the package, or its short code (below). It downloads the
    file, then offers **Install**.
 
-The address of a release file is long to type with a remote:
+The address of the package is long to type with a remote. It is the same for every version:
 
 ```
-https://github.com/o0Zz/QPlayTV/releases/download/v<version>/QPlayTV-<version>-android.apk
+https://github.com/o0Zz/QPlayTV/releases/latest/download/QPlayTV-android.apk
 ```
 
-Make a short code for it, once per version:
+Make a short code for it, once:
 
-1. On the [latest release](https://github.com/o0Zz/QPlayTV/releases/latest) page, right-click
-   `QPlayTV-<version>-android.apk` and copy the link address.
-2. Paste it in [go.aftvnews.com](https://go.aftvnews.com/), the link shortener of the author of
-   Downloader. It gives a number.
-3. Type that number in Downloader, in place of the address.
+1. Paste that address in [go.aftvnews.com](https://go.aftvnews.com/), the link shortener of the author
+   of Downloader. It gives a number.
+2. Type that number in Downloader, in place of the address.
 
-Any other link shortener works too: type its short address in Downloader.
+The same number gives the newest version each time. Any other link shortener works too: type its short
+address in Downloader.
 
 #### With adb (from a PC)
 

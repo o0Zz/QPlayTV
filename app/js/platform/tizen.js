@@ -116,7 +116,7 @@
     // Keys the TV only sends to an application that asked for them
     var REGISTERED = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaRewind', 'MediaFastForward',
         'MediaTrackPrevious', 'MediaTrackNext', 'ChannelUp', 'ChannelDown', 'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow',
-        'ColorF3Blue', 'Info', 'Tools'];
+        'ColorF3Blue', 'Info', 'Tools', 'PreviousChannel', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
     var Tizen = QP.inherit(QP.Platform, {
         name: 'tizen',
@@ -125,7 +125,7 @@
             10009: 'BACK', 10252: 'PLAYPAUSE', 415: 'PLAY', 19: 'PAUSE', 413: 'STOP', 412: 'RW', 417: 'FF',
             427: 'CHUP', 428: 'CHDOWN', 10232: 'PREV', 10233: 'NEXT',
             403: 'RED', 404: 'GREEN', 405: 'YELLOW', 406: 'BLUE', 457: 'INFO', 10135: 'TOOLS',
-            65376: 'IME_DONE', 65385: 'IME_CANCEL'
+            10190: 'LAST', 65376: 'IME_DONE', 65385: 'IME_CANCEL'
         },
 
         init: function () {

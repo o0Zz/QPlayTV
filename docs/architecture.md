@@ -22,6 +22,13 @@ content sources in [protocol.md](protocol.md).
   its line.
 - **Favourites**: films from their page, channels from the first line of the live options.
 - **Home**: under the tiles, up to five films and episodes left in progress; OK plays from the position.
+- **Channel number**: digits typed in the channel list or in full screen go to that channel of the list
+  (`components/numentry.js`): taken after 1.5 s, at once with OK, or as soon as the number is as long as
+  the last one of the list. In full screen, `0` alone or the previous-channel key of the remote swaps with
+  the channel watched before; the live options offer it too.
+- **Start on the last channel** (setting, off by default): the channel last watched in full screen is
+  kept per playlist (`qp.last.<playlist id>`, written once its picture is there, never between a key
+  and the picture). At start the application goes through the channel list to full screen on it.
 - **Suggestions** (films): a category that lists films of the kind the user watches, best rated first.
   `taste.js` keeps one profile for every playlist: a weight per category name and per genre (film
   started +1, watched to its end +2, favourite +3). The list is worked out when the category is opened,
@@ -104,6 +111,7 @@ tools/
   mock-server.js        fake Xtream server, also serves app/
   e2e.js                end to end test in headless Chrome, with a fake Samsung and a fake LG
   unit.js               unit tests of the sources (xtream.js, m3u.js): canned answers, no browser, no server
+  shots.js              makes the screenshots of the README (docs/screenshots) from the demo data
   es5.js                checks that app/js is valid ES5
   set-version.js        writes the version everywhere
   make-logo.js, make-bg.js, make-font.sh    redraw the artwork
@@ -204,7 +212,7 @@ builds both packages and publishes a release.
 ## Ideas not done
 
 - A remote loader, so that fixes do not need a new install (see [samsung.md](samsung.md)).
-- Channel number on the numeric pad, last channel watched, favourite series.
+- Favourite series.
 - Entering the playlist from a phone with a QR code, without an external web site. A TV web
   application cannot open a port: it needs either a device service or a small page hosted on the
   local network that the TV polls.

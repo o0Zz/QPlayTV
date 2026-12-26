@@ -84,7 +84,7 @@
         if (list.length > 1) { return go('playlists', {}); }  // several: which one?
 
         $('boot-msg').innerHTML = U.esc(T(list[0].type === 'm3u' ? 'add.loading.m3u' : 'connecting'));
-        Session.open(list[0], false, function (message) { go('playlists', { message: message }); });
+        Session.open(list[0], false, function (message) { go('playlists', { message: message }); }, UI.screens.browse.startLast);
     }
 
     if (document.readyState === 'loading') {

@@ -146,6 +146,7 @@
         Player.setCallbacks(plCallbacks(0));
         Player.setRect(null);
         plApplyAspect();
+        plRemember();
     }
 
     function plCallbacks(startMs) {
@@ -154,6 +155,7 @@
             onReady: function () {
                 PL.ready = true;
                 PL.retries = 0;
+                plRemember();
                 PL.dur = Player.getDuration();
                 plApplyAspect();
                 plMsg('');
@@ -235,10 +237,41 @@
         }, 700);
     }
 
+    // The channel on screen and the one before it, kept between two visits of the full screen
+    function plTrack() {
+        var id = plItem().id;
+        if (PL.curId !== undefined && PL.curId !== id) { PL.lastId = PL.curId; }
+        PL.curId = id;
+    }
+
+    // Place in the list of the channel watched before this one, -1 when it is not in this list
+    function plLastIndex() {
+        var i;
+        for (i = 0; PL.lastId !== undefined && i < PL.q.length; i++) { if (PL.q[i].id === PL.lastId) { return i; } }
+        return -1;
+    }
+
+    function plLast() { plGoto(plLastIndex()); }
+
+    // Kept for "start on the last channel". Called once the picture is there: nothing is written between a
+    // key and the picture.
+    function plRemember() {
+        var it = plItem();
+        if (!PL.live || PL.cat === undefined || PL.kept === it.id) { return; }
+        PL.kept = it.id;
+        QP.lastChannel.set({ cat: PL.cat, id: it.id });
+    }
+
     function plZap(d) {
         var n = PL.q.length;
-        if (n < 2) { return; }
-        PL.i = (PL.i + d + n) % n;
+        if (n > 1) { plGoto((PL.i + d + n) % n); }
+    }
+
+    // Another channel of the list, by its place: zapping, a number typed, the channel before
+    function plGoto(index) {
+        if (index < 0 || index >= PL.q.length || index === PL.i) { return; }
+        PL.i = index;
+        plTrack();
         PL.retries = 0;
         PL.streaming = false;
         Player.stop();
@@ -274,6 +307,7 @@
         if (PL.live) { // first line: one more OK keeps the channel as a favourite
             fav = QP.favs.has('live', plItem().id);
             entries.push({ icon: fav ? 'fav' : 'favoff', head: T('cat.fav'), label: T(fav ? 'detail.fav.on' : 'detail.fav.off'), on: fav, type: 'fav' });
+            if (plLastIndex() >= 0) { entries.push({ icon: 'replay', head: T('p.last'), label: PL.q[plLastIndex()].name, type: 'last' }); }
         }
         for (i = 0; i < tracks.audio.length; i++) {
             entries.push({ icon: 'audio', head: i === 0 ? T('p.audio') : '', label: tracks.audio[i].label, on: tracks.audio[i].current, type: 'audio', index: tracks.audio[i].index });
@@ -306,6 +340,10 @@
         if (PL.menuUi.key(k)) { return; }
         if (k === K.ENTER) {
             e = PL.menuUi.current();
+            if (e.type === 'last') {
+                plMenuClose();
+                return plLast();
+            }
             if (e.type === 'fav') {
                 i = plItem();
                 e.on = QP.favs.toggle({ kind: 'live', id: i.id, name: i.name, icon: i.icon || '' });
@@ -344,6 +382,16 @@
             PL.q = arg.queue;
             PL.i = arg.index || 0;
             PL.live = plItem().kind === 'live';
+            PL.cat = arg.cat;
+            if (PL.live) { plTrack(); }
+            if (!PL.num) { // a number typed on the remote: that channel of the list; 0 alone: the channel before
+                PL.num = new UI.NumEntry({
+                    max: function () { return PL.q.length; },
+                    label: function (n) { return PL.q[n - 1].name; },
+                    onDone: function (n) { plGoto(n - 1); },
+                    onZero: plLast
+                });
+            }
             PL.retries = 0;
             PL.seekCount = 0;
             document.documentElement.classList.add('playing');
@@ -359,6 +407,7 @@
             clearTimeout(PL.zapTimer);
             clearTimeout(PL.subTimer);
             clearTimeout(PL.epgTimer);
+            PL.num.cancel();
             plMenuClose();
             plMsg('');
             $('p-subs').innerHTML = '';
@@ -381,6 +430,11 @@
         onKey: function (k) {
             if (PL.menu) {
                 plMenuKey(k);
+                return true;
+            }
+            if (PL.live && PL.num.key(k)) { return true; }
+            if (PL.live && k === K.LAST) {
+                plLast();
                 return true;
             }
             if (k === K.BACK || k === K.STOP) {

@@ -148,6 +148,27 @@ const T0 = Date.now();
     check('moving in the list switches the preview', /^23/.test((await txt('#list .cur')).trim()) && v.src !== zapSrc && v.w === 600 && v.t > 0);
     await shot('live-preview');
 
+    // channel number typed with the digits, and the channel before
+    const title = () => txt('#p-title');
+    await key('Enter'); await sleep(800);
+    await page.keyboard.press('5'); await sleep(150);
+    check('a digit shows the number and the name of the channel', await page.evaluate(() => document.getElementById('num').className === 'on' && /^5\s+TNT 5$/.test(document.getElementById('num').innerText.trim())) && /TNT 23/.test(await title()));
+    await shot('player-number');
+    await sleep(2300);
+    check('after a pause the channel of that number plays', /TNT 5$/.test((await title()).trim()) && await page.evaluate(() => document.getElementById('num').className === '') && /\/live\//.test((await vid()).src));
+    await page.keyboard.press('1'); await page.keyboard.press('2'); await sleep(1200);
+    check('two digits are taken at once', /TNT 12/.test(await title()));
+    await page.keyboard.press('0'); await sleep(1200);
+    check('0 alone goes back to the channel before', /TNT 5$/.test((await title()).trim()));
+    await page.keyboard.press('l'); await sleep(1200);
+    check('the last-channel key swaps again', /TNT 12/.test(await title()));
+    await key('Enter'); await sleep(300); for (let i = 0; i < 3 && !(await page.$eval('#p-menu', e => e.classList.contains('on'))); i++) { await key('Enter'); await sleep(300); }
+    check('options offer the channel before', /TNT 5/.test(await txt('#p-menu')) && /cha[iî]ne pr[eé]c[eé]dente/i.test(await txt('#p-menu')));
+    await key('Escape'); await key('Escape'); await sleep(400);
+    check('list follows the number typed in full screen', /^12/.test((await txt('#list .cur')).trim()));
+    await page.keyboard.press('2'); await page.keyboard.press('3'); await sleep(1500);
+    check('a number typed in the list moves the cursor', /^23/.test((await txt('#list .cur')).trim()) && await page.evaluate(() => localStorage.getItem('qp.last.p1')) !== null);
+
     // favourite channel: kept from the options of the full screen, its own category in the list
     const fav = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qp.fav.p1') || '{}')).join());
     const menuOn = () => page.$eval('#p-menu', e => e.classList.contains('on'));
@@ -353,6 +374,14 @@ const T0 = Date.now();
     await shot('confirm');
     await key('Escape');
 
+    // start on the last channel: asked in the settings, the application opens in full screen on it
+    await page.evaluate(() => QP.prefs.set('startLive', true));
+    await page.reload({ waitUntil: 'networkidle0' }); await sleep(2500);
+    check('start on the last channel', await active() === 's-player' && /TNT 23/.test(await txt('#p-title')) && await page.evaluate(() => JSON.parse(localStorage.getItem('qp.last.p1')).id === 23));
+    await page.evaluate(() => QP.prefs.set('startLive', false));
+    await key('Escape'); await sleep(400);
+    check('back from it: the list, on that channel', await active() === 's-browse' && /TNT 23/.test(await txt('#list .cur')));
+
     // restart with one playlist: straight to home, settings kept
     await page.reload({ waitUntil: 'networkidle0' }); await sleep(600);
     check('one playlist: home after restart, language kept', await active() === 's-home' && /Movies/.test(await txt('#h-tiles')));
@@ -419,6 +448,9 @@ const T0 = Date.now();
     check('automatic next episode turned off', /automatique/.test(await txt('#sett .cur')) && /Non/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.autoNext')) === 'false');
     await key('Enter'); await sleep(150);
     check('automatic next episode back on', /Oui/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.autoNext')) === 'true');
+    await key('ArrowDown'); await key('Enter'); await sleep(150);
+    check('start on the last channel: off by default, switched on', /dernière chaîne/.test(await txt('#sett .cur')) && /Oui/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.startLive')) === 'true');
+    await key('Enter'); await key('ArrowUp'); await sleep(100);
     await key('ArrowLeft'); await key('ArrowDown'); await key('ArrowRight'); await key('Enter'); await sleep(1500);
     await shot('diag');
     check('connection test: 7 steps, all OK', await active() === 's-diag' && await page.evaluate(() => document.querySelectorAll('#dg-steps .dg-row.ok').length) === 7 && /Films/.test(await txt('#dg-steps')));
@@ -507,7 +539,7 @@ const T0 = Date.now();
         window.webapis = { avplay: { open: log('open'), setDisplayRect: log('rect'), setDisplayMethod: log('method'), setListener: log('listener'), setSilentSubtitle: log('silent'),
             prepareAsync: function (ok) { window.__av.push('prepare'); setTimeout(ok, 10); }, play: log('play'), pause: log('pause'), stop: log('stop'), close: log('close'), getDuration: function () { return 5000; } } };
     });
-    check('Samsung detected, its keys registered', await tv.evaluate(() => QP.platforms.current().name === 'tizen' && window.__keys.length === 16 && /tizen/.test(document.documentElement.className)));
+    check('Samsung detected, its keys registered', await tv.evaluate(() => QP.platforms.current().name === 'tizen' && window.__keys.length === 27 && /tizen/.test(document.documentElement.className)));
     check('recent Samsung: the plug-in object is not displayed', await tv.evaluate(() => document.getElementById('av-player').offsetWidth === 0));
     check('Samsung keys: BACK, CH+, play/pause', await map(tv, 10009) === 'BACK' && await map(tv, 427) === 'CHUP' && await map(tv, 10252) === 'PLAYPAUSE' && await map(tv, 38) === 'UP');
     check('Samsung offers two players, HTML5 on request, native by default', await tv.evaluate(() => {

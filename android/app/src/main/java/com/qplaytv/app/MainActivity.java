@@ -210,6 +210,7 @@ public class MainActivity extends Activity implements Player.Listener {
             case KeyEvent.KEYCODE_MEDIA_NEXT: return "NEXT";
             case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_PAGE_UP: return "CHUP";
             case KeyEvent.KEYCODE_CHANNEL_DOWN: case KeyEvent.KEYCODE_PAGE_DOWN: return "CHDOWN";
+            case KeyEvent.KEYCODE_LAST_CHANNEL: return "LAST";
             case KeyEvent.KEYCODE_MENU: return "TOOLS";
             case KeyEvent.KEYCODE_INFO: return "INFO";
             case KeyEvent.KEYCODE_PROG_RED: return "RED";

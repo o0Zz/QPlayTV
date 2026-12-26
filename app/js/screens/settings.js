@@ -30,7 +30,7 @@
     }
 
     // The lines that hold a preference (QP.prefs): OK goes to its next value
-    var PREF_OF = { fmt: 'liveFmt', englive: 'engLive', engvod: 'engVod', autonext: 'autoNext', decor: 'decor' };
+    var PREF_OF = { fmt: 'liveFmt', englive: 'engLive', engvod: 'engVod', autonext: 'autoNext', decor: 'decor', startlive: 'startLive' };
 
     // The settings are sorted in a few sections, listed on the left like the categories of the other
     // screens: every section fits on the screen, nothing is hidden below the last line.
@@ -53,6 +53,7 @@
                     { id: 'engvod', label: T('set.engvod'), value: T('set.eng.' + Prefs.get('engVod')) });
             }
             items.push({ id: 'autonext', label: T('set.autonext'), value: T(Prefs.get('autoNext') ? 'set.on' : 'set.off') });
+            items.push({ id: 'startlive', icon: 'live', label: T('set.startlive'), value: T(Prefs.get('startLive') ? 'set.on' : 'set.off') });
             return items;
         }
         if (section === 'tools') {

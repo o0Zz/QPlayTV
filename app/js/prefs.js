@@ -17,6 +17,7 @@
         engLive: { values: function () { return platform().engines(); } },                      // player for live TV
         engVod: { values: function () { return platform().engines(); } },                       // player for movies and series
         autoNext: { values: [true, false] },                                                    // next episode by itself
+        startLive: { values: [false, true] },                                                   // open on the last channel at start
         decor: { values: [true, false] },                                                       // decorated background of the season
         aspect: { def: 'fit' },                                                                 // shape of the picture
         subSize: { values: ['s', 'm', 'l', 'xl'], def: 'm' },                                   // size of the subtitles

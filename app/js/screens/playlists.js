@@ -91,10 +91,11 @@
                 } else {
                     PLS.busy = true;
                     plsMsg(T(p.type === 'm3u' ? 'add.loading.m3u' : 'connecting'));
+                    // Chosen at the start of the application: the last channel opens, if the user asked for it
                     Session.open(p, false, function (message) {
                         PLS.busy = false;
                         plsMsg(message);
-                    });
+                    }, UI.depth() === 1 ? screens.browse.startLast : null);
                 }
             } else if (k === K.BACK) {
                 if (UI.depth() > 1) { back(); } else { UI.askExit(); }

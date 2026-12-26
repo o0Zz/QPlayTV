@@ -39,6 +39,7 @@
             Resume.setScope(playlist.id);
             QP.favs.setScope(playlist.id);
             QP.watched.setScope(playlist.id);
+            QP.lastChannel.setScope(playlist.id);
             Store.set('playlist', playlist.id);
             UI.screens.browse.reset(); // what was kept of the other playlist
             UI.resetTo('home');

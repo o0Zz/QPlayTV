@@ -100,6 +100,16 @@
         return out;
     };
 
+    // ---------------------------------------------------------------- last channel
+    // The channel last watched in full screen, per playlist: { cat: id of its category, id }. For "start on the
+    // last channel".
+    var lastKey = 'last';
+    QP.lastChannel = {
+        setScope: function (playlistId) { lastKey = 'last.' + playlistId; },
+        get: function () { return Store.get(lastKey, null); },
+        set: function (channel) { Store.set(lastKey, channel); }
+    };
+
     // ---------------------------------------------------------------- watched
     // Films and episodes played to their end, per playlist: 'kind:id' -> time of the mark. Lists show a check.
     var Watched = QP.watched = {};
@@ -186,6 +196,7 @@
         Store.del('resume.' + id);
         Store.del('fav.' + id);
         Store.del('watched.' + id);
+        Store.del('last.' + id);
         watchedMem = null;
         resumeMem = null;
         favMem = null;

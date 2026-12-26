@@ -9,7 +9,8 @@
     var $ = U.byId;
     var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, promptBox = UI.promptBox, imgTag = UI.imgTag, resumeBar = UI.resumeBar, Row = UI.Row, Header = UI.Header;
 
-    var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null };
+    var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null,
+        num: null, pending: null }; // pending: { cat, id }, the channel to open as soon as the lists are there
 
     // Number of titles of a category, once known (see loadCounts). Nothing for "Rechercher".
     function catCount(c) {
@@ -53,6 +54,16 @@
         B.cats = new VGrid($('cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderCat });
         B.grid = new VGrid($('grid'), { cols: 6, cw: 235, ch: 400, h: 930, render: renderPoster });
         B.list = new VGrid($('list'), { cols: 1, cw: 790, ch: 78, h: 936, render: renderChannel });
+        // A number typed on the remote: the cursor goes to that channel of the list
+        B.num = new UI.NumEntry({
+            max: function () { return B.list.items.length; },
+            label: function (n) { return B.list.items[n - 1].name; },
+            onDone: function (n) {
+                B.list.index = n - 1;
+                B.list.update();
+                setZone('items');
+            }
+        });
     }
 
     function tabMem() {
@@ -96,13 +107,17 @@
         itemsGrid().setItems([]);
         browseMsg(T('loading'));
         Api.categories(tab, function (err, cats) {
-            var list;
+            var list, i;
             if (token !== B.token) { return; }
             if (err) { return browseMsg(U.errMsg(err)); }
             list = pseudoCats(tab);
             mem.firstReal = list.length;
             list = list.concat(cats);
             if (mem.cat < 0 || mem.cat >= list.length) { mem.cat = cats.length ? mem.firstReal : mem.firstReal - 1; }
+            if (B.pending) { // the category of the channel to open; gone since: every channel
+                for (i = 0, mem.cat = mem.firstReal - 1; i < list.length; i++) { if (list[i].id === B.pending.cat) { mem.cat = i; } }
+                mem.item = 0;
+            }
             B.cats.setItems(list, mem.cat);
             loadItems(mem.item);
             loadCounts();
@@ -135,10 +150,20 @@
     }
 
     function showItems(items, index, emptyText) {
+        var p = B.pending, i;
         itemsGrid().setItems(items, index || 0);
         browseMsg(items.length ? '' : emptyText);
         if (!items.length && B.zone === 'items') { setZone('cats'); }
         if (B.tab === 'live') { scheduleEpg(); }
+        B.pending = null;
+        for (i = 0; p && B.tab === 'live' && i < items.length; i++) { // start on the last channel: straight to full screen
+            if (items[i].id === p.id) {
+                B.list.index = i;
+                B.list.update();
+                setZone('items');
+                return itemActivate(items[i]);
+            }
+        }
     }
 
     function loadItems(index) {
@@ -329,10 +354,12 @@
 
     // ---------------------------------------------------------------- activation
     function itemActivate(item) {
-        var mem = tabMem();
+        var mem = tabMem(), cat;
         mem.item = itemsGrid().index;
         if (B.tab === 'live') {
-            return go('player', { queue: B.list.items.map(function (c) { return { kind: 'live', id: c.id, name: c.name, icon: c.icon }; }), index: B.list.index });
+            cat = B.cats.current();
+            return go('player', { queue: B.list.items.map(function (c) { return { kind: 'live', id: c.id, name: c.name, icon: c.icon }; }), index: B.list.index,
+                cat: cat && cat.id !== '@search' ? cat.id : '*' }); // the category the channel is found in again at the next start
         }
         if (item.kind === 'series') { // an episode from "Reprendre"
             return go('player', { queue: [{ kind: 'series', id: item.id, ext: item.ext, name: item.name, icon: item.icon }], index: 0, startMs: item.t * 1000 });
@@ -346,6 +373,7 @@
         enter: function (arg) {
             var tab = (arg && arg.tab) || 'live';
             browseBuild();
+            B.pending = (arg && arg.last) || null;
             B.zone = 'cats';
             selectTab(tab);
         },
@@ -377,9 +405,14 @@
                 itemsGrid().redraw();
             }
         },
-        leave: pvStop,
+        leave: function () {
+            B.num.cancel();
+            pvStop();
+        },
         onKey: function (k) {
             var grid = itemsGrid(), cat;
+            B.pending = null; // the user took over
+            if (B.tab === 'live' && B.num.key(k)) { return true; }
             if (B.zone === 'cats') {
                 cat = B.cats.current();
                 if (k === K.UP) {
@@ -438,6 +471,13 @@
     screens.browse.follow = function (index) { B.list.index = index; };
 
     screens.browse.epgGet = epgGet;
+
+    // At the start of the application: opens the channel watched last, when the user asked for it in the
+    // settings and there is one. Otherwise the home screen stays.
+    screens.browse.startLast = function () {
+        var last = QP.lastChannel.get();
+        if (Prefs.get('startLive') && last) { go('browse', { tab: 'live', last: last }); }
+    };
 
     // The stream of the preview window is handed to the full screen and back, never reopened
     screens.browse.preview = {

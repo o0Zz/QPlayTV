@@ -27,7 +27,8 @@ var QP = window.QP || {};
 
     // Logical keys: the only key values the screens know
     var NAMES = ['LEFT', 'UP', 'RIGHT', 'DOWN', 'ENTER', 'BACK', 'PLAYPAUSE', 'PLAY', 'PAUSE', 'STOP', 'RW', 'FF',
-        'CHUP', 'CHDOWN', 'PREV', 'NEXT', 'RED', 'GREEN', 'YELLOW', 'BLUE', 'INFO', 'TOOLS', 'IME_DONE', 'IME_CANCEL'];
+        'CHUP', 'CHDOWN', 'PREV', 'NEXT', 'RED', 'GREEN', 'YELLOW', 'BLUE', 'INFO', 'TOOLS', 'IME_DONE', 'IME_CANCEL',
+        'LAST', 'N0', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9']; // LAST: back to the channel before; N0-N9: digits
     var i;
     QP.KEY = {};
     for (i = 0; i < NAMES.length; i++) { QP.KEY[NAMES[i]] = NAMES[i]; }
@@ -35,7 +36,9 @@ var QP = window.QP || {};
     // Same codes on every device
     var COMMON = { 37: 'LEFT', 38: 'UP', 39: 'RIGHT', 40: 'DOWN', 13: 'ENTER', 27: 'BACK' };
     // A keyboard standing in for the remote (browser, USB keyboard). Ignored while typing in a field.
-    var KEYBOARD = { 8: 'BACK', 32: 'PLAYPAUSE', 33: 'CHUP', 34: 'CHDOWN', 73: 'INFO' };
+    var KEYBOARD = { 8: 'BACK', 32: 'PLAYPAUSE', 33: 'CHUP', 34: 'CHDOWN', 73: 'INFO', 76: 'LAST' };
+    // Digits of a remote or of a keyboard (48-57), and of a numeric pad (96-105): never while typing in a field
+    for (i = 0; i < 10; i++) { KEYBOARD[48 + i] = KEYBOARD[96 + i] = 'N' + i; }
 
     // ---------------------------------------------------------------- QP.Platform
     function Platform() { }
