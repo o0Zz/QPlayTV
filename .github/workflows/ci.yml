@@ -36,11 +36,14 @@ jobs:
       - name: ES5 check
         run: npm run es5
 
+      - name: Unit tests
+        run: npm run unit
+
       - name: End to end test
         run: |
           node tools/mock-server.js --port 8090 > mock.log 2>&1 &
           sleep 2
-          CHROME="$(which google-chrome)" npm test
+          CHROME="$(which google-chrome)" node tools/e2e.js
 
       - name: Test screenshots
         if: failure()

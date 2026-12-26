@@ -173,7 +173,8 @@ Keyboard: arrows, Enter, Escape for Back, space for play/pause, Page Up / Page D
 CH+ / CH-, I for Info.
 
 ```
-npm test            end to end test in headless Chrome (the fake server must be running)
+npm run unit        unit tests of the catalogue sources (no browser, no server)
+npm test            unit tests, then end to end test in headless Chrome (the fake server must be running)
 npm run es5         checks that the code is valid ES5 (TVs from 2015 run nothing newer)
 .\build.ps1         Samsung package, dist\QPlayTV.wgt, not signed (PowerShell)
 npm run build:lg    LG package, dist\com.qplaytv.app_<version>_all.ipk

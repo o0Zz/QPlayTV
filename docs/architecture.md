@@ -91,6 +91,7 @@ app/                    the application, packed as is for both brands
 tools/
   mock-server.js        fake Xtream server, also serves app/
   e2e.js                end to end test in headless Chrome, with a fake Samsung and a fake LG
+  unit.js               unit tests of the sources (xtream.js, m3u.js): canned answers, no browser, no server
   es5.js                checks that app/js is valid ES5
   set-version.js        writes the version everywhere
   make-logo.js, make-bg.js, make-font.sh    redraw the artwork
