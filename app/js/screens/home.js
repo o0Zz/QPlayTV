@@ -47,8 +47,7 @@
         H.bar.focused = H.row === 0;
         H.bar.set(TILES);
         $('h-info').innerHTML = Icon('playlists', 30) + U.esc(Playlists.label(a)) + '<span class="sep"></span>' +
-            Icon('exp', 28) + '<span class="' + e.cls + '">' + U.esc(H.busy ? T('loading') : e.text) + '</span>' +
-            (info && info.server ? '<span class="sep"></span>' + Icon('type', 28) + U.esc(T('set.server') + ' ' + info.server) : '');
+            Icon('exp', 28) + '<span class="' + e.cls + '">' + U.esc(H.busy ? T('loading') : e.text) + '</span>';
         $('h-refresh').innerHTML = Button({ icon: 'refresh', cls: 'round' }, H.row === 1 && H.top === 1);
         // a round badge with the initial, one colour per profile
         $('h-profile').innerHTML = many ? Button({ label: name.charAt(0).toUpperCase(), cls: 'round av av' + n }, H.row === 1 && H.top === 0) +
