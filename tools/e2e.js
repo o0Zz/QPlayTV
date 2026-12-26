@@ -148,6 +148,27 @@ const T0 = Date.now();
     check('moving in the list switches the preview', /^23/.test((await txt('#list .cur')).trim()) && v.src !== zapSrc && v.w === 600 && v.t > 0);
     await shot('live-preview');
 
+    // favourite channel: kept from the options of the full screen, its own category in the list
+    const fav = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qp.fav.p1') || '{}')).join());
+    const menuOn = () => page.$eval('#p-menu', e => e.classList.contains('on'));
+    await key('Enter'); await sleep(800);
+    for (let i = 0; i < 3 && !(await menuOn()); i++) { await key('Enter'); await sleep(300); }
+    check('live options start with the favourite line', /favoris/i.test(await txt('#p-menu .mn-h')) && /Ajouter aux favoris/.test(await txt('#p-menu .mn-i.focus')));
+    await key('Enter'); await sleep(100);
+    check('channel kept as a favourite', /^live:\d+$/.test(await fav()) && /Dans mes favoris/.test(await txt('#p-menu .mn-i.focus')));
+    await shot('player-live-menu');
+    await key('Escape'); await key('Escape'); await sleep(400);
+    check('list shows the heart and the favourites category', await active() === 's-browse' && /Favoris/.test(await txt('#cats')) && await page.evaluate(() => !!document.querySelector('#list .cur .ch-fav') && document.querySelectorAll('#list .ch-fav').length === 1));
+    await key('Escape'); await key('ArrowUp', 2); await sleep(900);
+    check('favourites category lists the channel', /Favoris/.test(await txt('#cats .cur')) && /1/.test(await txt('#cats .cur .row-v')) && await page.evaluate(() => document.querySelectorAll('#list .vg-cell').length) === 1 && /TNT 23/.test(await txt('#list')));
+    await shot('live-favourites');
+    await key('ArrowRight'); await sleep(900); await key('Enter'); await sleep(800);
+    for (let i = 0; i < 3 && !(await menuOn()); i++) { await key('Enter'); await sleep(300); }
+    await key('Enter'); await sleep(100);
+    check('channel removed from the favourites', await fav() === '');
+    await key('Escape'); await key('Escape'); await sleep(900);
+    check('favourites category gone, back on every channel', !/Favoris/.test(await txt('#cats')) && /Tout/.test(await txt('#cats .cur')) && await page.evaluate(() => document.querySelectorAll('#list .vg-cell').length) > 5);
+
     // films
     await key('Escape'); await key('Escape'); await sleep(200);
     check('back twice returns home, TV tile focused', await active() === 's-home' && /TV$/.test((await txt('#h-tiles .focus')).trim()));

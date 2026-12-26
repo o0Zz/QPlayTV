@@ -9,11 +9,18 @@
     var Resume = QP.resume = {};
     var RESUME_MAX = 100;
     var resumeKey = 'resume';
+    var resumeMem = null; // what the device holds, read once: a grid asks for it at every poster it draws
 
     // One set of positions per playlist: the same id is another title in another playlist
-    Resume.setScope = function (playlistId) { resumeKey = 'resume.' + playlistId; };
+    Resume.setScope = function (playlistId) {
+        resumeKey = 'resume.' + playlistId;
+        resumeMem = null;
+    };
 
-    Resume.all = function () { return Store.get(resumeKey, {}); };
+    Resume.all = function () {
+        if (!resumeMem) { resumeMem = Store.get(resumeKey, {}); }
+        return resumeMem;
+    };
 
     Resume.get = function (kind, id) { return Resume.all()[kind + ':' + id] || null; };
 
@@ -46,17 +53,27 @@
         return out;
     };
 
-    Resume.clear = function () { Store.del(resumeKey); };
+    Resume.clear = function () {
+        resumeMem = null;
+        Store.del(resumeKey);
+    };
 
     // ---------------------------------------------------------------- favourites
-    // Titles the user marked, per playlist like the playback positions. An entry holds what a list needs to
-    // show it without asking the server: { kind, id, name, icon, rating, ext }.
-    var Favs = QP.favs = {};
+    // Titles and channels the user marked, per playlist like the playback positions. An entry holds what a
+    // list needs to show it without asking the server: { kind, id, name, icon, rating, ext }.
+    var Favs = QP.favs = { changes: 0 }; // changes: goes up at each toggle, a list redraws its hearts only then
     var favKey = 'fav';
+    var favMem = null; // read once, as the positions: the channel list asks for it at every line it draws
 
-    Favs.setScope = function (playlistId) { favKey = 'fav.' + playlistId; };
+    Favs.setScope = function (playlistId) {
+        favKey = 'fav.' + playlistId;
+        favMem = null;
+    };
 
-    Favs.all = function () { return Store.get(favKey, {}); };
+    Favs.all = function () {
+        if (!favMem) { favMem = Store.get(favKey, {}); }
+        return favMem;
+    };
 
     Favs.has = function (kind, id) { return !!Favs.all()[kind + ':' + id]; };
 
@@ -70,6 +87,7 @@
             delete all[key];
         }
         Store.set(favKey, all);
+        Favs.changes++;
         return on;
     };
 
@@ -136,6 +154,9 @@
         for (i = 0; i < list.length; i++) { if (list[i].id !== id) { out.push(list[i]); } }
         Store.set('playlists', out);
         Store.del('resume.' + id);
+        Store.del('fav.' + id);
+        resumeMem = null;
+        favMem = null;
     };
 
     Playlists.label = function (p) {

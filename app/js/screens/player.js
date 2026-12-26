@@ -257,7 +257,11 @@
     function plApplySubSize() { $('p-subs').className = 'sub-' + Prefs.get('subSize'); }
 
     function plMenuOpen() {
-        var tracks = Player.getTracks(), entries = [], i, aspects = Player.getAspects(), SUB_SIZES = Prefs.values('subSize');
+        var tracks = Player.getTracks(), entries = [], i, aspects = Player.getAspects(), SUB_SIZES = Prefs.values('subSize'), fav;
+        if (PL.live) { // first line: one more OK keeps the channel as a favourite
+            fav = QP.favs.has('live', plItem().id);
+            entries.push({ icon: fav ? 'fav' : 'favoff', head: T('cat.fav'), label: T(fav ? 'detail.fav.on' : 'detail.fav.off'), on: fav, type: 'fav' });
+        }
         for (i = 0; i < tracks.audio.length; i++) {
             entries.push({ icon: 'audio', head: i === 0 ? T('p.audio') : '', label: tracks.audio[i].label, on: tracks.audio[i].current, type: 'audio', index: tracks.audio[i].index });
         }
@@ -289,6 +293,13 @@
         if (PL.menuUi.key(k)) { return; }
         if (k === K.ENTER) {
             e = PL.menuUi.current();
+            if (e.type === 'fav') {
+                i = plItem();
+                e.on = QP.favs.toggle({ kind: 'live', id: i.id, name: i.name, icon: i.icon || '' });
+                e.icon = e.on ? 'fav' : 'favoff';
+                e.label = T(e.on ? 'detail.fav.on' : 'detail.fav.off');
+                return PL.menuUi.draw();
+            }
             if (e.type === 'aspect') {
                 Prefs.set('aspect', e.index);
                 ok = Player.setAspect(e.index);

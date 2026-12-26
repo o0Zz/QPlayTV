@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Resume = QP.resume, Player = QP.player, Prefs = QP.prefs, T = QP.t, K = QP.KEY, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Resume = QP.resume, Player = QP.player, Prefs = QP.prefs, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui;
     var $ = U.byId;
     var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, promptBox = UI.promptBox, imgTag = UI.imgTag, resumeBar = UI.resumeBar, Row = UI.Row, Header = UI.Header;
 
@@ -36,7 +36,7 @@
     function renderChannel(c, i) {
         return '<div class="ch"><span class="ch-num">' + (i + 1) + '</span>' +
             (c.icon ? '<img class="ch-ico" src="' + U.esc(c.icon) + '" alt="">' : '') +
-            '<span class="ch-name">' + U.esc(c.name) + '</span></div>';
+            '<span class="ch-name">' + U.esc(c.name) + '</span>' + (QP.favs.has('live', c.id) ? '<span class="ch-fav">' + Icon('fav', 28) + '</span>' : '') + '</div>';
     }
 
     function renderPoster(m) {
@@ -114,7 +114,7 @@
         var list = [{ id: '@search', name: T('cat.search'), pseudo: true, icon: 'search' }];
         if (tab !== 'live') { list.push({ id: '@sort', name: sortLabel(tab), pseudo: true, icon: 'sort' }); }
         if (tab !== 'live' && Resume.list(tab).length) { list.push({ id: '@resume', name: T('cat.resume'), pseudo: true, icon: 'resume' }); }
-        if (tab !== 'live' && QP.favs.list(tab).length) { list.push({ id: '@fav', name: T('cat.fav'), pseudo: true, icon: 'fav' }); }
+        if (QP.favs.list(tab).length) { list.push({ id: '@fav', name: T('cat.fav'), pseudo: true, icon: 'fav' }); }
         list.push({ id: '*', name: T('cat.all'), pseudo: true, icon: 'all' });
         return list;
     }
@@ -190,7 +190,7 @@
     // Returns true when the category that was displayed has just been removed.
     function syncResumeCat() {
         var items = B.cats.items, cur = B.cats.current(), mem = tabMem(), want, i, same, idx, real;
-        if (B.tab === 'live' || !items.length) { return false; }
+        if (!items.length) { return false; }
         want = pseudoCats(B.tab);
         real = items.slice(mem.firstReal);
         same = want.length === mem.firstReal;
@@ -203,6 +203,13 @@
         B.cats.setItems(items, idx < 0 ? want.length - 1 : idx); // removed: falls back on "Tout"
         mem.cat = B.cats.index;
         return idx < 0;
+    }
+
+    // Place of a channel in the favourites as they are now; its old place when it is no longer one
+    function favIndex(channel) {
+        var list = QP.favs.list('live'), i;
+        for (i = 0; channel && i < list.length; i++) { if (list[i].id === channel.id) { return i; } }
+        return Math.max(0, Math.min(B.list.index, list.length - 1));
     }
 
     function scheduleCatLoad() {
@@ -314,7 +321,7 @@
         var mem = tabMem();
         mem.item = itemsGrid().index;
         if (B.tab === 'live') {
-            return go('player', { queue: B.list.items.map(function (c) { return { kind: 'live', id: c.id, name: c.name }; }), index: B.list.index });
+            return go('player', { queue: B.list.items.map(function (c) { return { kind: 'live', id: c.id, name: c.name, icon: c.icon }; }), index: B.list.index });
         }
         if (item.kind === 'series') { // an episode from "Reprendre"
             return go('player', { queue: [{ kind: 'series', id: item.id, ext: item.ext, name: item.name, icon: item.icon }], index: 0, startMs: item.t * 1000 });
@@ -334,12 +341,21 @@
         resume: function () {
             var cat, removed;
             screens.browse.el.className = 'screen active tab-' + B.tab;
-            if (B.tab === 'live') { // back from full screen: the list follows the channel that was reached there
-                B.list.update();
-                return scheduleEpg();
-            }
             removed = syncResumeCat();
             cat = B.cats.current();
+            if (B.tab === 'live') { // back from full screen: the list follows the channel that was reached there
+                if (removed) {
+                    loadItems(0);
+                } else if (cat && cat.id === '@fav') { // a favourite may have been removed from the full screen
+                    showItems(QP.favs.list('live'), favIndex(B.list.current()), T('cat.empty'));
+                } else {
+                    B.list.update();
+                    if (B.favSeen !== QP.favs.changes) { B.list.redraw(); } // hearts: only when one changed, Back stays light
+                }
+                if (B.favSeen !== QP.favs.changes) { B.cats.redraw(); } // number of favourites
+                B.favSeen = QP.favs.changes;
+                return scheduleEpg();
+            }
             if (removed) {
                 loadItems(0);
             } else if (cat && (cat.id === '@resume' || cat.id === '@fav')) {

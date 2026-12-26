@@ -212,8 +212,10 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .ch { position: relative; }
 .ch-num { position: absolute; left: 14px; top: 0; width: 70px; line-height: 66px; color: #96969c; font-size: 24px; text-align: right; }
 .ch-ico { position: absolute; left: 100px; top: 6px; width: 84px; height: 54px; }
-.ch-name { position: absolute; left: 204px; top: 0; right: 14px; line-height: 66px; font-size: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vg.focused .cur .ch-num { color: #fff; }
+.ch-name { position: absolute; left: 204px; top: 0; right: 60px; line-height: 66px; font-size: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-fav { position: absolute; right: 16px; top: 0; line-height: 66px; color: #e5484d; }
+.ch-fav .ic { margin-top: -4px; }
+.vg.focused .cur .ch-num, .vg.focused .cur .ch-fav { color: #fff; }
 
 .po { position: relative; }
 .po-img { position: absolute; left: 6px; top: 6px; width: 205px; height: 308px; background: #18181b; border-radius: 6px; overflow: hidden; }
