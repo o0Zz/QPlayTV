@@ -148,7 +148,8 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 /* ---------- profiles: as the playlists, with a "rename" button before the bin ---------- */
 #pf-list { left: 510px; top: 220px; }
 #pf-list .row-l { right: 340px; }
-.row .btn.pf-ren { position: absolute; right: 96px; top: 50%; margin: -33px 0 0; background: transparent; color: #96969c; }
+/* as high as the bin next to it (66px with its border): a button of the usual height is cut by the row */
+.row .btn.pf-ren { position: absolute; right: 96px; top: 50%; margin: -33px 0 0; height: 60px; line-height: 60px; padding: 0 28px; font-size: 28px; background: transparent; color: #96969c; }
 #pf-list.c1.focused .cur > div, #pf-list.c2.focused .cur > div { background: #232327; border-color: transparent; color: #ececf0; }
 #pf-list.c1 .cur .btn.pf-ren { background: #2f81f7; border-color: #fff; color: #fff; }
 #pf-list.c2 .cur .btn.pl-del { background: #f85149; border-color: #fff; color: #fff; }
