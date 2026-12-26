@@ -28,7 +28,7 @@
 
     function renderCont(r, i, focused) {
         return '<div class="cw n' + i + (focused ? ' focus' : '') + '"><div class="cw-img">' + imgTag(r.icon) + '</div>' +
-            '<div class="cw-t ell">' + U.esc(r.name) + '</div>' +
+            '<div class="cw-t">' + U.esc(r.name) + '</div>' +
             '<div class="cw-s">' + U.fmtTime(r.t) + (r.d ? ' / ' + U.fmtTime(r.d) : '') + '</div>' +
             '<div class="cw-bar"><div class="cw-fill w' + (r.d ? Math.max(0, Math.min(100, Math.round(r.t * 100 / r.d))) : 0) + '"></div></div></div>';
     }

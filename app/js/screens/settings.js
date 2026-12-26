@@ -30,7 +30,7 @@
     }
 
     // The lines that hold a preference (QP.prefs): OK goes to its next value
-    var PREF_OF = { fmt: 'liveFmt', englive: 'engLive', engvod: 'engVod', autonext: 'autoNext' };
+    var PREF_OF = { fmt: 'liveFmt', englive: 'engLive', engvod: 'engVod', autonext: 'autoNext', decor: 'decor' };
 
     // The settings are sorted in a few sections, listed on the left like the categories of the other
     // screens: every section fits on the screen, nothing is hidden below the last line.
@@ -74,6 +74,7 @@
         return [
             { id: 'playlists', label: T('set.playlists'), value: Playlists.label(a) },
             { id: 'exp', label: T('set.exp'), value: e.text },
+            { id: 'decor', icon: 'star', label: T('set.decor'), value: T(Prefs.get('decor') ? 'set.on' : 'set.off') },
             { id: 'exit', label: T('set.exit'), value: '' }
         ];
     }
@@ -98,6 +99,7 @@
             settingsRender();
         } else if (PREF_OF[s.id]) {
             Prefs.next(PREF_OF[s.id]);
+            if (s.id === 'decor') { UI.applySeason(); }
             settingsRender();
         } else if (s.id === 'diag') {
             go('diag', {});

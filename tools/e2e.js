@@ -311,11 +311,17 @@ const T0 = Date.now();
     // settings: reached from home, kept choices
     await key('Escape'); await key('Escape'); await key('ArrowRight'); await key('Enter'); await sleep(300);
     check('settings open on their sections', await active() === 's-settings' && /Général/.test(await txt('#st-cats .cur')) && /Lecture/.test(await txt('#st-cats')) && /À propos/.test(await txt('#st-cats')) &&
-        await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 3);
+        await page.evaluate(() => document.querySelectorAll('#sett .vg-cell').length) === 4);
     await key('ArrowRight');
     check('settings from the home tile', await active() === 's-settings' && /Playlists/.test(await txt('#sett .cur')));
     await key('ArrowDown');
     check('settings show the expiry', /Expiration/.test(await txt('#sett .cur')) && /restants/.test(await txt('#sett .cur')));
+    // decorated background of the season: on by default, switched off here
+    await key('ArrowDown'); await key('Enter'); await sleep(100);
+    check('seasonal decoration switched off', /Décor de saison/.test(await txt('#sett .cur')) && /Non/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.decor') === 'false' && !/season-/.test(document.documentElement.className)));
+    await key('Enter'); await sleep(100);
+    check('seasonal decoration back on', /Oui/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.decor') === 'true' && /season-/.test(document.documentElement.className) === (QP.util.season(new Date()) !== '')));
+    await key('ArrowUp');
     await key('ArrowLeft'); await key('ArrowDown', 2); await key('ArrowRight');
     await shot('settings');
     await key('Enter'); await sleep(200);

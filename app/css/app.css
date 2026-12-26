@@ -187,10 +187,10 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .cw.n0 { left: 0; } .cw.n1 { left: 345px; } .cw.n2 { left: 690px; } .cw.n3 { left: 1035px; } .cw.n4 { left: 1380px; }
 .cw-img { position: absolute; left: 0; top: 0; width: 95px; height: 142px; background: #26262b; }
 .cw-img img { width: 95px; height: 142px; }
-.cw-t { position: absolute; left: 112px; top: 22px; width: 206px; font-size: 26px; line-height: 34px; }
-.cw-s { position: absolute; left: 112px; top: 62px; width: 206px; font-size: 22px; line-height: 30px; color: #96969c; }
+.cw-t { position: absolute; left: 112px; top: 10px; width: 206px; height: 60px; font-size: 23px; line-height: 30px; overflow: hidden; }
+.cw-s { position: absolute; left: 112px; top: 76px; width: 206px; font-size: 22px; line-height: 30px; color: #96969c; }
 .cw.focus .cw-s { color: #fff; }
-.cw-bar { position: absolute; left: 112px; top: 108px; width: 206px; height: 8px; border-radius: 4px; background: #3a3a40; overflow: hidden; }
+.cw-bar { position: absolute; left: 112px; top: 116px; width: 206px; height: 8px; border-radius: 4px; background: #3a3a40; overflow: hidden; }
 .cw-fill { height: 8px; background: #f0883e; }
 .tile-l { margin-top: 26px; font-size: 46px; }
 /* Playlist facts: name, type, end of subscription, connections */

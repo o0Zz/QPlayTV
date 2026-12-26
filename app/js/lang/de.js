@@ -32,6 +32,7 @@ QP.langs.de = {
     "exp.none": "Kein Ablaufdatum",
     "exp.unknown": "—",
     "set.exp": "Ablauf des Abonnements",
+    "set.decor": "Saisonale Dekoration",
     "set.server": "Serverversion",
     "pl.choose": "Playlists",
     "pl.add": "Playlist hinzufügen",

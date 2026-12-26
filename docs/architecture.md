@@ -16,8 +16,14 @@ content sources in [protocol.md](protocol.md).
   OK sends that same stream to full screen without reopening it. Back returns to the list while
   the stream keeps playing in the preview.
 - **Films**: posters, rating, details, resume. **Series**: seasons, episodes, next episode
-  automatically, resume.
-- Pseudo categories: Search, Resume (appears once a position is saved), All.
+  automatically, resume, and one button that goes on where the user stopped (episode in progress, else
+  the one after the last watched, else the first).
+- A film or an episode played to its end (or past 95 %) is marked as watched: a check on its poster or
+  its line.
+- **Favourites**: films from their page, channels from the first line of the live options.
+- **Home**: under the tiles, up to five films and episodes left in progress; OK plays from the position.
+- Pseudo categories: Search, Resume (appears once a position is saved), Favourites (once there is
+  one), All.
 - **Player**: pause, seeking (10 s, faster when held), audio tracks, embedded subtitles, automatic
   reconnection on live (3 tries).
 - **Settings**: playlists, language (ten of them), live format (MPEG-TS or HLS), clear
@@ -47,7 +53,7 @@ app/                    the application, packed as is for both brands
   js/version.js         QP.version, written by tools/set-version.js
   js/defaults.js        built-in playlist (empty by default)
   js/core.js            utilities, storage, journal of the requests, HTTP client
-  js/userdata.js        what the device keeps: playlists, playback positions, favourites
+  js/userdata.js        what the device keeps: playlists, playback positions, favourites, watched marks
   js/sources/           one catalogue source per kind of playlist, same interface
     xtream.js           Xtream Codes server (player_api.php)
     m3u.js              M3U link, and the playlist built into the package
@@ -78,7 +84,7 @@ app/                    the application, packed as is for both brands
   js/screens/           one file per screen
     login.js            add a playlist
     playlists.js        the playlists kept on the device
-    home.js             the four tiles
+    home.js             the four tiles, what is left to watch
     browse.js           catalogue of a section, channel preview, programme guide
     detail.js           a movie
     series.js           a series: seasons and episodes
@@ -149,7 +155,10 @@ This is the first requirement of the project.
 ### Storage
 
 `localStorage`, keys `qp.playlists`, `qp.playlist` (last opened), `qp.lang`, `qp.liveFmt`,
-`qp.resume.<playlist id>`. Keys of older versions (`oz.*`) are carried over at start-up.
+`qp.resume.<playlist id>`, `qp.fav.<playlist id>`, `qp.watched.<playlist id>` (2000 marks at most), and
+one key per preference of `prefs.js`. Keys of older versions (`oz.*`) are carried over at start-up.
+Positions, favourites and watched marks are read once and kept in memory (`userdata.js`): a grid asks
+for them at every cell it draws, so they must never cost a read of `localStorage`.
 
 Playback positions: 100 titles at most, saved every 10 s, on exit and when the TV sends the
 application to the background. Nothing under 30 s; cleared beyond 95 %.
@@ -169,7 +178,7 @@ A playlist that fails to open leaves the previous one active.
 - **Background and logo** are drawn by `tools/make-bg.js` and `tools/make-logo.js` (SVG rendered
   by Chrome, no third-party artwork). The background has three decorated versions (`bg-xmas.jpg`,
   `bg-halloween.jpg`, `bg-easter.jpg`): `U.season(date)` in `core.js` names the one of the day and
-  `ui.js` sets it as a `season-*` class on `<html>`. Only the home screen shows it: behind a list
+  `ui.js` sets it as a `season-*` class on `<html>` (preference `decor`, off in the settings). Only the home screen shows it: behind a list
   the decorations get in the way of the text. The four sections take their colour from the logo; blue is
   the focus colour.
 - **Components** (`app/js/components/`): a screen writes no button, list line or title by hand. `Button`
@@ -189,7 +198,7 @@ builds both packages and publishes a release.
 ## Ideas not done
 
 - A remote loader, so that fixes do not need a new install (see [samsung.md](samsung.md)).
-- Favourites, channel number on the numeric pad, last channel watched.
+- Channel number on the numeric pad, last channel watched, favourite series.
 - Entering the playlist from a phone with a QR code, without an external web site. A TV web
   application cannot open a port: it needs either a device service or a small page hosted on the
   local network that the TV polls.

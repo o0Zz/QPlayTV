@@ -104,8 +104,12 @@
     // The background of the season is a class on <html>: the home screen follows, no picture is loaded for nothing
     function season(name) {
         var root = document.documentElement;
+        if (!QP.prefs.get('decor')) { name = ''; } // switched off in the settings
         root.className = root.className.replace(/ ?season-\w+/g, '') + (name ? ' season-' + name : '');
     }
+
+    // The setting changed: the background follows at once
+    UI.applySeason = function () { season(U.season(new Date())); };
 
     UI.VERSION = VERSION;
     UI.screens = screens;

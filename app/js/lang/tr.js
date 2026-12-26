@@ -32,6 +32,7 @@ QP.langs.tr = {
     "exp.none": "Bitiş tarihi yok",
     "exp.unknown": "—",
     "set.exp": "Abonelik bitişi",
+    "set.decor": "Mevsimlik süsleme",
     "set.server": "Sunucu sürümü",
     "pl.choose": "Listeler",
     "pl.add": "Liste ekle",
