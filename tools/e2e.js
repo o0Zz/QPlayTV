@@ -503,7 +503,7 @@ const T0 = Date.now();
     await key('ArrowRight', 3); await key('Enter'); await sleep(300); await key('ArrowRight'); await key('Enter'); await sleep(300);
     check('playlists screen again, on the edited one', await active() === 's-playlists' && /Maison/.test(await txt('#pl-list .cur')));
     await key('ArrowRight', 2); await sleep(100);
-    check('right twice targets the bin', await page.$eval('#pl-list', e => e.classList.contains('del')));
+    check('right twice targets the bin', await page.$eval('#pl-list', e => e.classList.contains('c2')));
     await shot('playlists-delete');
     await key('Enter'); await sleep(200);
     check('delete asks first', await page.$eval('#overlay', e => e.className) === 'on');

@@ -97,6 +97,7 @@ app/                    the application, packed as is for both brands
     vgrid.js            VGrid: virtual grid behind every list
     button.js           Button, and Bar: a line of choices with its cursor
     row.js              Row: a line of a list (icon, text, value)
+    actionlist.js       ActionList: a list whose rows carry buttons (edit, rename, delete)
     header.js           Header: icon, title, time
     field.js            Field: a field of a form (text to type, or choice)
     menu.js             Menu: grouped choices with check marks
@@ -211,8 +212,19 @@ A playlist that fails to open leaves the previous one active.
   the focus colour.
 - **Components** (`app/js/components/`): a screen writes no button, list line or title by hand. `Button`
   and `Bar` (a line of choices, LEFT and RIGHT move its cursor), `Row` (a line of a list, any height),
-  `Header` (icon, title, time), `Field` (form field), `Menu` (grouped choices), the boxes of `dialog.js`. One CSS rule gives the cursor its look
+  `Header` (icon, title, time), `Field` (form field), `Menu` (grouped choices), `ActionList` (rows with
+  buttons on their right: playlists, profiles), `NumEntry` (a number typed), the boxes of `dialog.js`. One CSS rule gives the cursor its look
   everywhere. Cells that show content (channel, poster, episode) stay in their screen.
+- **Tables, not chains of tests.** What differs from one case to the next is carried by the case itself:
+  a line of the settings holds its action (`settings.js`), a line of the player options its `pick`, a key
+  of the full screen its entry in a key table (`screens/player.js`), a category added by the application
+  (search, sort, resume, favourites, suggestions) its `when`, `count`, `load` and `ok` (`SPECIAL` in
+  `screens/browse.js`). Adding a case is adding an entry.
+- **A screen knows no other screen's inside.** The full screen gets what it needs from the screen that
+  opens it: the channel list, and `host` (`take`, `give`, `follow`) to hand the stream of the preview
+  window over and back. The programme guide is behind `QP.api` (`Api.epg`, kept five minutes).
+- **Kept data**: `Kept` in `userdata.js` is the one store behind positions, favourites, watched marks and
+  last channel (read once, held in memory, keyed by profile and playlist).
 - **Key legend**: `QP.ui.Legend(items)` is the one way to say what the keys do (each key in a
   small frame, then its effect). Every screen that shows a legend uses it; no key name in a text.
 - The play/pause mark of the player comes from the icon font, like every other symbol.

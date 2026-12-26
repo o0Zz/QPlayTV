@@ -32,7 +32,7 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 - Tout texte affiché passe par `QP.t('clé')`. Un fichier par langue dans `app/js/lang/`, mêmes clés partout :
   une clé ajoutée ou retirée l'est dans tous les fichiers (`npm test` le vérifie).
 - Un fichier par écran dans `app/js/screens/`. Un écran se construit avec les composants de
-  `app/js/components/` (`Button`, `Bar`, `Row`, `Header`, `Field`, `Menu`, `Legend`, `VGrid`, `NumEntry`, boîtes de `dialog.js`),
+  `app/js/components/` (`Button`, `Bar`, `Row`, `Header`, `Field`, `Menu`, `Legend`, `VGrid`, `ActionList`, `NumEntry`, boîtes de `dialog.js`),
   tous dans `QP.ui` : pas de bouton, de ligne de liste, de champ ni de titre écrit à la main dans un écran, et un
   seul style de curseur (règle commune en tête de `app/css/app.css`). Le reste du partagé : `app/js/ui.js`.
   Un nouveau fichier s'ajoute aussi dans `app/index.html`.

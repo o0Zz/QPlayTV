@@ -9,15 +9,15 @@
     var $ = U.byId;
     var screens = UI.screens, go = UI.go, back = UI.back, topScreen = UI.topScreen, VGrid = UI.VGrid, promptBox = UI.promptBox, imgTag = UI.imgTag, resumeBar = UI.resumeBar, Row = UI.Row, Header = UI.Header;
 
-    var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, epgCache: {}, built: false, cats: null, grid: null, list: null,
+    var B = { tab: 'live', zone: 'cats', mem: {}, token: 0, catTimer: null, epgTimer: null, built: false, cats: null, grid: null, list: null,
         num: null, pending: null }; // pending: { cat, id }, the channel to open as soon as the lists are there
 
-    // Number of titles of a category, once known (see loadCounts). Nothing for "Rechercher".
+    // Number of titles of a category: its own count for one the application adds, else the count of the
+    // server once known (see loadCounts).
     function catCount(c) {
-        var counts = tabMem().counts, n;
-        if (c.id === '@search' || c.id === '@sort' || c.id === '@suggest') { return ''; } // suggestions are worked out when the user enters, not for a number
-        if (c.id === '@resume') { n = Resume.list(B.tab).length; } else if (c.id === '@fav') { n = QP.favs.list(B.tab).length; } else if (counts) { n = counts[c.id] || 0; }
-        return n === undefined ? '' : String(n);
+        var counts = tabMem().counts;
+        if (c.spec && c.spec.count) { return c.spec.count(B.tab); }
+        return counts ? String(counts[c.id] || 0) : '';
     }
 
     function renderCat(c) {
@@ -124,16 +124,53 @@
         });
     }
 
-    // Categories the application adds before those of the server. "Reprendre" and "Favoris" exist only
-    // while they hold something, "Suggestions" once the user watched or kept a film.
+    // ---------------------------------------------------------------- categories of the application
+    // The categories added before those of the server. Each one says:
+    //   when(tab)             it exists (always, when absent)
+    //   name(tab)             its text
+    //   count(tab)            the number on its line; absent: the count of the server
+    //   load(tab, mem, done)  its content, done(err, items, text when empty); absent: asked to the server
+    //   ok()                  what OK does on its line; absent: OK goes to its content
+    //   fresh                 its content may change while another screen is open: listed again on the way back
+    function none() { return ''; }
+
+    function countOf(kept) { return function (tab) { return String(kept.list(tab).length); }; }
+
+    var SPECIAL = [
+        { id: '@search', icon: 'search', name: function () { return T('cat.search'); }, count: none, ok: search,
+            load: function (tab, mem, done) { done(null, U.sortItems(mem.search || [], sortMode(tab)), mem.search ? T('search.none', mem.query) : T('search.press')); } },
+        { id: '@sort', icon: 'sort', name: sortLabel, count: none, ok: sortNext,
+            when: function (tab) { return tab !== 'live'; },
+            load: function (tab, mem, done) { done(null, [], T('sort.press')); } },
+        // "Reprendre" and "Favoris" exist only while they hold something
+        { id: '@resume', icon: 'resume', name: function () { return T('cat.resume'); }, count: countOf(Resume), fresh: true,
+            when: function (tab) { return tab !== 'live' && Resume.list(tab).length > 0; },
+            load: function (tab, mem, done) { done(null, Resume.list(tab), T('resume.none')); } },
+        { id: '@fav', icon: 'fav', name: function () { return T('cat.fav'); }, count: countOf(QP.favs), fresh: true,
+            when: function (tab) { return QP.favs.list(tab).length > 0; },
+            load: function (tab, mem, done) { done(null, QP.favs.list(tab), T('cat.empty')); } },
+        // Films of the kind the user watches, best rated first: once a film was watched or kept, and worked out
+        // when the user enters, not for a number on the line
+        { id: '@suggest', icon: 'star', name: function () { return T('cat.suggest'); }, count: none, fresh: true,
+            when: function (tab) { return tab === 'vod' && !QP.taste.empty(); },
+            load: function (tab, mem, done) { QP.taste.suggest(function (err, list) { done(err, list, T('suggest.none')); }); } },
+        { id: '*', icon: 'all', name: function () { return T('cat.all'); } }
+    ];
+
     function pseudoCats(tab) {
-        var list = [{ id: '@search', name: T('cat.search'), pseudo: true, icon: 'search' }];
-        if (tab !== 'live') { list.push({ id: '@sort', name: sortLabel(tab), pseudo: true, icon: 'sort' }); }
-        if (tab !== 'live' && Resume.list(tab).length) { list.push({ id: '@resume', name: T('cat.resume'), pseudo: true, icon: 'resume' }); }
-        if (QP.favs.list(tab).length) { list.push({ id: '@fav', name: T('cat.fav'), pseudo: true, icon: 'fav' }); }
-        if (tab === 'vod' && !QP.taste.empty()) { list.push({ id: '@suggest', name: T('cat.suggest'), pseudo: true, icon: 'star' }); }
-        list.push({ id: '*', name: T('cat.all'), pseudo: true, icon: 'all' });
+        var list = [], i, spec;
+        for (i = 0; i < SPECIAL.length; i++) {
+            spec = SPECIAL[i];
+            if (!spec.when || spec.when(tab)) { list.push({ id: spec.id, name: spec.name(tab), pseudo: true, icon: spec.icon, spec: spec }); }
+        }
         return list;
+    }
+
+    // A category of the server, and "Tout": the whole section
+    function loadFromServer(cat) {
+        return function (tab, mem, done) {
+            Api.streams(tab, cat.id === '*' ? null : cat.id, function (err, items) { done(err, err ? null : U.sortItems(items, sortMode(tab)), T('cat.empty')); });
+        };
     }
 
     // Order of the films and of the series: one choice per section, kept. OK on its line goes to the next one.
@@ -171,32 +208,12 @@
         if (!cat) { return showItems([], 0, T('cat.none')); }
         mem.cat = B.cats.index;
 
-        if (cat.id === '@search') {
-            return showItems(U.sortItems(mem.search || [], sortMode(tab)), index, mem.search ? T('search.none', mem.query) : T('search.press'));
-        }
-        if (cat.id === '@sort') { return showItems([], 0, T('sort.press')); }
-        if (cat.id === '@resume') {
-            return showItems(Resume.list(tab), index, T('resume.none'));
-        }
-        if (cat.id === '@fav') {
-            return showItems(QP.favs.list(tab), index, T('cat.empty'));
-        }
-        if (cat.id === '@suggest') { // films of the kind the user watches, best rated first: worked out here, on entry
-            itemsGrid().setItems([]);
-            browseMsg(T('loading'));
-            return QP.taste.suggest(function (err, list) {
-                if (token !== B.token) { return; }
-                if (err) { return browseMsg(U.errMsg(err)); }
-                showItems(list, Math.min(index || 0, Math.max(0, list.length - 1)), T('suggest.none'));
-            });
-        }
-
         itemsGrid().setItems([]);
         browseMsg(T('loading'));
-        Api.streams(tab, cat.id === '*' ? null : cat.id, function (err, items) {
+        ((cat.spec && cat.spec.load) || loadFromServer(cat))(tab, mem, function (err, items, emptyText) {
             if (token !== B.token) { return; }
             if (err) { return browseMsg(U.errMsg(err)); }
-            showItems(U.sortItems(items, sortMode(tab)), index, T('cat.empty'));
+            showItems(items, index, emptyText);
         });
     }
 
@@ -328,15 +345,6 @@
         $('epg').innerHTML = html;
     }
 
-    function epgGet(channel, cb) {
-        var cached = B.epgCache[channel.id], now = new Date().getTime();
-        if (cached && now - cached.at < 300000) { return cb(cached.list); }
-        Api.shortEpg(channel.id, function (err, list) {
-            if (err) { list = []; } else { B.epgCache[channel.id] = { at: now, list: list }; }
-            cb(list);
-        });
-    }
-
     function scheduleEpg() {
         clearTimeout(B.epgTimer);
         var channel = B.list.current();
@@ -346,19 +354,26 @@
             return;
         }
         B.epgTimer = setTimeout(function () {
-            epgGet(channel, function (list) {
+            Api.epg(channel.id, function (list) {
                 if (B.tab === 'live' && B.list.current() === channel) { epgRender(channel, list); }
             });
         }, 400);
     }
 
     // ---------------------------------------------------------------- activation
+    // The arrows in the content: columns and lines to move by
+    var STEPS = {};
+    STEPS[K.LEFT] = [-1, 0];
+    STEPS[K.RIGHT] = [1, 0];
+    STEPS[K.UP] = [0, -1];
+    STEPS[K.DOWN] = [0, 1];
+
     function itemActivate(item) {
         var mem = tabMem(), cat;
         mem.item = itemsGrid().index;
         if (B.tab === 'live') {
             cat = B.cats.current();
-            return go('player', { queue: B.list.items.map(function (c) { return { kind: 'live', id: c.id, name: c.name, icon: c.icon }; }), index: B.list.index,
+            return go('player', { queue: B.list.items.map(function (c) { return { kind: 'live', id: c.id, name: c.name, icon: c.icon }; }), index: B.list.index, host: HOST,
                 cat: cat && cat.id !== '@search' ? cat.id : '*' }); // the category the channel is found in again at the next start
         }
         if (item.kind === 'series') { // an episode from "Reprendre"
@@ -397,9 +412,7 @@
             }
             if (removed) {
                 loadItems(0);
-            } else if (cat && (cat.id === '@resume' || cat.id === '@fav')) {
-                loadItems(Math.min(itemsGrid().index, Math.max(0, (cat.id === '@fav' ? QP.favs : Resume).list(B.tab).length - 1)));
-            } else if (cat && cat.id === '@suggest') { // a film just watched leaves the suggestions
+            } else if (cat && cat.spec && cat.spec.fresh) { // a film just watched leaves the positions and the suggestions
                 loadItems(itemsGrid().index);
             } else {
                 itemsGrid().redraw();
@@ -410,22 +423,18 @@
             pvStop();
         },
         onKey: function (k) {
-            var grid = itemsGrid(), cat;
+            var grid = itemsGrid(), cat, step;
             B.pending = null; // the user took over
             if (B.tab === 'live' && B.num.key(k)) { return true; }
             if (B.zone === 'cats') {
                 cat = B.cats.current();
-                if (k === K.UP) {
-                    if (B.cats.move(0, -1)) { scheduleCatLoad(); }
-                } else if (k === K.DOWN) {
-                    if (B.cats.move(0, 1)) { scheduleCatLoad(); }
+                if (k === K.UP || k === K.DOWN) {
+                    if (B.cats.move(0, k === K.UP ? -1 : 1)) { scheduleCatLoad(); }
                 } else if (k === K.CHUP || k === K.CHDOWN) {
                     B.cats.page(k === K.CHUP ? -1 : 1);
                     scheduleCatLoad();
-                } else if (k === K.ENTER && cat && cat.id === '@search') {
-                    search();
-                } else if (k === K.ENTER && cat && cat.id === '@sort') {
-                    sortNext();
+                } else if (k === K.ENTER && cat && cat.spec && cat.spec.ok) {
+                    cat.spec.ok();
                 } else if (k === K.RIGHT || k === K.ENTER) {
                     if (grid.items.length) { setZone('items'); }
                 } else if (k === K.BACK) {
@@ -435,14 +444,9 @@
             }
 
             // items
-            if (k === K.LEFT) {
-                if (!grid.move(-1, 0)) { setZone('cats'); }
-            } else if (k === K.RIGHT) {
-                grid.move(1, 0);
-            } else if (k === K.UP) {
-                grid.move(0, -1);
-            } else if (k === K.DOWN) {
-                grid.move(0, 1);
+            step = STEPS[k];
+            if (step) {
+                if (!grid.move(step[0], step[1]) && k === K.LEFT) { setZone('cats'); } // left of the first column: the categories
             } else if (k === K.CHUP || k === K.CHDOWN) {
                 grid.page(k === K.CHUP ? -1 : 1);
             } else if (k === K.ENTER) {
@@ -464,13 +468,7 @@
     // Another playlist was opened: nothing kept of the previous one
     screens.browse.reset = function () {
         B.mem = {};
-        B.epgCache = {};
     };
-
-    // The full screen went to another channel: the list follows
-    screens.browse.follow = function (index) { B.list.index = index; };
-
-    screens.browse.epgGet = epgGet;
 
     // At the start of the application: opens the channel watched last, when the user asked for it in the
     // settings and there is one. Otherwise the home screen stays.
@@ -479,8 +477,10 @@
         if (Prefs.get('startLive') && last) { go('browse', { tab: 'live', last: last }); }
     };
 
-    // The stream of the preview window is handed to the full screen and back, never reopened
-    screens.browse.preview = {
+    // What the full screen gets with the channel list (see itemActivate): the stream of the preview window is
+    // handed to it and back, never reopened, and the list follows the channel it reaches.
+    var HOST = {
+        follow: function (index) { B.list.index = index; },
         // The full screen asks for the stream of this channel: { ready } when the window plays it, else null
         take: function (id) {
             var playing = id !== null && PV.id === id && !PV.failed;

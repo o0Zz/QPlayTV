@@ -4,13 +4,15 @@
 //   connect(cb(err, count, info))        checks the playlist and makes it ready; count: entries found or
 //                                        null, info: facts about the account ({ exp, ... }) or null
 //   categories(type, cb), streams(type, categoryId, cb), vodInfo(id, cb), seriesInfo(id, cb),
-//   shortEpg(streamId, cb), streamUrl(kind, id, ext), clearCache()
+//   shortEpg(streamId, cb), epg(streamId, cb), streamUrl(kind, id, ext), clearCache()
 // type is 'live', 'vod' or 'series'. A stream carries cat, the id of its category.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
 
     var Api = QP.api = { account: null, source: null, info: null };
+    var EPG_AGE = 300000; // ms a programme guide is good for
+    var epgCache = {}; // channel id -> { at, list }
 
     // account: a playlist ({ type: 'xtream' | 'm3u', url, ... }), or null for none
     Api.setAccount = function (account) {
@@ -18,6 +20,7 @@
         Api.source = account ? (QP.sources[account.type] || QP.sources.xtream)(account) : null;
         Api.info = null;
         Api.countsCache = {};
+        epgCache = {};
     };
 
     // What is open now, to come back to it when another playlist fails to open
@@ -54,6 +57,17 @@
     Api.seriesInfo = function (id, cb) { Api.source.seriesInfo(id, cb); };
 
     Api.shortEpg = function (streamId, cb) { Api.source.shortEpg(streamId, cb); };
+
+    // The programmes of a channel for the screens: cb(list), an empty list when the server gives none.
+    // Kept five minutes: going through the channels again asks nothing.
+    Api.epg = function (streamId, cb) {
+        var cached = epgCache[streamId], now = new Date().getTime();
+        if (cached && now - cached.at < EPG_AGE) { return cb(cached.list); }
+        Api.shortEpg(streamId, function (err, list) {
+            if (err) { list = []; } else { epgCache[streamId] = { at: now, list: list }; }
+            cb(list);
+        });
+    };
 
     // kind: 'live', 'vod' or 'series' (an episode)
     Api.streamUrl = function (kind, id, ext) { return Api.source.streamUrl(kind, id, ext); };

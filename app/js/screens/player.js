@@ -1,5 +1,6 @@
 // Screen: full-screen playback, for a channel, a movie or an episode. The bar, the options panel, zapping.
-// Playback itself is in ../player.js; a channel coming from the preview window keeps its stream.
+// Playback itself is in ../player.js; a channel coming from the preview window keeps its stream. This screen
+// knows no other screen: the one that opens it gives the list, and what to do with the stream on the way back.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
@@ -79,7 +80,7 @@
             PL.shownProg = false; // forces a redraw
             // After the zapping pause: ten channels crossed do not ask for ten programme guides
             PL.epgTimer = setTimeout(function () {
-                screens.browse.epgGet({ id: it.id }, function (list) {
+                Api.epg(it.id, function (list) {
                     if (plItem() !== it || !PL.live) { return; }
                     PL.epg = list;
                     if (plOsdVisible()) { plDrawEpg(); }
@@ -464,7 +465,9 @@
             document.documentElement.classList.add('playing');
             plApplySubSize();
             screens.player.el.className = 'screen active' + (PL.live ? ' live' : '');
-            kept = screens.browse.preview.take(PL.live ? plItem().id : null);
+            // host: the screen the channel list comes from, when it has a preview window ({ take, give, follow })
+            PL.host = arg.host || null;
+            kept = PL.host && PL.host.take(plItem().id);
             if (kept) { plAdopt(kept.ready); } else { plStart(arg.startMs || 0); }
         },
         leave: function () {
@@ -479,10 +482,10 @@
             plMsg('');
             $('p-subs').innerHTML = '';
             $('p-osd').classList.remove('on');
-            if (PL.live) { screens.browse.follow(PL.i); } // the queue is the channel list
-            if (PL.live && PL.streaming) {
+            if (PL.host) { PL.host.follow(PL.i); } // the queue is its channel list
+            if (PL.host && PL.streaming) {
                 // Back to the list: the stream goes on in the preview window
-                screens.browse.preview.give(plItem().id, PL.ready);
+                PL.host.give(plItem().id, PL.ready);
             } else {
                 Player.stop();
                 document.documentElement.classList.remove('playing');
