@@ -251,6 +251,19 @@ const T0 = Date.now();
     await key('Escape'); await sleep(300);
     check('back to grid, index kept', await page.evaluate(() => /film 238/.test(document.querySelector('#grid .cur .po-t').innerText)));
 
+    // home: what is left to watch, one row under the tiles
+    await key('Escape'); await key('Escape'); await sleep(300);
+    check('home lists what is left to watch', await active() === 's-home' && await page.evaluate(() => document.querySelectorAll('#h-cont .cw').length) === 1 && /film 238/.test(await txt('#h-cont')) && /Reprendre/.test(await txt('#h-cont-t')) &&
+        await page.evaluate(() => document.getElementById('h-cont').offsetTop > 730 && document.querySelector('#h-cont .cw-fill').offsetWidth > 50));
+    await key('ArrowDown'); await sleep(100);
+    check('down from the tiles reaches it', await page.evaluate(() => !!document.querySelector('#h-cont .cw.focus') && !document.querySelector('#h-tiles .focus')));
+    await shot('home-continue');
+    await key('Enter'); await sleep(1800);
+    check('it plays from where it stopped', await active() === 's-player' && await page.$eval('#html-player', v => v.currentTime) > 25);
+    await key('Escape'); await sleep(400);
+    check('back on home, cursor kept', await active() === 's-home' && await page.evaluate(() => !!document.querySelector('#h-cont .cw.focus')));
+    await key('ArrowUp'); await key('Enter'); await sleep(700); await key('ArrowRight'); await sleep(200);
+
     // search
     await key('Escape'); check('resume category appeared', /Reprendre/.test(await txt('#cats')) && /Films récents/.test(await txt('#cats .cur'))); await key('ArrowUp', 4); await sleep(500);
     check('on search category', /Rechercher/.test(await txt('#cats .cur')));

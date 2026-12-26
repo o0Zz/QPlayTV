@@ -1,14 +1,16 @@
-// Screen: home. The four tiles, the playlist in use, the refresh button.
+// Screen: home. The four tiles, the playlist in use, the refresh button, and what is left to watch.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
 
     var U = QP.util, Api = QP.api, Playlists = QP.playlists, T = QP.t, Icon = QP.icon, K = QP.KEY, UI = QP.ui, Session = QP.session;
     var $ = U.byId;
-    var screens = UI.screens, go = UI.go, toast = UI.toast, expiry = UI.expiry, VERSION = UI.VERSION, Bar = UI.Bar, Button = UI.Button;
+    var screens = UI.screens, go = UI.go, toast = UI.toast, expiry = UI.expiry, VERSION = UI.VERSION, Bar = UI.Bar, Button = UI.Button, imgTag = UI.imgTag;
 
     // Row 0: the four sections. Row 1: the small "refresh the catalogue" button next to the clock.
-    var H = { bar: null, row: 0, busy: false };
+    // Row 2: the films and episodes left in progress, when there are some.
+    var H = { bar: null, cont: null, row: 0, busy: false };
+    var CONT_MAX = 5;
     var TILES = ['live', 'vod', 'series', 'settings'];
 
     function renderTile(id, i, focused) {
@@ -16,8 +18,27 @@
             '<div class="tile-l">' + U.esc(T('tab.' + id)) + '</div></div>';
     }
 
+    // The last films and episodes left in progress, newest first. Read from what the device holds: no request.
+    function contItems() {
+        var list = QP.resume.list('vod').concat(QP.resume.list('series')), out = [], i;
+        list.sort(function (a, b) { return b.ts - a.ts; });
+        for (i = 0; i < list.length && out.length < CONT_MAX; i++) { if (list[i].t > 30) { out.push(list[i]); } }
+        return out;
+    }
+
+    function renderCont(r, i, focused) {
+        return '<div class="cw n' + i + (focused ? ' focus' : '') + '"><div class="cw-img">' + imgTag(r.icon) + '</div>' +
+            '<div class="cw-t ell">' + U.esc(r.name) + '</div>' +
+            '<div class="cw-s">' + U.fmtTime(r.t) + (r.d ? ' / ' + U.fmtTime(r.d) : '') + '</div>' +
+            '<div class="cw-bar"><div class="cw-fill w' + (r.d ? Math.max(0, Math.min(100, Math.round(r.t * 100 / r.d))) : 0) + '"></div></div></div>';
+    }
+
     function homeDraw() {
-        var a = Api.account, info = Api.info, e = expiry(info ? info.exp : undefined);
+        var a = Api.account, info = Api.info, e = expiry(info ? info.exp : undefined), cont = contItems();
+        if (H.row === 2 && !cont.length) { H.row = 0; } // the last one was watched to its end
+        H.cont.focused = H.row === 2;
+        H.cont.set(cont);
+        $('h-cont-t').innerHTML = cont.length ? Icon('resume', 30) + U.esc(T('cat.resume')) : '';
         H.bar.focused = H.row === 0;
         H.bar.set(TILES);
         $('h-info').innerHTML = Icon('playlists', 30) + U.esc(Playlists.label(a)) + '<span class="sep"></span>' +
@@ -46,14 +67,18 @@
     screens.home = {
         el: $('s-home'),
         enter: function () {
-            if (!H.bar) { H.bar = new Bar($('h-tiles'), { render: renderTile }); }
+            if (!H.bar) {
+                H.bar = new Bar($('h-tiles'), { render: renderTile });
+                H.cont = new Bar($('h-cont'), { render: renderCont });
+            }
             H.bar.index = 0;
+            H.cont.index = 0;
             H.row = 0;
             H.busy = false;
             homeDraw();
         },
-        resume: function () { // the tile that was opened keeps the cursor
-            H.row = 0;
+        resume: function () { // the tile or the title that was opened keeps the cursor
+            if (H.row !== 2) { H.row = 0; }
             homeDraw();
         },
         leave: function () { if (H.busy) { Session.cancel(); } },
@@ -66,14 +91,19 @@
                 }
                 return true;
             }
+            var r;
             if (k === K.UP) {
-                H.row = 1;
+                H.row = H.row === 2 ? 0 : 1;
             } else if (k === K.DOWN) {
-                H.row = 0;
-            } else if (H.row === 0 && H.bar.key(k)) {
+                H.row = H.row === 1 ? 0 : (H.cont.items.length ? 2 : 0);
+            } else if ((H.row === 0 && H.bar.key(k)) || (H.row === 2 && H.cont.key(k))) {
                 return true;
             } else if (k === K.ENTER) {
                 if (H.row === 1) { return homeRefresh(), true; }
+                if (H.row === 2) { // straight to the picture, where it stopped
+                    r = H.cont.current();
+                    return go('player', { queue: [{ kind: r.kind, id: r.id, ext: r.ext, name: r.name, icon: r.icon }], index: 0, startMs: r.t * 1000 }), true;
+                }
                 return (H.bar.current() === 'settings' ? go('settings') : go('browse', { tab: H.bar.current() })), true;
             } else if (k === K.BACK) {
                 return UI.askExit(), true;
