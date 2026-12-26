@@ -1,12 +1,16 @@
-// Writes one version number everywhere it lives. The CI runs it with the git tag (v1.2.3 -> 1.2.3).
+// Writes the version number in the files a package is made from. The number is the last version tag of git
+// (v1.2.3 -> 1.2.3), or the one given.
+//   node tools/set-version.js          (the CI runs this before it builds)
 //   node tools/set-version.js 1.2.3
-// Files: app/js/version.js (shown in the interface), app/config.xml (Samsung), app/appinfo.json (LG), package.json.
+// Files: app/config.xml (Samsung), app/appinfo.json (LG), package.json (Android reads it). In git they hold
+// 0.0.0 and stay so: do not commit what this writes. The interface gets its number from tools/stamp.js, and
+// build.ps1 puts it in the Samsung package by itself.
 const fs = require('fs');
 const path = require('path');
 
-const version = String(process.argv[2] || '').replace(/^v/, '');
+const version = String(process.argv[2] || require('./stamp.js').version).replace(/^v/, '');
 if (!/^\d+\.\d+\.\d+$/.test(version)) {
-    console.error('Usage: node tools/set-version.js <major.minor.patch>   (got "' + (process.argv[2] || '') + '")');
+    console.error('Usage: node tools/set-version.js [major.minor.patch]   (got "' + version + '")');
     process.exit(1);
 }
 
@@ -20,7 +24,6 @@ function edit(file, pattern, replacement) {
 }
 
 console.log('version ' + version);
-edit('app/js/version.js', /QP\.version = '[^']*';/, "QP.version = '" + version + "';");
 edit('app/config.xml', /(<widget[^>]*\sversion=")[^"]*(")/, '$1' + version + '$2');
 edit('app/appinfo.json', /("version":\s*")[^"]*(")/, '$1' + version + '$2');
 edit('package.json', /("version":\s*")[^"]*(")/, '$1' + version + '$2');

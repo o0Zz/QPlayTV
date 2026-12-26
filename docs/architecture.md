@@ -70,7 +70,7 @@ app/                    the application, packed as is for both brands
   appinfo.json          LG manifest
   index.html            every screen
   css/app.css           absolute layout in 1920x1080
-  js/version.js         QP.version, written by tools/set-version.js
+  js/build.js           QP.version and QP.revision, written at build time by tools/stamp.js, not in git
   js/defaults.js        built-in playlist (empty by default)
   js/core.js            utilities, storage, journal of the requests, HTTP client
   js/userdata.js        what the device keeps: playlists, profiles, and per profile and playlist the
@@ -124,7 +124,7 @@ tools/
   unit.js               unit tests of the sources (xtream.js, m3u.js): canned answers, no browser, no server
   shots.js              makes the screenshots of the README (docs/screenshots) from the demo data
   es5.js                checks that app/js is valid ES5
-  set-version.js        writes the version everywhere
+  set-version.js        writes the version of the last tag in the package manifests (CI)
   make-logo.js, make-bg.js, make-font.sh    redraw the artwork
 build.ps1               Samsung package, not signed
 .github/workflows/ci.yml   checks, packages, release on a tag
@@ -231,9 +231,16 @@ A playlist that fails to open leaves the previous one active.
 
 ## Version and release
 
-One version number, written by `tools/set-version.js` in `app/js/version.js`, `app/config.xml`,
-`app/appinfo.json` and `package.json`. The CI takes it from the git tag `vX.Y.Z`, runs the checks,
-builds both packages and publishes a release.
+The version is the last git tag `vX.Y.Z`: a release needs the tag and nothing else, no file to edit, no
+commit. Every build reads it:
+
+- `tools/stamp.js` writes it with the revision in `app/js/build.js` (not in git) for the interface;
+- `build.ps1` puts it in the `config.xml` of the Samsung package;
+- the CI runs `node tools/set-version.js`, which writes it in `app/config.xml`, `app/appinfo.json` and
+  `package.json` (Android reads that one) before it builds, runs the checks, and publishes a release on a tag.
+
+In git those three files hold `0.0.0` and stay so. An LG or Android package built by hand needs
+`node tools/set-version.js` first; do not commit what it writes.
 
 ## Ideas not done
 

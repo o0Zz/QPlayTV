@@ -604,7 +604,7 @@ const T0 = Date.now();
     const appFile = f => require('fs').existsSync(path.join(__dirname, '..', 'app', f));
     check('LG manifest: id, files and version in step with Samsung', /^[a-z0-9.]+$/.test(info.id) && appFile(info.main) && appFile(info.icon) && appFile(info.largeIcon) &&
         require('fs').readFileSync(path.join(__dirname, '..', 'app', 'config.xml'), 'utf8').indexOf('version="' + info.version + '"') > 0 &&
-        await page.evaluate(() => QP.version) === info.version && require('../package.json').version === info.version);
+        /^\d+\.\d+\.\d+$/.test(await page.evaluate(() => QP.version)) && require('../package.json').version === info.version);
     await lg.close();
 
     console.log(errors.length ? errors.join('\n') : 'NO PAGE ERRORS');

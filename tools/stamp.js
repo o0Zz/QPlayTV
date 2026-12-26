@@ -1,4 +1,6 @@
-// Writes app/js/build.js: the revision shown after the version number, as in "1.0.0+21".
+// Writes app/js/build.js: the version and the revision shown in the interface, as in "1.0.0+21".
+//   version = the last version tag of git (v1.2.3 -> 1.2.3). Nothing to edit, nothing to commit for a release:
+//   putting the tag is enough.
 //   revision = number of commits since the last version tag (vX.Y.Z); nothing on the tag itself.
 //   Files changed and not committed yet: the date and time of the build follow, "1.0.0+21.1223-2315".
 // The file is not kept in git. Run by build.ps1, by the test server when it starts, and by the CI.
@@ -9,6 +11,12 @@ const { execSync } = require('child_process');
 const root = path.join(__dirname, '..');
 function git(args) {
     try { return execSync('git ' + args, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { return ''; }
+}
+
+// The last version tag; without git (sources taken as an archive), what package.json says
+function version() {
+    const tag = /^v(\d+\.\d+\.\d+)$/.exec(git('describe --tags --abbrev=0 --match "v*"'));
+    return tag ? tag[1] : require('../package.json').version;
 }
 
 function revision() {
@@ -22,7 +30,9 @@ function revision() {
     return rev;
 }
 
-const rev = revision();
+const rev = revision(), ver = version();
 fs.writeFileSync(path.join(root, 'app', 'js', 'build.js'),
-    '// Written by tools/stamp.js at build time. Not kept in git.\nvar QP = window.QP || {};\nQP.revision = \'' + rev + '\';\n');
-if (require.main === module) { console.log('revision ' + (rev || '(none: on a version tag)')); }
+    '// Written by tools/stamp.js at build time. Not kept in git.\nvar QP = window.QP || {};\nQP.version = \'' + ver + '\';\nQP.revision = \'' + rev + '\';\n');
+module.exports = { version: ver };
+// --version: the number alone, for a build script
+if (require.main === module) { console.log(process.argv[2] === '--version' ? ver : 'version ' + ver + ', revision ' + (rev || '(none: on a version tag)')); }
