@@ -25,7 +25,7 @@ QP.langs.pt = {
     "err.http": "Erro do servidor (HTTP {0})",
     "err.empty": "Lista vazia ou ilegível",
     "err.unknown": "Erro desconhecido",
-    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Todos os direitos reservados",
+    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Licença MIT",
     "exp.on": "{0}",
     "exp.days": "{0} (faltam {1} dias)",
     "exp.expired": "Expirou em {0}",

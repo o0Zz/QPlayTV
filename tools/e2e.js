@@ -88,7 +88,7 @@ const T0 = Date.now();
     check('home shows the version of the server when the server gives one', /Version du serveur 9\.8\.7/.test(await txt('#h-info')));
     check('home: playlist under the logo, refresh next to the clock', await page.$eval('#h-info', e => e.getBoundingClientRect().top < 260) && await page.$eval('#h-refresh', e => e.getBoundingClientRect().top < 120 && e.getBoundingClientRect().left > 1700));
     check('home shows the time and the day', /^\d\d:\d\d$/.test(await txt('#h-clock')) && /^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi) \d+ \S+$/.test(await txt('#h-date')));
-    check('home footer: name, version, rights', /QPlayTV v\d+\.\d+\.\d+(\+[0-9.-]+)? · © \d{4} o0Zz · Tous droits réservés/.test(await txt('#h-foot')));
+    check('home footer: name, version, licence', /QPlayTV v\d+\.\d+\.\d+(\+[0-9.-]+)? · © \d{4} o0Zz · Licence MIT/.test(await txt('#h-foot')));
     check('tiles side by side, big icons, without any style attribute', await page.evaluate(() => {
         var t = document.querySelectorAll('#h-tiles .tile'), ic = document.querySelector('#h-tiles .ic');
         return t[1].offsetLeft === 440 && t[3].offsetLeft === 1320 && ic.offsetWidth === 130 && !document.querySelector('#app [style*="font-size"], #h-tiles [style]');

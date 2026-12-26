@@ -25,7 +25,7 @@ QP.langs.pl = {
     "err.http": "Błąd serwera (HTTP {0})",
     "err.empty": "Playlista pusta lub nieczytelna",
     "err.unknown": "Nieznany błąd",
-    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Wszelkie prawa zastrzeżone",
+    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Licencja MIT",
     "exp.on": "{0}",
     "exp.days": "{0} (pozostało dni: {1})",
     "exp.expired": "Wygasło {0}",

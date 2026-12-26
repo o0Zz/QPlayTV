@@ -25,7 +25,7 @@ QP.langs.en = {
     "err.http": "Server error (HTTP {0})",
     "err.empty": "Empty or unreadable playlist",
     "err.unknown": "Unknown error",
-    "home.foot": "QPlayTV v{0} · © {1} o0Zz · All rights reserved",
+    "home.foot": "QPlayTV v{0} · © {1} o0Zz · MIT licence",
     "exp.on": "{0}",
     "exp.days": "{0} ({1} days left)",
     "exp.expired": "Expired on {0}",

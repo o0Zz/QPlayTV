@@ -2,6 +2,7 @@
   "name": "qplaytv",
   "version": "1.1.1",
   "private": true,
+  "license": "MIT",
   "description": "Free IPTV player for Samsung (Tizen) and LG (webOS) TVs",
   "scripts": {
     "dev": "node tools/mock-server.js --port 8090",

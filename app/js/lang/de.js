@@ -25,7 +25,7 @@ QP.langs.de = {
     "err.http": "Serverfehler (HTTP {0})",
     "err.empty": "Playlist leer oder nicht lesbar",
     "err.unknown": "Unbekannter Fehler",
-    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Alle Rechte vorbehalten",
+    "home.foot": "QPlayTV v{0} · © {1} o0Zz · MIT-Lizenz",
     "exp.on": "{0}",
     "exp.days": "{0} (noch {1} Tage)",
     "exp.expired": "Abgelaufen am {0}",

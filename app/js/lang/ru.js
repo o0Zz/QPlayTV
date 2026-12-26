@@ -25,7 +25,7 @@ QP.langs.ru = {
     "err.http": "Ошибка сервера (HTTP {0})",
     "err.empty": "Плейлист пуст или не читается",
     "err.unknown": "Неизвестная ошибка",
-    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Все права защищены",
+    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Лицензия MIT",
     "exp.on": "{0}",
     "exp.days": "{0} (осталось дней: {1})",
     "exp.expired": "Истёк {0}",

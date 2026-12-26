@@ -25,7 +25,7 @@ QP.langs.nl = {
     "err.http": "Serverfout (HTTP {0})",
     "err.empty": "Afspeellijst leeg of onleesbaar",
     "err.unknown": "Onbekende fout",
-    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Alle rechten voorbehouden",
+    "home.foot": "QPlayTV v{0} · © {1} o0Zz · MIT-licentie",
     "exp.on": "{0}",
     "exp.days": "{0} (nog {1} dagen)",
     "exp.expired": "Verlopen op {0}",

@@ -25,7 +25,7 @@ QP.langs.tr = {
     "err.http": "Sunucu hatası (HTTP {0})",
     "err.empty": "Liste boş veya okunamıyor",
     "err.unknown": "Bilinmeyen hata",
-    "home.foot": "QPlayTV v{0} · © {1} o0Zz · Tüm hakları saklıdır",
+    "home.foot": "QPlayTV v{0} · © {1} o0Zz · MIT lisansı",
     "exp.on": "{0}",
     "exp.days": "{0} ({1} gün kaldı)",
     "exp.expired": "{0} tarihinde sona erdi",

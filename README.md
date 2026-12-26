@@ -262,6 +262,10 @@ WebKit.
 QPlayTV is a player and provides no content. You are responsible for the playlists you add. Nothing
 is collected. Full text: [TERMS.md](TERMS.md), short form in the application (Settings).
 
+## Licence
+
+[MIT](LICENSE): use it, change it, share it, keeping the copyright line. No warranty.
+
 ## Icons
 
 The icon font is a subset of Google's Material Icons, under the Apache License 2.0
