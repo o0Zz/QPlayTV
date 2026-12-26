@@ -1,4 +1,4 @@
-// What the device keeps for the user: the playlists, the playback positions and the favourites.
+// What the device keeps for the user: the playlists, the playback positions, the favourites and what was watched.
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
@@ -100,6 +100,36 @@
         return out;
     };
 
+    // ---------------------------------------------------------------- watched
+    // Films and episodes played to their end, per playlist: 'kind:id' -> time of the mark. Lists show a check.
+    var Watched = QP.watched = {};
+    var WATCHED_MAX = 2000;
+    var watchedKey = 'watched';
+    var watchedMem = null; // read once, as the positions
+
+    Watched.setScope = function (playlistId) {
+        watchedKey = 'watched.' + playlistId;
+        watchedMem = null;
+    };
+
+    Watched.all = function () {
+        if (!watchedMem) { watchedMem = Store.get(watchedKey, {}); }
+        return watchedMem;
+    };
+
+    Watched.has = function (kind, id) { return !!Watched.all()[kind + ':' + id]; };
+
+    Watched.add = function (kind, id) {
+        var all = Watched.all(), keys, i;
+        all[kind + ':' + id] = new Date().getTime();
+        keys = Object.keys(all);
+        if (keys.length > WATCHED_MAX) { // the oldest marks go
+            keys.sort(function (a, b) { return all[a] - all[b]; });
+            for (i = 0; i < keys.length - WATCHED_MAX; i++) { delete all[keys[i]]; }
+        }
+        Store.set(watchedKey, all);
+    };
+
     // ---------------------------------------------------------------- playlists
     // A playlist: { id, type: 'xtream' | 'm3u', name, url, user, pass } (user and pass: xtream only)
     var Playlists = QP.playlists = {};
@@ -155,6 +185,8 @@
         Store.set('playlists', out);
         Store.del('resume.' + id);
         Store.del('fav.' + id);
+        Store.del('watched.' + id);
+        watchedMem = null;
         resumeMem = null;
         favMem = null;
     };

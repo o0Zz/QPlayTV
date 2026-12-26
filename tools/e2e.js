@@ -266,6 +266,7 @@ const T0 = Date.now();
     await key('ArrowRight'); await key('Enter'); await sleep(500); await key('Enter'); await sleep(1500);
     await page.$eval('#html-player', v => { v.currentTime = v.duration - 0.3; }); await sleep(2000);
     check('end of movie returns to detail', await active() === 's-detail');
+    check('film played to its end is kept as watched', await page.evaluate(() => /^vod:\d+$/.test(Object.keys(JSON.parse(localStorage.getItem('qp.watched.p1') || '{}')).join()) && QP.watched.has('vod', Object.keys(QP.watched.all())[0].split(':')[1])));
     await key('Escape'); await sleep(900);
     check('resume category removed', !/Reprendre/.test(await txt('#cats')));
     check('fell back on Tout', /Tout/.test(await txt('#cats .cur')) && await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length) > 6);
@@ -279,14 +280,19 @@ const T0 = Date.now();
     await key('ArrowDown'); await key('ArrowRight'); await key('Enter'); await sleep(700);
     check('series screen', await active() === 's-series');
     check('3 seasons', await page.evaluate(() => document.querySelectorAll('#se-seasons .vg-cell').length) === 3);
+    check('series: one button to start, under the cursor', /Lire S1 E01/.test(await txt('#se-btns .btn.focus')) && await page.evaluate(() => document.getElementById('se-seasons').offsetTop > document.getElementById('se-btns').offsetTop + 60));
     await shot('series');
-    await key('ArrowDown'); await key('ArrowRight'); await key('ArrowDown', 2); await key('Enter'); await sleep(1500);
+    await key('ArrowDown', 2); await key('ArrowRight'); await key('ArrowDown', 2); await key('Enter'); await sleep(1500);
     check('episode playing', await active() === 's-player' && /S2 E03/.test(await txt('#p-sub')));
     // end of episode -> next one
     await page.$eval('#html-player', v => { v.currentTime = v.duration - 0.3; }); await sleep(2500);
     check('auto next episode', /S2 E04/.test(await txt('#p-sub')));
     await key('Escape'); await sleep(300);
     check('back to series', await active() === 's-series');
+    check('watched episode has its mark, the button offers the next one', await page.evaluate(() => document.querySelectorAll('#se-episodes .ep-w').length === 1 && /E03/.test(document.querySelector('#se-episodes .ep-w').parentNode.innerText)) && /Épisode suivant : S2 E04/.test(await txt('#se-btns')));
+    await key('ArrowUp', 4); await sleep(100);
+    check('up from the first episode reaches the button', await page.evaluate(() => !!document.querySelector('#se-btns .btn.focus')));
+    await shot('series-next');
     await key('Escape'); await sleep(300);
 
     // settings: reached from home, kept choices

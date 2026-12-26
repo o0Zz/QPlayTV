@@ -101,7 +101,10 @@
         if (!it || PL.live || !PL.ready) { return; }
         PL.lastSave = PL.pos;
         if (PL.pos < 30000) { return; }
-        if (PL.dur && PL.pos > PL.dur * 0.95) { return Resume.remove(it.kind, it.id); }
+        if (PL.dur && PL.pos > PL.dur * 0.95) { // the credits: watched, nothing to resume
+            QP.watched.add(it.kind, it.id);
+            return Resume.remove(it.kind, it.id);
+        }
         Resume.set({ kind: it.kind, id: it.id, ext: it.ext, name: it.sub ? it.name + ' — ' + it.sub : it.name, icon: it.icon || '', t: Math.floor(PL.pos / 1000), d: Math.floor(PL.dur / 1000) });
     }
 
@@ -189,6 +192,7 @@
         var it = plItem();
         if (PL.live) { return plRetry(T('p.ended')); }
         Resume.remove(it.kind, it.id);
+        QP.watched.add(it.kind, it.id);
         if (it.kind === 'series' && PL.i < PL.q.length - 1 && Prefs.get('autoNext')) {
             PL.i++;
             return plStart(0);

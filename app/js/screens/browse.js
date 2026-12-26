@@ -40,8 +40,9 @@
     }
 
     function renderPoster(m) {
+        var kind = m.kind || (B.tab === 'vod' ? 'vod' : 'none'); // a series is not played, its episodes are
         return '<div class="po"><div class="po-img"><div class="po-ph">' + U.esc(m.name) + '</div>' + imgTag(m.icon) +
-            resumeBar(m.kind || (B.tab === 'vod' ? 'vod' : 'none'), m.id, 'po-bar') + '</div>' +
+            resumeBar(kind, m.id, 'po-bar') + (QP.watched.has(kind, m.id) ? '<div class="po-w">' + Icon('check', 26) + '</div>' : '') + '</div>' +
             (m.rating > 0 ? '<div class="po-r">★ ' + m.rating.toFixed(1) + '</div>' : '') +
             '<div class="po-t">' + U.esc(m.name) + '</div></div>';
     }
