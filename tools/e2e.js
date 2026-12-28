@@ -628,12 +628,12 @@ const T0 = Date.now();
     check('Samsung plays through AVPlay, picture moved without reopening', /^open\(http:\/\/x\/1\.ts\) rect\(1280,136,600,338\) .*prepare play\(\) rect\(0,0,1920,1080\) pause\(\) stop\(\) close\(\) d=5000$/.test(avLog) && (avLog.match(/open\(/g) || []).length === 1);
     check('Samsung buffer: nothing asked by default, seconds when the user chose', avLog.indexOf('buffer(') < 0 && await tv.evaluate(() => {
         var before = window.__av.length, log;
-        QP.player.open('http://x/2.mkv', { buffer: 'long' });
+        QP.player.open('http://x/2.mkv', { buffer: 15 });
         log = window.__av.slice(before).join(' ');
         QP.player.stop();
-        return /^open\(http:\/\/x\/2\.mkv\) buffer\(PLAYER_BUFFER_FOR_PLAY,PLAYER_BUFFER_SIZE_IN_SECOND,5\) buffer\(PLAYER_BUFFER_FOR_RESUME,PLAYER_BUFFER_SIZE_IN_SECOND,10\) /.test(log) &&
-            QP.prefs.values('bufVod').join() === 'auto,short,long' && QP.prefs.get('bufLive') === 'auto';
-    }) && await page.evaluate(() => QP.prefs.values('bufLive').join()) === 'auto');
+        return /^open\(http:\/\/x\/2\.mkv\) buffer\(PLAYER_BUFFER_FOR_PLAY,PLAYER_BUFFER_SIZE_IN_SECOND,15\) buffer\(PLAYER_BUFFER_FOR_RESUME,PLAYER_BUFFER_SIZE_IN_SECOND,15\) /.test(log) &&
+            QP.prefs.values('bufVod').join() === '0,2,5,10,15,20,30' && QP.prefs.values('bufLive').join() === '0,1,2,3,4,5,7,10' && QP.prefs.get('bufLive') === 0;
+    }) && await page.evaluate(() => QP.prefs.values('bufLive').join()) === '0');
     check('Samsung exit', await tv.evaluate(() => QP.platforms.current().exit() && window.__exit === true));
     await tv.close();
 

@@ -44,6 +44,9 @@
 
     function onOff(key) { return T(Prefs.get(key) ? 'set.on' : 'set.off'); }
 
+    // A buffer: its seconds, or "automatic" when the device decides
+    function seconds(key) { return Prefs.get(key) ? Prefs.get(key) + ' s' : T('set.buf.auto'); }
+
     // ---------------------------------------------------------------- USB stick
     function usbError(err) {
         UI.toast(err === 'nostick' || err === 'nofile' ? T('backup.err.' + err, Backup.FILE) : T('backup.err.other', err));
@@ -96,7 +99,7 @@
                 items.push(pref('englive', 'engLive', T('set.eng.' + Prefs.get('engLive'))), pref('engvod', 'engVod', T('set.eng.' + Prefs.get('engVod'))));
             }
             if (Prefs.values('bufLive').length > 1) { // a choice only where the player lets its buffer be set
-                items.push(pref('buflive', 'bufLive', T('set.buf.' + Prefs.get('bufLive')), 'time'), pref('bufvod', 'bufVod', T('set.buf.' + Prefs.get('bufVod')), 'time'));
+                items.push(pref('buflive', 'bufLive', seconds('bufLive'), 'time'), pref('bufvod', 'bufVod', seconds('bufVod'), 'time'));
             }
             items.push(pref('autonext', 'autoNext', onOff('autoNext')), pref('startlive', 'startLive', onOff('startLive'), 'live'));
             return items;

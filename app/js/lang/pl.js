@@ -111,8 +111,6 @@ QP.langs.pl = {
     "set.buflive": "Bufor telewizji na żywo",
     "set.bufvod": "Bufor filmów i seriali",
     "set.buf.auto": "Automatyczny",
-    "set.buf.short": "Krótki",
-    "set.buf.long": "Długi",
     "set.autonext": "Następny odcinek automatycznie",
     "set.startlive": "Uruchamiaj na ostatnim kanale",
     "set.on": "Tak",

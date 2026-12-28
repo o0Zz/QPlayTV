@@ -111,8 +111,6 @@ QP.langs.pt = {
     "set.buflive": "Buffer da TV em direto",
     "set.bufvod": "Buffer de filmes e séries",
     "set.buf.auto": "Automático",
-    "set.buf.short": "Curto",
-    "set.buf.long": "Longo",
     "set.autonext": "Episódio seguinte automático",
     "set.startlive": "Iniciar no último canal",
     "set.on": "Sim",

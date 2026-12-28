@@ -7,19 +7,17 @@
     function errText(e) { return (e && (e.name || e.message)) || String(e || 'error'); }
 
     // ---------------------------------------------------------------- AVPlay
-    // Seconds of stream AVPlay wants before it starts (play) and before it goes on after a stall (resume).
-    // 'auto' is not here: nothing is asked, the TV decides. NEVER MEASURED ON A TV: values to tune.
-    var BUFFER = { 'short': { play: 1, resume: 2 }, 'long': { play: 5, resume: 10 } };
-
     var AvPlayEngine = QP.inherit(QP.PlayerEngine, {
         open: function (url, startMs, rect, ev, buffer) {
-            var a = av(), platform = QP.platforms.current(), b = BUFFER.hasOwnProperty(buffer) ? BUFFER[buffer] : null;
+            var a = av(), platform = QP.platforms.current();
             try {
                 a.open(url);
-                if (b) { // only between open and prepare
+                // Seconds of stream AVPlay wants before it starts and before it goes on after a stall. Only
+                // between open and prepare. 0: nothing is asked, the TV decides. NEVER RUN ON A TV.
+                if (buffer > 0) {
                     try {
-                        a.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', b.play);
-                        a.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', b.resume);
+                        a.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', buffer);
+                        a.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', buffer);
                     } catch (e0) { /* a model that refuses it plays with its own buffer */ }
                 }
                 a.setDisplayRect(rect.x, rect.y, rect.w, rect.h);
@@ -238,7 +236,7 @@
         engines: function () { return av() ? ['native', 'html'] : ['html']; },
 
         // AVPlay only: the HTML5 player of the TV keeps its own buffer
-        buffers: function () { return av() ? ['auto', 'short', 'long'] : ['auto']; },
+        canBuffer: function () { return !!av(); },
 
         createEngine: function (id) { return av() && id !== 'html' ? new AvPlayEngine() : new QP.HtmlVideoEngine(); }
     });

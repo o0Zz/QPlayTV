@@ -111,8 +111,6 @@ QP.langs.tr = {
     "set.buflive": "Canlı TV arabelleği",
     "set.bufvod": "Film ve dizi arabelleği",
     "set.buf.auto": "Otomatik",
-    "set.buf.short": "Kısa",
-    "set.buf.long": "Uzun",
     "set.autonext": "Sonraki bölüm otomatik",
     "set.startlive": "Son kanalda başlat",
     "set.on": "Evet",

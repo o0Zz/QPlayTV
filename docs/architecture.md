@@ -47,7 +47,7 @@ content sources in [protocol.md](protocol.md).
 - **Player**: pause, seeking (10 s, faster when held), audio tracks, embedded subtitles, automatic
   reconnection on live (3 tries).
 - **Settings**: playlists, language (ten of them), live format (MPEG-TS or HLS), buffer of live TV and
-  of films (Samsung only: automatic, short, long), clear
+  of films (Samsung only: automatic, or seconds), clear
   positions, exit. Shows the model, firmware and device identifier.
 
 ### Remote control

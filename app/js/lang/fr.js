@@ -111,8 +111,6 @@ QP.langs.fr = {
     "set.buflive": "Tampon de la TV en direct",
     "set.bufvod": "Tampon des films et séries",
     "set.buf.auto": "Automatique",
-    "set.buf.short": "Court",
-    "set.buf.long": "Long",
     "set.autonext": "Épisode suivant automatique",
     "set.startlive": "Démarrer sur la dernière chaîne",
     "set.on": "Oui",

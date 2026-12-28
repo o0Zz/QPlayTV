@@ -111,8 +111,6 @@ QP.langs.nl = {
     "set.buflive": "Buffer voor live-tv",
     "set.bufvod": "Buffer voor films en series",
     "set.buf.auto": "Automatisch",
-    "set.buf.short": "Kort",
-    "set.buf.long": "Lang",
     "set.autonext": "Volgende aflevering automatisch",
     "set.startlive": "Starten op de laatste zender",
     "set.on": "Ja",
