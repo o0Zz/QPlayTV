@@ -130,6 +130,11 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
 - Media and colour keys must be declared with `tizen.tvinputdevice.registerKey()` (privilege
   `tv.inputdevice`).
 
+- Buffer (`BUFFER` in `tizen.js`, settings "Live TV buffer" and "Movie and series buffer"): `setBufferingParam`
+  between `open` and `prepareAsync`, in seconds, for `PLAYER_BUFFER_FOR_PLAY` (before the first picture) and
+  `PLAYER_BUFFER_FOR_RESUME` (after a stall). Automatic, the default, calls nothing: the TV decides. Short asks
+  1 s and 2 s, long 5 s and 10 s. This sets when playback starts, not how much the TV keeps in memory. The
+  connection timeout of AVPlay has no known setting.
 - USB stick (`Platform.usb` in `tizen.js`): `tizen.filesystem.listStorages`, first storage `EXTERNAL` and
   `MOUNTED`, then `resolve`, `createFile`, `openStream`, `readAsText` (privileges `filesystem.read` and
   `filesystem.write`). These calls date from Tizen 2.3 and are marked deprecated since Tizen 5.0 [doc].
@@ -138,6 +143,9 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
 
 0. **USB stick, never run on a TV**: backup writes `qplaytv.json`, restore reads it, a first start reads it.
    Unknown: whether a TV lets an application write on a stick, and whether an NTFS stick is writable.
+
+   **Buffer settings, never run on a TV**: whether `setBufferingParam` is accepted, whether "short" makes
+   zapping faster and "long" makes a film stop less often. The seconds in `BUFFER` are guesses.
 
 1. Install: developer mode, certificate, `tizen install`. Write down what really works and fix
    this page.

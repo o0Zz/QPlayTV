@@ -54,7 +54,7 @@ QP.player = (function () {
         try { return eng()[name](a); } catch (e) { return fallback; }
     }
 
-    // o: startMs, rect {x, y, w, h} (full screen when absent),
+    // o: startMs, rect {x, y, w, h} (full screen when absent), buffer (one of Platform.buffers(), the user's choice),
     //    onReady(), onTime(ms), onBuffer(active, percent), onEnd(), onError(text), onSubtitle(text, durationMs)
     // engineId: which player of the device, when it has several (the user's choice in the settings)
     P.open = function (url, o, engineId) {
@@ -67,7 +67,7 @@ QP.player = (function () {
         active = true;
         ev = events(gen);
         try {
-            eng().open(url, cb.startMs || 0, cb.rect || FULL, ev);
+            eng().open(url, cb.startMs || 0, cb.rect || FULL, ev, cb.buffer);
         } catch (e) {
             ev.error((e && (e.name || e.message)) || String(e));
         }

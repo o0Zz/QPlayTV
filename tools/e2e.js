@@ -603,7 +603,7 @@ const T0 = Date.now();
         window.__keys = [];
         var log = function (n) { return function () { window.__av.push(n + '(' + [].slice.call(arguments).filter(function (x) { return typeof x !== 'function' && typeof x !== 'object'; }).join(',') + ')'); }; };
         window.tizen = { tvinputdevice: { registerKey: function (k) { window.__keys.push(k); } }, application: { getCurrentApplication: function () { return { exit: function () { window.__exit = true; } }; } } };
-        window.webapis = { avplay: { open: log('open'), setDisplayRect: log('rect'), setDisplayMethod: log('method'), setListener: log('listener'), setSilentSubtitle: log('silent'),
+        window.webapis = { avplay: { open: log('open'), setDisplayRect: log('rect'), setDisplayMethod: log('method'), setListener: log('listener'), setSilentSubtitle: log('silent'), setBufferingParam: log('buffer'),
             prepareAsync: function (ok) { window.__av.push('prepare'); setTimeout(ok, 10); }, play: log('play'), pause: log('pause'), stop: log('stop'), close: log('close'), getDuration: function () { return 5000; } } };
     });
     check('Samsung detected, its keys registered', await tv.evaluate(() => QP.platforms.current().name === 'tizen' && window.__keys.length === 27 && /tizen/.test(document.documentElement.className)));
@@ -626,6 +626,14 @@ const T0 = Date.now();
         } });
     }));
     check('Samsung plays through AVPlay, picture moved without reopening', /^open\(http:\/\/x\/1\.ts\) rect\(1280,136,600,338\) .*prepare play\(\) rect\(0,0,1920,1080\) pause\(\) stop\(\) close\(\) d=5000$/.test(avLog) && (avLog.match(/open\(/g) || []).length === 1);
+    check('Samsung buffer: nothing asked by default, seconds when the user chose', avLog.indexOf('buffer(') < 0 && await tv.evaluate(() => {
+        var before = window.__av.length, log;
+        QP.player.open('http://x/2.mkv', { buffer: 'long' });
+        log = window.__av.slice(before).join(' ');
+        QP.player.stop();
+        return /^open\(http:\/\/x\/2\.mkv\) buffer\(PLAYER_BUFFER_FOR_PLAY,PLAYER_BUFFER_SIZE_IN_SECOND,5\) buffer\(PLAYER_BUFFER_FOR_RESUME,PLAYER_BUFFER_SIZE_IN_SECOND,10\) /.test(log) &&
+            QP.prefs.values('bufVod').join() === 'auto,short,long' && QP.prefs.get('bufLive') === 'auto';
+    }) && await page.evaluate(() => QP.prefs.values('bufLive').join()) === 'auto');
     check('Samsung exit', await tv.evaluate(() => QP.platforms.current().exit() && window.__exit === true));
     await tv.close();
 

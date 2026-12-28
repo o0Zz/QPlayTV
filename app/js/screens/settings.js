@@ -95,6 +95,9 @@
             if (Prefs.values('engLive').length > 1) { // a choice only where the device has two players
                 items.push(pref('englive', 'engLive', T('set.eng.' + Prefs.get('engLive'))), pref('engvod', 'engVod', T('set.eng.' + Prefs.get('engVod'))));
             }
+            if (Prefs.values('bufLive').length > 1) { // a choice only where the player lets its buffer be set
+                items.push(pref('buflive', 'bufLive', T('set.buf.' + Prefs.get('bufLive')), 'time'), pref('bufvod', 'bufVod', T('set.buf.' + Prefs.get('bufVod')), 'time'));
+            }
             items.push(pref('autonext', 'autoNext', onOff('autoNext')), pref('startlive', 'startLive', onOff('startLive'), 'live'));
             return items;
         } },

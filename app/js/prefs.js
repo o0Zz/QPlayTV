@@ -16,6 +16,8 @@
         liveFmt: { values: ['ts', 'm3u8'], def: function () { return platform().liveFormat; } }, // container asked for live TV
         engLive: { values: function () { return platform().engines(); } },                      // player for live TV
         engVod: { values: function () { return platform().engines(); } },                       // player for movies and series
+        bufLive: { values: function () { return platform().buffers(); } },                      // buffer of live TV
+        bufVod: { values: function () { return platform().buffers(); } },                       // buffer of movies and series
         autoNext: { values: [true, false] },                                                    // next episode by itself
         startLive: { values: [false, true] },                                                   // open on the last channel at start
         decor: { values: [true, false] },                                                       // decorated background of the season

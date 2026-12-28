@@ -84,6 +84,11 @@ var QP = window.QP || {};
         // there are two.
         engines: function () { return ['html']; },
 
+        // How much of a stream the player holds before it shows it, as the settings offer it: 'auto' (the
+        // device decides), 'short' (picture sooner), 'long' (fewer stops on a poor link). A choice only
+        // where there are several.
+        buffers: function () { return ['auto']; },
+
         // id: one of engines()
         createEngine: function () { return new QP.HtmlVideoEngine(); }
     };
@@ -98,7 +103,8 @@ var QP = window.QP || {};
 
     PlayerEngine.prototype = {
         constructor: PlayerEngine,
-        open: function (url, startMs, rect, ev) { ev.error('no player'); },
+        // buffer: one of Platform.buffers(); an engine that cannot set it ignores it
+        open: function (url, startMs, rect, ev, buffer) { ev.error('no player'); },
         stop: function () { },
         play: function () { },
         pause: function () { },

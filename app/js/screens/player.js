@@ -153,6 +153,7 @@
     function plCallbacks(startMs) {
         return {
             startMs: startMs || 0,
+            buffer: Prefs.get(PL.live ? 'bufLive' : 'bufVod'),
             onReady: function () {
                 PL.ready = true;
                 PL.retries = 0;

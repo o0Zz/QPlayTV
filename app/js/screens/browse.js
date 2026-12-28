@@ -289,6 +289,7 @@
         };
         return {
             rect: PV_RECT,
+            buffer: Prefs.get('bufLive'),
             onReady: function () {
                 PV.ready = true;
                 pvMsg('');
