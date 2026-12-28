@@ -33,6 +33,8 @@
         return d;
     }
 
+    Prefs.keys = function () { return Object.keys(DEFS); };
+
     Prefs.values = function (key) {
         var v = def(key).values;
         return typeof v === 'function' ? v() : (v || null);

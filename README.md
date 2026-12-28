@@ -37,6 +37,8 @@ QPlayTV asks for nothing: add your Xtream Codes server or your M3U link and watc
   and settings are shared.
 - **Several playlists.** Xtream Codes or M3U, switch at start-up, with the end date of each
   subscription in view.
+- **Backup on a USB stick.** Playlists, settings, profiles and history go in one file you can read
+  and edit; a new TV sets itself up from the stick at its first start (Samsung).
 - **Light.** 420 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,
   no third-party server: the TV talks to your server only.
 - **Yours.** No account to create in the application. Ten languages: French, English, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Russian.
@@ -256,6 +258,29 @@ QPlayTV ships no channels. It plays what you give it:
 
 Community lists of "publicly available" channels (iptv-org and similar) are not checked for
 rights: a stream that is reachable is not always licensed. You are responsible for what you load.
+
+## Set up from a USB stick
+
+Samsung only for now. Settings > Tools > *Back up to a USB stick* writes `qplaytv.json` at the root of the
+stick: playlists, settings, profiles, favourites, history. *Restore from a USB stick* reads it back and
+replaces what the TV holds.
+
+On a TV where the application has no playlist yet, a stick that holds `qplaytv.json` is read at start:
+nothing to type with the remote. The file is plain text, so you can write it on a computer. Only
+`playlists` is needed:
+
+```json
+{
+  "playlists": [
+    { "name": "Home", "url": "http://my-server.example:8080", "user": "me", "pass": "secret" },
+    { "name": "Free channels", "url": "https://example.org/list.m3u" }
+  ],
+  "settings": { "lang": "en" }
+}
+```
+
+A playlist with `user` and `pass` is an Xtream Codes account, one without is an M3U link. The file holds
+your passwords in clear text: keep the stick to yourself.
 
 ## Prefill the playlist
 

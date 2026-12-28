@@ -74,6 +74,11 @@ var QP = window.QP || {};
         // The screen saver must not start during playback
         setScreenSaver: function () { },
 
+        // A USB stick, where the device lets an application reach one: { save(name, text, cb(err)),
+        // load(name, cb(err, text)) }, files at the root of the stick. err: 'nostick', 'nofile', or the words of
+        // the device. null: no such access here.
+        usb: null,
+
         // Players this device offers, the preferred one first: 'native' (the player of the device, which
         // decodes more formats) and 'html' (the <video> element). The settings offer the choice when
         // there are two.

@@ -112,6 +112,66 @@
         restore: function () { av().restore(); }
     });
 
+    // ---------------------------------------------------------------- USB stick
+    // NEVER RUN ON A TV: written from Tizen's documentation (filesystem API of Tizen 2.3, kept by later versions).
+    // The first stick that is plugged in, as a directory. mode: 'r' or 'rw'.
+    function usbRoot(mode, cb) {
+        var fs = window.tizen && window.tizen.filesystem;
+        if (!fs) { return cb('nostick'); }
+        try {
+            fs.listStorages(function (list) {
+                var i;
+                for (i = 0; i < list.length; i++) {
+                    if (list[i].type === 'EXTERNAL' && list[i].state === 'MOUNTED') {
+                        return fs.resolve(list[i].label, function (dir) { cb(null, dir); }, function (e) { cb(errText(e)); }, mode);
+                    }
+                }
+                cb('nostick');
+            }, function (e) { cb(errText(e)); });
+        } catch (e) {
+            cb(errText(e));
+        }
+    }
+
+    var Usb = {
+        save: function (name, text, cb) {
+            usbRoot('rw', function (err, dir) {
+                var old;
+                function write() {
+                    try {
+                        dir.createFile(name).openStream('w', function (stream) {
+                            try {
+                                stream.write(text);
+                                stream.close();
+                                cb(null);
+                            } catch (e) {
+                                cb(errText(e));
+                            }
+                        }, function (e) { cb(errText(e)); }, 'UTF-8');
+                    } catch (e) {
+                        cb(errText(e));
+                    }
+                }
+                if (err) { return cb(err); }
+                try { old = dir.resolve(name); } catch (e1) { return write(); } // no such file yet
+                try { dir.deleteFile(old.fullPath, write, function (e) { cb(errText(e)); }); } catch (e2) { cb(errText(e2)); }
+            });
+        },
+
+        load: function (name, cb) {
+            usbRoot('r', function (err, dir) {
+                var file;
+                if (err) { return cb(err); }
+                try { file = dir.resolve(name); } catch (e1) { return cb('nofile'); }
+                try {
+                    file.readAsText(function (text) { cb(null, text); }, function (e) { cb(errText(e)); }, 'UTF-8');
+                } catch (e2) {
+                    cb(errText(e2));
+                }
+            });
+        }
+    };
+
     // ---------------------------------------------------------------- platform
     // Keys the TV only sends to an application that asked for them
     var REGISTERED = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaRewind', 'MediaFastForward',
@@ -120,6 +180,7 @@
 
     var Tizen = QP.inherit(QP.Platform, {
         name: 'tizen',
+        usb: Usb,
 
         keys: {
             10009: 'BACK', 10252: 'PLAYPAUSE', 415: 'PLAY', 19: 'PAUSE', 413: 'STOP', 412: 'RW', 417: 'FF',

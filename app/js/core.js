@@ -134,6 +134,18 @@ var QP = window.QP || {};
         try { window.localStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch (e) { /* storage full or disabled */ }
     };
 
+    // Every key the application holds
+    Store.keys = function () {
+        var out = [], i, k;
+        try {
+            for (i = 0; i < window.localStorage.length; i++) {
+                k = window.localStorage.key(i);
+                if (k && k.indexOf(PREFIX) === 0) { out.push(k.substring(PREFIX.length)); }
+            }
+        } catch (e) { /* storage disabled */ }
+        return out;
+    };
+
     Store.del = function (key) {
         try { window.localStorage.removeItem(PREFIX + key); } catch (e) { /* ignore */ }
     };

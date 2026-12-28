@@ -69,6 +69,15 @@
         window.scrollTo(0, 0); // some TVs scroll the page to the field by themselves
     }
 
+    // First start with a stick that holds the file: the playlists come from it, nothing to type
+    function fromStick() {
+        if (!Platform.usb) { return; }
+        Platform.usb.load(QP.backup.FILE, function (err, text) {
+            var b = err ? null : QP.backup.read(text);
+            if (b && !Playlists.all().length) { QP.backup.apply(b); }
+        });
+    }
+
     function boot() {
         var list = Playlists.all();
         fit();
@@ -80,7 +89,10 @@
         UI.clock();
         setInterval(UI.clock, 20000);
 
-        if (!list.length) { return go('login', {}); }         // nothing yet: add one
+        if (!list.length) {                                   // nothing yet: add one
+            fromStick();
+            return go('login', {});
+        }
         if (list.length > 1) { return go('playlists', {}); }  // several: which one?
 
         $('boot-msg').innerHTML = U.esc(T(list[0].type === 'm3u' ? 'add.loading.m3u' : 'connecting'));

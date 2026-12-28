@@ -91,6 +91,7 @@ app/                    the application, packed as is for both brands
     webos.js            LG: remote keys, HLS by default
     browser.js          PC: keyboard
   js/prefs.js           QP.prefs: the kept choices of the user, one table (key, values, default)
+  js/backup.js          QP.backup: the file qplaytv.json of a USB stick (dump, read, restore)
   js/player.js          QP.player: what every engine shares
   js/components/        the pieces every screen is built from, all in QP.ui
     legend.js           Legend: what the keys do
@@ -186,6 +187,14 @@ profile), `qp.profile` (the one in use), and one key per preference of `prefs.js
 The first profile has no id and uses the keys above, which are those of the versions without profiles:
 nothing to convert. Another profile (`u2`, `u3`...) puts its id in the key: `qp.resume.u2.<playlist id>`,
 `qp.taste.u2`. `QP.userdata.setScope(profile, playlist)` is the one place that builds these keys. Keys of older versions (`oz.*`) are carried over at start-up.
+**Backup** (`backup.js`): `qplaytv.json` at the root of a USB stick holds `playlists` (readable, may be written
+by hand, ids optional), `settings` (the keys of `prefs.js` and `lang`), `profiles`, `profile` and `data` (the
+`resume`, `fav`, `watched`, `last` and `taste` keys as they are). `read()` checks the file and keeps only what
+it knows; `restore()` deletes every `qp.*` key then writes; the application then starts again. The stick is
+reached through `Platform.usb` (`save`, `load`), null where the device gives no access: Samsung has it, a
+browser fakes it with a key of its storage, LG and Android do not. At a start without any playlist the file
+is looked for once and loaded without a question; nothing is read at any other start.
+
 Positions, favourites and watched marks are read once and kept in memory (`userdata.js`): a grid asks
 for them at every cell it draws, so they must never cost a read of `localStorage`.
 

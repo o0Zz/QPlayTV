@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    var U = QP.util, Api = QP.api, Prefs = QP.prefs, Resume = QP.resume, Playlists = QP.playlists, T = QP.t, K = QP.KEY, UI = QP.ui;
+    var U = QP.util, Api = QP.api, Prefs = QP.prefs, Resume = QP.resume, Playlists = QP.playlists, T = QP.t, K = QP.KEY, UI = QP.ui, Backup = QP.backup;
     var $ = U.byId;
     var Platform = QP.platforms.current();
     var screens = UI.screens, go = UI.go, back = UI.back, VGrid = UI.VGrid, confirmBox = UI.confirmBox, expiry = UI.expiry, VERSION = UI.VERSION, Row = UI.Row, Header = UI.Header;
@@ -44,6 +44,30 @@
 
     function onOff(key) { return T(Prefs.get(key) ? 'set.on' : 'set.off'); }
 
+    // ---------------------------------------------------------------- USB stick
+    function usbError(err) {
+        UI.toast(err === 'nostick' || err === 'nofile' ? T('backup.err.' + err, Backup.FILE) : T('backup.err.other', err));
+    }
+
+    function backupSave() {
+        confirmBox(T('backup.confirm'), function () {
+            Platform.usb.save(Backup.FILE, Backup.dump(), function (err) {
+                if (err) { return usbError(err); }
+                UI.toast(T('backup.done', Backup.FILE));
+            });
+        });
+    }
+
+    function backupLoad() {
+        Platform.usb.load(Backup.FILE, function (err, text) {
+            var b;
+            if (err) { return usbError(err); }
+            b = Backup.read(text);
+            if (!b) { return UI.toast(T('backup.err.bad', Backup.FILE)); }
+            confirmBox(T('backup.restore.confirm', b.playlists.length, b.profiles.length || 1), function () { Backup.apply(b); });
+        });
+    }
+
     function opens(screen) { return function () { go(screen, {}); }; }
 
     // The settings are sorted in a few sections, listed on the left like the categories of the other
@@ -75,7 +99,7 @@
             return items;
         } },
         { id: 'tools', name: 'set.sec.tools', icon: 'diag', lines: function () {
-            return [
+            var items = [
                 line('diag', '', opens('diag')),
                 line('history', T('set.history.count', Resume.list('vod').length + Resume.list('series').length), function () {
                     confirmBox(T('set.history.confirm'), function () {
@@ -84,6 +108,8 @@
                     });
                 })
             ];
+            if (Platform.usb) { items.push(line('backup', '', backupSave, 'folder'), line('restore', '', backupLoad, 'refresh')); }
+            return items;
         } },
         { id: 'about', name: 'set.sec.about', icon: 'terms', lines: function () {
             var items = [line('terms', '', opens('terms'))];

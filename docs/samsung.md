@@ -130,7 +130,14 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
 - Media and colour keys must be declared with `tizen.tvinputdevice.registerKey()` (privilege
   `tv.inputdevice`).
 
+- USB stick (`Platform.usb` in `tizen.js`): `tizen.filesystem.listStorages`, first storage `EXTERNAL` and
+  `MOUNTED`, then `resolve`, `createFile`, `openStream`, `readAsText` (privileges `filesystem.read` and
+  `filesystem.write`). These calls date from Tizen 2.3 and are marked deprecated since Tizen 5.0 [doc].
+
 ## To check on a real TV
+
+0. **USB stick, never run on a TV**: backup writes `qplaytv.json`, restore reads it, a first start reads it.
+   Unknown: whether a TV lets an application write on a stick, and whether an NTFS stick is writable.
 
 1. Install: developer mode, certificate, `tizen install`. Write down what really works and fix
    this page.

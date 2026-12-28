@@ -484,6 +484,20 @@ const T0 = Date.now();
     check('journal shows the requests, no address nor credentials', await page.evaluate(() => /get_live_streams: OK/.test(QP.logs.join('|')) && !/localhost|8090|username|password|test/.test(QP.logs.join('|'))));
     await key('Escape'); await sleep(200);
     check('back from the test to settings', await active() === 's-settings' && /Tester/.test(await txt('#sett .cur')));
+    // backup on a USB stick (a key of the storage stands in for it in a browser)
+    await key('ArrowDown', 3); await key('Enter'); await sleep(200);
+    check('restore without a file says so', /qplaytv\.json/.test(await txt('#toast')) && await page.$eval('#overlay', e => e.className) === '');
+    await key('ArrowUp'); await key('Enter'); await sleep(200);
+    check('backup warns about the passwords first', /Sauvegarder/.test(await txt('#sett .cur')) && await page.$eval('#overlay', e => e.className) === 'on' && /mots de passe/.test(await txt('#ov-text')));
+    await key('ArrowLeft'); await key('Enter'); await sleep(200);
+    check('backup written: playlists a person can read, settings, what was watched', await page.evaluate(() => {
+        var text = localStorage.getItem('usb:qplaytv.json'), o = JSON.parse(text), b = QP.backup.read(text);
+        return /\n  "playlists": \[\n/.test(text) && o.playlists.length === 2 && o.playlists[0].user === 'test' && o.playlists[0].exp === undefined && o.settings.lang === 'fr' &&
+            Object.keys(o.data).some(k => /^resume\./.test(k)) && b.playlists[0].id === o.playlists[0].id && Object.keys(b.data).length === Object.keys(o.data).length;
+    }));
+    check('a file that is not ours, or without a usable playlist, is refused', await page.evaluate(() => QP.backup.read('hello') === null && QP.backup.read('{"playlists":[{"url":""},{"url":"x","user":"u"}]}') === null));
+    await page.evaluate(() => localStorage.removeItem('usb:qplaytv.json'));
+    await key('ArrowUp', 2);
     await key('ArrowLeft'); await key('ArrowDown'); await sleep(100);
     check('about section shows the device facts', /QPlayTV \d/.test(await txt('#sett-info')));
     await key('ArrowRight'); await key('Enter'); await sleep(200);
@@ -523,6 +537,24 @@ const T0 = Date.now();
     check('old oz.* settings carried over to qp.*', await old.evaluate(() => localStorage.getItem('qp.lang') === '"en"' && localStorage.getItem('oz.lang') === null && QP.i18n.get() === 'en'));
     await old.evaluate(() => localStorage.clear());
     await old.close();
+
+    // first start with a stick: a file written by hand, no id, address without http://
+    const first = await browser.newPage();
+    await first.evaluateOnNewDocument(() => {
+        if (sessionStorage.getItem('stick')) { return; } // the page starts again after the import
+        sessionStorage.setItem('stick', '1');
+        localStorage.clear();
+        localStorage.setItem('usb:qplaytv.json', '\uFEFF{ "playlists": [ { "name": "Stick", "url": "localhost:8090/", "user": "test", "pass": "test" }, { "url": "http://localhost:8090/list.m3u" } ], "settings": { "lang": "en", "other": 1 } }');
+    });
+    await first.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
+    await sleep(1200);
+    check('first start with a stick: playlists and language come from the file', await first.evaluate(() => {
+        var l = JSON.parse(localStorage.getItem('qp.playlists') || '[]');
+        return l.length === 2 && l[0].id === 'p1' && l[0].type === 'xtream' && l[0].url === 'http://localhost:8090' && l[1].id === 'p2' && l[1].type === 'm3u' &&
+            localStorage.getItem('qp.lang') === '"en"' && localStorage.getItem('qp.other') === null && document.querySelector('.screen.on, .screen.active, #s-playlists') !== null && /Stick/.test(document.getElementById('pl-list').innerText);
+    }));
+    await first.evaluate(() => localStorage.clear());
+    await first.close();
 
     check('every language holds the same texts as English, with the same {0} {1}', await page.evaluate(() => {
 
