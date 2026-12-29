@@ -133,7 +133,7 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
 - Buffer (settings "Live TV buffer" and "Movie and series buffer", lists of seconds in `app/js/prefs.js`):
   `setBufferingParam` between `open` and `prepareAsync`, the same seconds for `PLAYER_BUFFER_FOR_PLAY` (before
   the first picture) and `PLAYER_BUFFER_FOR_RESUME` (after a stall). Automatic, the default, calls nothing: the
-  TV decides. Live TV: 1 to 10 s. Films and series: 2 to 120 s. This sets when playback starts, not how much the TV keeps in memory. The
+  TV decides. Live TV: 1 to 10 s. Films and series: 2 to 60 s. This sets when playback starts, not how much the TV keeps in memory. The
   connection timeout of AVPlay has no known setting.
 - USB stick (`Platform.usb` in `tizen.js`): `tizen.filesystem.listStorages`, first storage `EXTERNAL` and
   `MOUNTED`, then `resolve`, `createFile`, `openStream`, `readAsText` (privileges `filesystem.read` and

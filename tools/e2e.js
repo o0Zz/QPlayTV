@@ -637,7 +637,7 @@ const T0 = Date.now();
         log = window.__av.slice(before).join(' ');
         QP.player.stop();
         return /^open\(http:\/\/x\/2\.mkv\) buffer\(PLAYER_BUFFER_FOR_PLAY,PLAYER_BUFFER_SIZE_IN_SECOND,15\) buffer\(PLAYER_BUFFER_FOR_RESUME,PLAYER_BUFFER_SIZE_IN_SECOND,15\) /.test(log) &&
-            QP.prefs.values('bufVod').join() === '0,2,5,10,15,30,60,120' && QP.prefs.values('bufLive').join() === '0,1,2,5,10' && QP.prefs.get('bufLive') === 0;
+            QP.prefs.values('bufVod').join() === '0,2,5,10,15,30,60' && QP.prefs.values('bufLive').join() === '0,1,2,5,10' && QP.prefs.get('bufLive') === 0;
     }) && await page.evaluate(() => QP.prefs.values('bufLive').join()) === '0');
     check('Samsung exit', await tv.evaluate(() => QP.platforms.current().exit() && window.__exit === true));
     await tv.close();
