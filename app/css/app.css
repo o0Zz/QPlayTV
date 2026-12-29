@@ -222,7 +222,8 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 #grid { left: 470px; top: 130px; }
 #list { left: 470px; top: 130px; }
 #sett { left: 500px; top: 150px; }
-#sett-info { position: absolute; left: 524px; top: 270px; width: 1200px; font-size: 26px; color: #96969c; line-height: 44px; }
+/* top: set by settings.js, under the last line of the section */
+#sett-info { position: absolute; left: 524px; width: 1200px; font-size: 26px; color: #96969c; line-height: 44px; }
 #epg { position: absolute; left: 1280px; top: 494px; width: 600px; height: 546px; overflow: hidden; }
 /* Channel preview: four pieces paint the whole screen except a 600x338 window at (1280,136), where the video layer
    shows. Each piece shows its own part of the background, so the gradient continues across them.

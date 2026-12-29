@@ -500,6 +500,11 @@ const T0 = Date.now();
     await key('ArrowUp', 2);
     await key('ArrowLeft'); await key('ArrowDown'); await sleep(100);
     check('about section shows the device facts', /QPlayTV \d/.test(await txt('#sett-info')));
+    check('the device facts sit under the last line, server version included', await page.evaluate(() => {
+        var rows = [].slice.call(document.querySelectorAll('#sett .row')).filter(function (r) { return r.offsetHeight > 0; });
+        var low = Math.max.apply(null, rows.map(function (r) { return r.getBoundingClientRect().bottom; }));
+        return rows.length === 2 && /Version du serveur|Server version/.test(document.getElementById('sett').innerText) && document.getElementById('sett-info').getBoundingClientRect().top >= low;
+    }));
     await key('ArrowRight'); await key('Enter'); await sleep(200);
     check('terms and conditions screen fits', await active() === 's-terms' && /responsabilit/.test(await txt('#tm-text')) && await page.$eval('#tm-text', e => e.offsetTop + e.offsetHeight) < 1000);
     await key('Escape'); await sleep(200);

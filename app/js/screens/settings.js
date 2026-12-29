@@ -10,6 +10,7 @@
     var Icon = QP.icon;
 
     var ST = { zone: 'cats', built: false, cats: null, list: null };
+    var LIST_TOP = 150, LINE_H = 84; // #sett in app.css, height of one line
 
     function renderSection(c) { return Row({ icon: c.icon, label: c.name }); }
 
@@ -132,9 +133,11 @@
     function settingsRender(first) {
         Header($('st-head'), { icon: 'settings', title: T('tab.settings') });
         ST.cats.setItems(settingsSections(), ST.cats.index);
-        ST.list.setItems(ST.cats.current().lines(), first ? 0 : ST.list.index);
-        // The facts about the device close the "about" section
+        var lines = ST.cats.current().lines();
+        ST.list.setItems(lines, first ? 0 : ST.list.index);
+        // The facts about the device close the "about" section, under its last line (one or two of them)
         $('sett-info').innerHTML = ST.cats.current().id === 'about' ? deviceInfo() : '';
+        $('sett-info').style.top = (LIST_TOP + lines.length * LINE_H + 36) + 'px';
     }
 
     function settingsActivate(s) {
@@ -149,7 +152,7 @@
             if (!ST.built) {
                 ST.built = true;
                 ST.cats = new VGrid($('st-cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderSection });
-                ST.list = new VGrid($('sett'), { cols: 1, cw: 1200, ch: 84, h: 672, render: renderSetting });
+                ST.list = new VGrid($('sett'), { cols: 1, cw: 1200, ch: LINE_H, h: 672, render: renderSetting });
             }
             ST.cats.index = 0;
             settingsZone('cats');
