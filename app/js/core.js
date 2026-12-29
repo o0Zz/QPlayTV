@@ -49,15 +49,22 @@ var QP = window.QP || {};
     };
 
     // A sorted copy of a list of films or series. mode: 'rating' (best first), 'az', 'za', 'year' (newest
-    // first); anything else keeps the order of the server. Items without a mark or a year go last, and two
+    // first), 'age' (for the youngest first); anything else keeps the order of the server. Items without a
+    // mark, a year or an age go last, and two
     // equal items keep their order: old engines do not promise it. By name, a tag in front of the title
     // ("[4K] Avatar", "|FR| Avatar") does not count.
+    // The lowest age first in an order where the highest key comes first; unknown ages after age 99
+    function ageKey(age) {
+        var n = parseInt(age, 10);
+        return isNaN(n) ? -100 : -n;
+    }
+
     U.sortItems = function (items, mode) {
         var rows = [], out = [], i, it;
-        if (mode !== 'rating' && mode !== 'az' && mode !== 'za' && mode !== 'year') { return items; }
+        if (mode !== 'rating' && mode !== 'az' && mode !== 'za' && mode !== 'year' && mode !== 'age') { return items; }
         for (i = 0; i < items.length; i++) {
             it = items[i];
-            rows.push({ i: i, it: it, k: mode === 'rating' ? (it.rating || 0) : (mode === 'year' ? (parseInt(it.year, 10) || 0) : U.fold(it.name).replace(/^(\s*[\[(|][^\])|]*[\])|])+/, '').replace(/^[^a-z0-9]+/, '')) });
+            rows.push({ i: i, it: it, k: mode === 'rating' ? (it.rating || 0) : (mode === 'year' ? (parseInt(it.year, 10) || 0) : (mode === 'age' ? ageKey(it.age) : U.fold(it.name).replace(/^(\s*[\[(|][^\])|]*[\])|])+/, '').replace(/^[^a-z0-9]+/, ''))) });
         }
         rows.sort(function (a, b) {
             if (a.k === b.k) { return a.i - b.i; }

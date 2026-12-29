@@ -21,6 +21,11 @@ All requests are `GET`, with the credentials in clear in the URL.
 | `/live/U/P/<id>.ts` or `.m3u8`, `/movie/U/P/<id>.<ext>`, `/series/U/P/<id>.<ext>` | the stream |
 | `/get.php`, `/xmltv.php` | M3U playlist, full programme guide (not used by QPlayTV) |
 
+Not in Xtream Codes, read when a server adds it: `age` in `get_vod_streams`, `get_series` and the `info` of
+`get_vod_info` and `get_series_info`. The minimum age as digits (`"12"`, `"0"` for everybody), empty or
+absent when unknown. It is written on the poster, shown in the details and usable as a sort order. A title
+is never searched for an age.
+
 How QPlayTV uses it:
 
 - Content is loaded **one category at a time** (`category_id`) and cached in memory. "All" and the

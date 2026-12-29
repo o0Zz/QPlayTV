@@ -104,18 +104,18 @@ test('xtream streams: one shape per section', () => {
     const QP = load(), s = QP.sources.xtream(ACCOUNT);
     QP.serve({
         get_live_streams: [{ stream_id: 11, name: 'One', stream_icon: 'http://i/1.png', category_id: 5, num: 101 }, null, { stream_id: 12, category_id: '5' }],
-        get_vod_streams: [{ stream_id: 21, name: 'Alien (1979)', rating: '8.5', category_id: '1', container_extension: 'mkv' }, { stream_id: 22, name: 'Plain', rating: '', category_id: 1, year: '2011', genre: 'Action, Drama' }, { stream_id: 23, name: 'Old [1955]', rating: 'n/a', releaseDate: '1956-02-01', genre: ['x'] }],
-        get_series: [{ series_id: 31, name: 'Show', cover: 'http://i/s.png', rating: 7, plot: 'P', genre: 'G', category_id: 9, release_date: '2020-01-05' }]
+        get_vod_streams: [{ stream_id: 21, name: 'Alien (1979)', rating: '8.5', age: '16', category_id: '1', container_extension: 'mkv' }, { stream_id: 22, name: 'Plain', rating: '', age: 0, category_id: 1, year: '2011', genre: 'Action, Drama' }, { stream_id: 23, name: 'Old [1955]', rating: 'n/a', age: 'PG', releaseDate: '1956-02-01', genre: ['x'] }],
+        get_series: [{ series_id: 31, name: 'Show', cover: 'http://i/s.png', rating: 7, age: '12+', plot: 'P', genre: 'G', category_id: 9, release_date: '2020-01-05' }]
     });
     assert.deepStrictEqual(plain(get(cb => s.streams('live', null, cb)).value), [
         { cat: '5', id: 11, name: 'One', icon: 'http://i/1.png', num: 101 },
         { cat: '5', id: 12, name: '', icon: '', num: 3 }]);
     assert.deepStrictEqual(plain(get(cb => s.streams('vod', null, cb)).value), [
-        { cat: '1', id: 21, name: 'Alien (1979)', icon: '', rating: 8.5, year: '1979', ext: 'mkv', genre: '' },
-        { cat: '1', id: 22, name: 'Plain', icon: '', rating: 0, year: '2011', ext: 'mp4', genre: 'Action, Drama' },
-        { cat: 'undefined', id: 23, name: 'Old [1955]', icon: '', rating: 0, year: '1956', ext: 'mp4', genre: '' }]);
+        { cat: '1', id: 21, name: 'Alien (1979)', icon: '', rating: 8.5, age: '16', year: '1979', ext: 'mkv', genre: '' },
+        { cat: '1', id: 22, name: 'Plain', icon: '', rating: 0, age: '0', year: '2011', ext: 'mp4', genre: 'Action, Drama' },
+        { cat: 'undefined', id: 23, name: 'Old [1955]', icon: '', rating: 0, age: '', year: '1956', ext: 'mp4', genre: '' }]);
     assert.deepStrictEqual(plain(get(cb => s.streams('series', null, cb)).value), [
-        { cat: '9', id: 31, name: 'Show', icon: 'http://i/s.png', rating: 7, plot: 'P', genre: 'G', year: '2020' }]);
+        { cat: '9', id: 31, name: 'Show', icon: 'http://i/s.png', rating: 7, age: '12', plot: 'P', genre: 'G', year: '2020' }]);
 });
 
 test('xtream streams: a category is asked by its id and kept apart from the whole list', () => {
@@ -139,8 +139,8 @@ test('xtream: an error is not kept, the next call asks again', () => {
 
 test('xtream vodInfo: facts of a film', () => {
     const QP = load(), s = QP.sources.xtream(ACCOUNT);
-    QP.serve({ get_vod_info: { info: { plot: 'Plot', genre: 'Drama', cast: 'A, B', director: 'D', releasedate: '2019-03-02', rating: '6.8', duration_secs: '5400', cover_big: 'http://i/c.jpg', backdrop_path: ['http://i/b1.jpg', 'http://i/b2.jpg'] }, movie_data: { container_extension: 'mkv' } } });
-    assert.deepStrictEqual(plain(get(cb => s.vodInfo(4, cb)).value), { plot: 'Plot', genre: 'Drama', cast: 'A, B', director: 'D', year: '2019', rating: 6.8, duration: 5400, poster: 'http://i/c.jpg', backdrop: 'http://i/b1.jpg', ext: 'mkv' });
+    QP.serve({ get_vod_info: { info: { plot: 'Plot', genre: 'Drama', cast: 'A, B', director: 'D', releasedate: '2019-03-02', rating: '6.8', age: '12', duration_secs: '5400', cover_big: 'http://i/c.jpg', backdrop_path: ['http://i/b1.jpg', 'http://i/b2.jpg'] }, movie_data: { container_extension: 'mkv' } } });
+    assert.deepStrictEqual(plain(get(cb => s.vodInfo(4, cb)).value), { plot: 'Plot', genre: 'Drama', cast: 'A, B', director: 'D', year: '2019', rating: 6.8, age: '12', duration: 5400, poster: 'http://i/c.jpg', backdrop: 'http://i/b1.jpg', ext: 'mkv' });
     assert(/action=get_vod_info&vod_id=4$/.test(QP.calls[0]));
 });
 
@@ -257,8 +257,8 @@ test('m3u live: groups become categories, names and logos read', () => {
 test('m3u films: by extension or by folder', () => {
     const { s } = m3u(M3U);
     assert.deepStrictEqual(plain(get(cb => s.streams('vod', null, cb)).value), [
-        { id: 4, name: 'A film', icon: '', rating: 0, ext: 'mkv', cat: 'g0' },
-        { id: 5, name: 'Film without extension', icon: '', rating: 0, ext: 'mp4', cat: 'g0' }]);
+        { id: 4, name: 'A film', icon: '', rating: 0, age: '', ext: 'mkv', cat: 'g0' },
+        { id: 5, name: 'Film without extension', icon: '', rating: 0, age: '', ext: 'mp4', cat: 'g0' }]);
     assert.deepStrictEqual(plain(get(cb => s.categories('vod', cb)).value), [{ id: 'g0', name: 'Films' }]);
     assert.strictEqual(get(cb => s.vodInfo(4, cb)).value.plot, '');
     assert.strictEqual(s.streamUrl('vod', 4), 'http://h/movie/u/p/10.MKV');

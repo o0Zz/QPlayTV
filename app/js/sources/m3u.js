@@ -66,7 +66,7 @@
                 key = (info.group || group) + '\n' + (ep ? U.trim(ep[1]) || name : name);
                 show = m.shows.hasOwnProperty(key) ? m.shows[key] : null;
                 if (!show) {
-                    show = m.shows[key] = { item: { id: 's' + id, name: ep ? U.trim(ep[1]) || name : name, icon: info.icon, rating: 0, plot: '', genre: '', year: '' }, seasons: {} };
+                    show = m.shows[key] = { item: { id: 's' + id, name: ep ? U.trim(ep[1]) || name : name, icon: info.icon, rating: 0, age: '', plot: '', genre: '', year: '' }, seasons: {} };
                     m.shows['#' + show.item.id] = show;
                     m3uAdd(m.series, info.group || group, show.item);
                 }
@@ -74,7 +74,7 @@
                 s = show.seasons[season] = show.seasons[season] || [];
                 s.push({ id: id, num: ep ? parseInt(ep[3], 10) : s.length + 1, title: ep ? U.trim(ep[4]) : '', ext: ext ? ext[1].toLowerCase() : 'mp4', duration: 0 });
             } else if (isVideo) {
-                m3uAdd(m.vod, info.group || group, { id: id, name: name, icon: info.icon, rating: 0, ext: ext ? ext[1].toLowerCase() : 'mp4' });
+                m3uAdd(m.vod, info.group || group, { id: id, name: name, icon: info.icon, rating: 0, age: '', ext: ext ? ext[1].toLowerCase() : 'mp4' });
             } else {
                 m3uAdd(m.live, info.group || group, { id: id, name: name, icon: info.icon, num: m.live.all.length + 1 });
             }
@@ -134,12 +134,12 @@
 
             // An M3U file says nothing about a movie beyond its name
             vodInfo: function (id, cb) {
-                cb(null, { plot: '', genre: '', cast: '', director: '', year: '', rating: 0, duration: 0, poster: '', backdrop: '', ext: '' });
+                cb(null, { plot: '', genre: '', cast: '', director: '', year: '', rating: 0, age: '', duration: 0, poster: '', backdrop: '', ext: '' });
             },
 
             seriesInfo: function (id, cb) {
                 var show = m.shows['#' + id];
-                cb(null, { plot: '', genre: '', cast: '', rating: 0, poster: '', seasons: show ? m3uSeasons(show) : [] });
+                cb(null, { plot: '', genre: '', cast: '', rating: 0, age: '', poster: '', seasons: show ? m3uSeasons(show) : [] });
             },
 
             shortEpg: function (streamId, cb) { cb(null, []); }, // an M3U file carries no programme guide

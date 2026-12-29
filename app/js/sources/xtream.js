@@ -26,6 +26,13 @@
         return isNaN(n) ? 0 : n;
     }
 
+    // The minimum age of a film or a series, as digits ('12', '0' for everybody), '' when the server does not
+    // tell. Not in Xtream Codes: read from the field 'age' of the servers that add it.
+    function age(v) {
+        var m = /^\s*(\d{1,2})/.exec(v === null || v === undefined ? '' : String(v));
+        return m ? m[1] : '';
+    }
+
     // The year of a film: its own field where the server has one, else a year between brackets in its name
     function yearOf(s) {
         var m = /^(19|20)[0-9]{2}/.exec(String(s.year || s.releaseDate || s.release_date || '')) || /[(\[]((19|20)[0-9]{2})[)\]]/.exec(String(s.name || ''));
@@ -38,9 +45,9 @@
             s = list[i];
             if (!s) { continue; }
             if (type === 'series') {
-                out.push({ cat: String(s.category_id), id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), plot: s.plot || '', genre: s.genre || '', year: yearOf(s) });
+                out.push({ cat: String(s.category_id), id: s.series_id, name: s.name || '', icon: s.cover || '', rating: rating(s.rating), age: age(s.age), plot: s.plot || '', genre: s.genre || '', year: yearOf(s) });
             } else if (type === 'vod') {
-                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), year: yearOf(s), ext: s.container_extension || 'mp4',
+                out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', rating: rating(s.rating), age: age(s.age), year: yearOf(s), ext: s.container_extension || 'mp4',
                     genre: typeof s.genre === 'string' ? s.genre : '' }); // not in Xtream Codes: some servers add it, the suggestions use it
             } else {
                 out.push({ cat: String(s.category_id), id: s.stream_id, name: s.name || '', icon: s.stream_icon || '', num: s.num || (i + 1) });
@@ -128,6 +135,7 @@
                         director: info.director || '',
                         year: /^(19[0-9]{2}|20[0-9]{2})/.test(String(info.releasedate || '')) && String(info.releasedate).substr(0, 4) !== '1970' ? String(info.releasedate).substr(0, 4) : '',
                         rating: rating(info.rating),
+                        age: age(info.age),
                         duration: parseInt(info.duration_secs, 10) || 0,
                         poster: info.cover_big || info.movie_image || '',
                         backdrop: backdrop || '',
@@ -153,7 +161,7 @@
                         if (episodes.length) { seasons.push({ num: parseInt(k, 10) || 0, episodes: episodes }); }
                     }
                     seasons.sort(function (a, b) { return a.num - b.num; });
-                    return { plot: info.plot || '', genre: info.genre || '', cast: info.cast || '', rating: rating(info.rating), poster: info.cover || '', seasons: seasons };
+                    return { plot: info.plot || '', genre: info.genre || '', cast: info.cast || '', rating: rating(info.rating), age: age(info.age), poster: info.cover || '', seasons: seasons };
                 }, cb);
             },
 

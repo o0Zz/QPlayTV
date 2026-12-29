@@ -105,6 +105,10 @@
             items.push(pref('autonext', 'autoNext', onOff('autoNext')), pref('startlive', 'startLive', onOff('startLive'), 'live'));
             return items;
         } },
+        // What is written over the posters of films and series: one line each
+        { id: 'posters', name: 'set.sec.posters', icon: 'vod', lines: function () {
+            return [pref('porating', 'poRating', onOff('poRating'), 'star'), pref('poage', 'poAge', onOff('poAge'), 'conn')];
+        } },
         { id: 'tools', name: 'set.sec.tools', icon: 'diag', lines: function () {
             var items = [
                 line('diag', '', opens('diag')),

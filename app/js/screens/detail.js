@@ -20,7 +20,7 @@
         $('d-progfill').className = 'w' + (r && r.d > 0 ? Math.max(0, Math.min(100, Math.round(r.t * 100 / r.d))) : 0);
     }
 
-    // Five stars for a mark out of ten, the mark itself, then year, duration and genre
+    // Five stars for a mark out of ten, the mark itself, then minimum age, year, duration and genre
     function detailMeta(info) {
         var html = '', half = Math.round(info.rating), i, min;
         if (info.rating > 0) {
@@ -28,6 +28,7 @@
             for (i = 1; i <= 5; i++) { html += Icon(half >= i * 2 ? 'star' : (half >= i * 2 - 1 ? 'starhalf' : 'staroff'), 36); }
             html += '</span><span class="d-rate">' + info.rating.toFixed(1) + '</span>';
         }
+        if (info.age) { html += '<span class="d-age">' + U.esc(info.age) + '+</span>'; }
         if (info.year) { html += '<span class="d-year">' + U.esc(info.year) + '</span>'; }
         if (info.duration > 0) {
             min = Math.round(info.duration / 60);
@@ -46,7 +47,7 @@
             D.ext = item.ext || 'mp4';
             D.genre = item.genre || '';
             $('d-title').innerHTML = U.esc(item.name);
-            $('d-meta').innerHTML = detailMeta({ rating: item.rating || 0 });
+            $('d-meta').innerHTML = detailMeta({ rating: item.rating || 0, age: item.age || '' });
             $('d-plot').innerHTML = '';
             $('d-cast').innerHTML = '';
             setImg('d-poster', item.icon);
@@ -57,6 +58,7 @@
                 if (info.ext) { D.ext = info.ext; }
                 if (!D.genre) { D.genre = info.genre || ''; }
                 if (!info.rating) { info.rating = item.rating || 0; }
+                if (!info.age) { info.age = item.age || ''; }
                 $('d-meta').innerHTML = detailMeta(info);
                 $('d-plot').innerHTML = U.esc(info.plot);
                 $('d-cast').innerHTML = U.esc((info.director ? T('detail.by', info.director) : '') + (info.cast ? T('detail.with', info.cast) : ''));
@@ -69,7 +71,7 @@
             var item = D.item, btn = D.bar.current(), on;
             if (D.bar.key(k)) { return true; }
             if (k === K.ENTER && btn.fav) {
-                on = QP.favs.toggle({ kind: 'vod', id: item.id, name: item.name, icon: item.icon, rating: item.rating || 0, ext: D.ext, cat: item.cat, genre: D.genre });
+                on = QP.favs.toggle({ kind: 'vod', id: item.id, name: item.name, icon: item.icon, rating: item.rating || 0, age: item.age || '', ext: D.ext, cat: item.cat, genre: D.genre });
                 QP.taste.note({ cat: item.cat, genre: D.genre }, on ? 3 : -3);
                 detailButtons();
             } else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {

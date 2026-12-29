@@ -259,7 +259,10 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 /* Watched to the end: a check in the corner of the poster */
 .po-w { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; line-height: 38px; border-radius: 20px; background: #238636; color: #fff; text-align: center; }
 .po-t { position: absolute; left: 8px; top: 320px; width: 201px; height: 60px; line-height: 30px; font-size: 23px; overflow: hidden; }
-.po-r { position: absolute; left: 12px; top: 12px; padding: 2px 10px; border-radius: 6px; background: rgba(0,0,0,.75); color: #f2cc60; font-size: 22px; }
+/* what is written over the poster: the mark, the minimum age */
+.po-b { position: absolute; left: 12px; top: 12px; white-space: nowrap; font-size: 22px; }
+.po-r, .po-a { display: inline-block; margin-right: 6px; padding: 2px 10px; border-radius: 6px; background: rgba(0,0,0,.75); color: #f2cc60; }
+.po-a { color: #fff; font-weight: bold; }
 
 
 .epg-ch { font-size: 36px; font-weight: bold; margin-bottom: 20px; }
@@ -284,6 +287,7 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 .d-stars { color: #f2cc60; }
 .d-rate { margin: 0 28px 0 12px; font-weight: bold; color: #f2cc60; }
 .d-year { display: inline-block; height: 40px; line-height: 40px; padding: 0 16px; margin-right: 28px; border-radius: 8px; background: #ececf0; color: #101012; font-weight: bold; vertical-align: middle; }
+.d-age { display: inline-block; height: 36px; line-height: 36px; padding: 0 12px; margin-right: 28px; border: 2px solid #cfcfd4; border-radius: 8px; font-weight: bold; vertical-align: middle; }
 .d-time { margin-right: 28px; font-weight: bold; color: #ececf0; }
 .d-time .ic { margin-right: 10px; }
 #d-btns { position: absolute; left: 580px; top: 372px; width: 1240px; white-space: nowrap; }

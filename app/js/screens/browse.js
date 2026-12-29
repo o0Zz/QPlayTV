@@ -40,11 +40,20 @@
             '<span class="ch-name">' + U.esc(c.name) + '</span>' + (QP.favs.has('live', c.id) ? '<span class="ch-fav">' + Icon('fav', 28) + '</span>' : '') + '</div>';
     }
 
+    // What is written over a poster. Each piece is a choice of the settings ('po...' in QP.prefs): a new one
+    // is one line here and one line there.
+    function posterBadges(m) {
+        var html = '';
+        if (m.rating > 0 && Prefs.get('poRating')) { html += '<span class="po-r">★ ' + m.rating.toFixed(1) + '</span>'; }
+        if (m.age && Prefs.get('poAge')) { html += '<span class="po-a">' + U.esc(m.age) + '+</span>'; }
+        return html ? '<div class="po-b">' + html + '</div>' : '';
+    }
+
     function renderPoster(m) {
         var kind = m.kind || (B.tab === 'vod' ? 'vod' : 'none'); // a series is not played, its episodes are
         return '<div class="po"><div class="po-img"><div class="po-ph">' + U.esc(m.name) + '</div>' + imgTag(m.icon) +
             resumeBar(kind, m.id, 'po-bar') + (QP.watched.has(kind, m.id) ? '<div class="po-w">' + Icon('check', 26) + '</div>' : '') + '</div>' +
-            (m.rating > 0 ? '<div class="po-r">★ ' + m.rating.toFixed(1) + '</div>' : '') +
+            posterBadges(m) +
             '<div class="po-t">' + U.esc(m.name) + '</div></div>';
     }
 

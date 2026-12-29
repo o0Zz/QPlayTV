@@ -15,7 +15,8 @@ content sources in [protocol.md](protocol.md).
 - **Live**: channel list with a **video preview** of the focused channel and its programme guide.
   OK sends that same stream to full screen without reopening it. Back returns to the list while
   the stream keeps playing in the preview.
-- **Films**: posters, rating, details, resume. **Series**: seasons, episodes, next episode
+- **Films**: posters, rating and minimum age written on them (each one a choice of the settings, section
+  "Posters"), sort by rating, name, year or age, details, resume. **Series**: seasons, episodes, next episode
   automatically, resume, and one button that goes on where the user stopped (episode in progress, else
   the one after the last watched, else the first).
 - A film or an episode played to its end (or past 95 %) is marked as watched: a check on its poster or

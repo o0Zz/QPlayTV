@@ -204,11 +204,11 @@ const T0 = Date.now();
     check('sorted by rating, best first', /Tri : meilleures notes/.test(await txt('#cats')) && /9\.4/.test(await page.evaluate(() => document.querySelector('#grid .vg-cell').innerText)) &&
         await page.evaluate(() => localStorage.getItem('qp.sort.vod')) === '"rating"');
     check('sort orders', await page.evaluate(() => {
-        const l = [{ name: 'Zorro', rating: 5, year: '1998' }, { name: 'Éléphant', rating: 0, year: '' }, { name: '[4K] Avatar', rating: 8, year: '2009' }, { name: 'Alien', rating: 8, year: '1979' }];
+        const l = [{ name: 'Zorro', rating: 5, year: '1998', age: '12' }, { name: 'Éléphant', rating: 0, year: '', age: '0' }, { name: '[4K] Avatar', rating: 8, year: '2009', age: '' }, { name: 'Alien', rating: 8, year: '1979', age: '16' }];
         const n = m => QP.util.sortItems(l, m).map(x => x.name[0] === '[' ? 'V' : x.name[0]).join('');
-        return n('') === 'ZÉVA' && n('rating') === 'VAZÉ' && n('az') === 'AVÉZ' && n('za') === 'ZÉVA' && n('year') === 'VZAÉ' && l[0].name === 'Zorro';
+        return n('') === 'ZÉVA' && n('rating') === 'VAZÉ' && n('az') === 'AVÉZ' && n('za') === 'ZÉVA' && n('year') === 'VZAÉ' && n('age') === 'ÉZAV' && l[0].name === 'Zorro';
     }));
-    await key('ArrowUp', 2); await key('Enter', 4); await key('ArrowDown', 2);
+    await key('ArrowUp', 2); await key('Enter', 5); await key('ArrowDown', 2);
     check('sort back to the default order', /Tri : par défaut/.test(await txt('#cats')) && await page.evaluate(() => localStorage.getItem('qp.sort.vod')) === '""');
     await key('ArrowUp', 6); await key('ArrowDown', 3); await sleep(900);
     check('up from the top of the categories stays there', /Films récents/.test(await txt('#cats .cur')) && await active() === 's-browse');
@@ -478,7 +478,10 @@ const T0 = Date.now();
     await key('ArrowDown'); await key('Enter'); await sleep(150);
     check('start on the last channel: off by default, switched on', /dernière chaîne/.test(await txt('#sett .cur')) && /Oui/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.startLive')) === 'true');
     await key('Enter'); await key('ArrowUp'); await sleep(100);
-    await key('ArrowLeft'); await key('ArrowDown'); await key('ArrowRight'); await key('Enter'); await sleep(1500);
+    await key('ArrowLeft'); await key('ArrowDown'); await sleep(100);
+    check('posters section: the mark and the age, both shown by default', /Affiches/.test(await txt('#st-cats .cur')) && /Note/.test(await txt('#sett')) && /Âge minimum/.test(await txt('#sett')) &&
+        await page.evaluate(() => QP.prefs.get('poRating') === true && QP.prefs.get('poAge') === true));
+    await key('ArrowDown'); await key('ArrowRight'); await key('Enter'); await sleep(1500);
     await shot('diag');
     check('connection test: 7 steps, all OK', await active() === 's-diag' && await page.evaluate(() => document.querySelectorAll('#dg-steps .dg-row.ok').length) === 7 && /Films/.test(await txt('#dg-steps')));
     check('journal shows the requests, no address nor credentials', await page.evaluate(() => /get_live_streams: OK/.test(QP.logs.join('|')) && !/localhost|8090|username|password|test/.test(QP.logs.join('|'))));
@@ -508,7 +511,7 @@ const T0 = Date.now();
     await key('ArrowRight'); await key('Enter'); await sleep(200);
     check('terms and conditions screen fits', await active() === 's-terms' && /responsabilit/.test(await txt('#tm-text')) && await page.$eval('#tm-text', e => e.offsetTop + e.offsetHeight) < 1000);
     await key('Escape'); await sleep(200);
-    await key('ArrowLeft'); await key('ArrowUp', 4); await key('ArrowRight');
+    await key('ArrowLeft'); await key('ArrowUp', 5); await key('ArrowRight');
 
     // delete from the playlists screen
     await key('Enter'); await sleep(300);

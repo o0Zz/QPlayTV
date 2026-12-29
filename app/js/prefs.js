@@ -19,13 +19,15 @@
         // Seconds of stream held before the picture; 0: the device decides, the only value where it cannot be set
         bufLive: { values: function () { return platform().canBuffer() ? [0, 1, 2, 5, 10] : [0]; } },       // live TV
         bufVod: { values: function () { return platform().canBuffer() ? [0, 2, 5, 10, 15, 30, 60] : [0]; } },        // movies and series
+        poRating: { values: [true, false] },                                                    // mark of a film written on its poster
+        poAge: { values: [true, false] },                                                       // minimum age written on its poster
         autoNext: { values: [true, false] },                                                    // next episode by itself
         startLive: { values: [false, true] },                                                   // open on the last channel at start
         decor: { values: [true, false] },                                                       // decorated background of the season
         aspect: { def: 'fit' },                                                                 // shape of the picture
         subSize: { values: ['s', 'm', 'l', 'xl'], def: 'm' },                                   // size of the subtitles
-        'sort.vod': { values: ['', 'rating', 'az', 'za', 'year'] },                             // order of the movies
-        'sort.series': { values: ['', 'rating', 'az', 'za', 'year'] }                           // order of the series
+        'sort.vod': { values: ['', 'rating', 'az', 'za', 'year', 'age'] },                       // order of the movies
+        'sort.series': { values: ['', 'rating', 'az', 'za', 'year', 'age'] }                     // order of the series
     };
 
     var Prefs = QP.prefs = {};

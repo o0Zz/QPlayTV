@@ -96,7 +96,7 @@
             S.bar.set([]);
             seriesZone('seasons');
             $('se-title').innerHTML = U.esc(item.name);
-            $('se-meta').innerHTML = U.esc([item.rating > 0 ? '★ ' + item.rating.toFixed(1) : '', item.year && item.year !== '1970' ? item.year : '', item.genre].filter(function (x) { return !!x; }).join('  ·  '));
+            $('se-meta').innerHTML = U.esc([item.rating > 0 ? '★ ' + item.rating.toFixed(1) : '', item.age ? item.age + '+' : '', item.year && item.year !== '1970' ? item.year : '', item.genre].filter(function (x) { return !!x; }).join('  ·  '));
             $('se-plot').innerHTML = U.esc(item.plot);
             $('se-msg').innerHTML = U.esc(T('loading'));
             setImg('se-poster', item.icon);
