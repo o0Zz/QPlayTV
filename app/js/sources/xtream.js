@@ -33,9 +33,10 @@
         return m ? m[1] : '';
     }
 
-    // The year of a film: its own field where the server has one, else a year between brackets in its name
+    // The year of a film: its own field where the server has one (releasedate is the name get_vod_info uses,
+    // some servers also put it in the list), else a year between brackets in its name
     function yearOf(s) {
-        var m = /^(19|20)[0-9]{2}/.exec(String(s.year || s.releaseDate || s.release_date || '')) || /[(\[]((19|20)[0-9]{2})[)\]]/.exec(String(s.name || ''));
+        var m = /^(19|20)[0-9]{2}/.exec(String(s.year || s.releasedate || s.releaseDate || s.release_date || '')) || /[(\[]((19|20)[0-9]{2})[)\]]/.exec(String(s.name || ''));
         return m ? (m[1].length === 4 ? m[1] : m[0]) : '';
     }
 

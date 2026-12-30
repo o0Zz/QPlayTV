@@ -26,6 +26,11 @@ Not in Xtream Codes, read when a server adds it: `age` in `get_vod_streams`, `ge
 absent when unknown. It is written on the poster, shown in the details and usable as a sort order. A title
 is never searched for an age.
 
+Also read in `get_vod_streams` when a server adds them: `genre` (names separated by commas, used by the
+suggestions) and the date of the film, under `year`, `releasedate`, `releaseDate` or `release_date`: its
+first four digits are the year shown and sorted on. Without any of them, a year between brackets in the
+name is used.
+
 How QPlayTV uses it:
 
 - Content is loaded **one category at a time** (`category_id`) and cached in memory. "All" and the

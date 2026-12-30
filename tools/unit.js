@@ -104,7 +104,8 @@ test('xtream streams: one shape per section', () => {
     const QP = load(), s = QP.sources.xtream(ACCOUNT);
     QP.serve({
         get_live_streams: [{ stream_id: 11, name: 'One', stream_icon: 'http://i/1.png', category_id: 5, num: 101 }, null, { stream_id: 12, category_id: '5' }],
-        get_vod_streams: [{ stream_id: 21, name: 'Alien (1979)', rating: '8.5', age: '16', category_id: '1', container_extension: 'mkv' }, { stream_id: 22, name: 'Plain', rating: '', age: 0, category_id: 1, year: '2011', genre: 'Action, Drama' }, { stream_id: 23, name: 'Old [1955]', rating: 'n/a', age: 'PG', releaseDate: '1956-02-01', genre: ['x'] }],
+        get_vod_streams: [{ stream_id: 21, name: 'Alien (1979)', rating: '8.5', age: '16', category_id: '1', container_extension: 'mkv' }, { stream_id: 22, name: 'Plain', rating: '', age: 0, category_id: 1, year: '2011', genre: 'Action, Drama' }, { stream_id: 23, name: 'Old [1955]', rating: 'n/a', age: 'PG', releaseDate: '1956-02-01', genre: ['x'] },
+            { stream_id: 24, name: 'Dated (1999)', category_id: '1', releasedate: '2001-01-01' }, { stream_id: 25, name: 'Undated (1999)', category_id: '1', releasedate: '' }],
         get_series: [{ series_id: 31, name: 'Show', cover: 'http://i/s.png', rating: 7, age: '12+', plot: 'P', genre: 'G', category_id: 9, release_date: '2020-01-05' }]
     });
     assert.deepStrictEqual(plain(get(cb => s.streams('live', null, cb)).value), [
@@ -113,7 +114,9 @@ test('xtream streams: one shape per section', () => {
     assert.deepStrictEqual(plain(get(cb => s.streams('vod', null, cb)).value), [
         { cat: '1', id: 21, name: 'Alien (1979)', icon: '', rating: 8.5, age: '16', year: '1979', ext: 'mkv', genre: '' },
         { cat: '1', id: 22, name: 'Plain', icon: '', rating: 0, age: '0', year: '2011', ext: 'mp4', genre: 'Action, Drama' },
-        { cat: 'undefined', id: 23, name: 'Old [1955]', icon: '', rating: 0, age: '', year: '1956', ext: 'mp4', genre: '' }]);
+        { cat: 'undefined', id: 23, name: 'Old [1955]', icon: '', rating: 0, age: '', year: '1956', ext: 'mp4', genre: '' },
+        { cat: '1', id: 24, name: 'Dated (1999)', icon: '', rating: 0, age: '', year: '2001', ext: 'mp4', genre: '' },
+        { cat: '1', id: 25, name: 'Undated (1999)', icon: '', rating: 0, age: '', year: '1999', ext: 'mp4', genre: '' }]);
     assert.deepStrictEqual(plain(get(cb => s.streams('series', null, cb)).value), [
         { cat: '9', id: 31, name: 'Show', icon: 'http://i/s.png', rating: 7, age: '12', plot: 'P', genre: 'G', year: '2020' }]);
 });
