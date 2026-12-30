@@ -24,7 +24,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 
 ## Contraintes techniques
 
-- JavaScript ES5, aucune dépendance à l'exécution. Pas de flexbox, grid ni variables CSS : mise en
+- JavaScript ES5, aucune dépendance à l'exécution, sauf hls.js (`app/lib/`), chargé à la demande par le
+  lecteur « QPlay » (`app/js/platform/engine-hls.js`) et par lui seul. Pas de flexbox, grid ni variables CSS : mise en
   page absolue en 1920x1080, mise à l'échelle par `transform: scale()`.
 - Jamais d'attribut `style="..."` dans le HTML produit : une TV Samsung l'ignore. Classes CSS, ou
   `element.style` depuis le code.
@@ -36,6 +37,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
   tous dans `QP.ui` : pas de bouton, de ligne de liste, de champ ni de titre écrit à la main dans un écran, et un
   seul style de curseur (règle commune en tête de `app/css/app.css`). Le reste du partagé : `app/js/ui.js`.
   Un nouveau fichier s'ajoute aussi dans `app/index.html`.
+- La souris (`app/js/pointer.js`) transforme un clic en touches : un écran ne reçoit que des touches (`onKey`),
+  jamais de clic. Un composant qui dessine un curseur ajoute sa classe aux deux listes en tête de `pointer.js`.
 - Les écrans ne connaissent que `QP.api` (`app/js/api.js`). Derrière, une source par type de playlist
   (`app/js/sources/xtream.js`, `m3u.js`), même interface : jamais de test du type hors de ces fichiers.
 - Un choix gardé de l'utilisateur se déclare dans `app/js/prefs.js` (`QP.prefs`), pas avec `QP.store`.

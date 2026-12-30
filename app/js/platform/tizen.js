@@ -232,13 +232,21 @@
             } catch (e) { /* older models */ }
         },
 
-        // No AVPlay (a Tizen emulator without it): <video>
-        engines: function () { return av() ? ['native', 'html'] : ['html']; },
+        // No AVPlay (a Tizen emulator without it): <video>. 'qplay' comes last: one more way to try, never
+        // the one a TV starts with (it reads the stream in JavaScript, AVPlay zaps faster).
+        engines: function () {
+            var list = av() ? ['native', 'html'] : ['html'];
+            if (QP.HlsEngine.supported()) { list.push('qplay'); }
+            return list;
+        },
 
         // AVPlay only: the HTML5 player of the TV keeps its own buffer
         canBuffer: function () { return !!av(); },
 
-        createEngine: function (id) { return av() && id !== 'html' ? new AvPlayEngine() : new QP.HtmlVideoEngine(); }
+        createEngine: function (id) {
+            if (id === 'qplay') { return new QP.HlsEngine(); }
+            return av() && id !== 'html' ? new AvPlayEngine() : new QP.HtmlVideoEngine();
+        }
     });
 
     Tizen.detect = function () { return !!window.tizen; };

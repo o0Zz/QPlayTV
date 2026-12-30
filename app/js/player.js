@@ -18,7 +18,7 @@ QP.player = (function () {
     // Track language code -> key of its name in i18n.js
     var LANG = { fr: 'fr', fra: 'fr', fre: 'fr', en: 'en', eng: 'en', es: 'es', spa: 'es', de: 'de', deu: 'de', ger: 'de', it: 'it', ita: 'it', pt: 'pt', por: 'pt', ja: 'ja', jpn: 'ja', ar: 'ar', ara: 'ar', nl: 'nl', nld: 'nl', dut: 'nl' };
 
-    // id: 'native' or 'html' (see QP.Platform.engines). Absent or not offered by this device: its preferred one.
+    // id: 'native', 'html' or 'qplay' (see QP.Platform.engines). Absent or not offered by this device: its preferred one.
     function pick(id) {
         var platform = QP.platforms.current(), list = platform.engines();
         if (list.indexOf(id) < 0) { id = list[0]; }

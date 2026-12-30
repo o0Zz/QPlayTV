@@ -112,6 +112,7 @@ QP.langs.de = {
     "set.engvod": "Player für Filme und Serien",
     "set.eng.native": "Nativ",
     "set.eng.html": "HTML5",
+    "set.eng.qplay": "QPlay (HLS)",
     "set.buflive": "Puffer für Live-TV",
     "set.bufvod": "Puffer für Filme und Serien",
     "set.buf.auto": "Automatisch",

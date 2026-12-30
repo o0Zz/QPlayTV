@@ -10,10 +10,9 @@
             return this.video;
         },
 
-        open: function (url, startMs, rect, ev) {
+        // The events of the <video> element, whatever feeds it (an address, or a player that pushes the stream)
+        listen: function (startMs, ev) {
             var video = this.el();
-            this.setRect(rect);
-            video.style.display = 'block';
             video.onloadedmetadata = function () {
                 var promise;
                 if (startMs > 0) { try { video.currentTime = startMs / 1000; } catch (e) { /* ignore */ } }
@@ -26,6 +25,13 @@
             video.onerror = function () { ev.error(QP.t('p.badformat')); };
             video.onwaiting = function () { ev.buffer(true, 0); };
             video.onplaying = function () { ev.buffer(false, 100); };
+        },
+
+        open: function (url, startMs, rect, ev) {
+            var video = this.el();
+            this.setRect(rect);
+            video.style.display = 'block';
+            this.listen(startMs, ev);
             video.src = url;
             video.load();
         },

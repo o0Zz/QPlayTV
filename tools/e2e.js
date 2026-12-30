@@ -33,7 +33,14 @@ const T0 = Date.now();
     const active = () => page.$eval('.screen.active', e => e.id);
 
     // The test reads French texts; the language switch is tested further down
-    await page.evaluateOnNewDocument(() => { if (!localStorage.getItem('qp.lang')) { localStorage.setItem('qp.lang', '"fr"'); } });
+    // It also keeps <video> alone and MPEG-TS for live TV, as before the 'qplay' player: that one has its own checks
+    await page.evaluateOnNewDocument(() => {
+        if (localStorage.getItem('qp.lang')) { return; }
+        localStorage.setItem('qp.lang', '"fr"');
+        localStorage.setItem('qp.liveFmt', '"ts"');
+        localStorage.setItem('qp.engLive', '"html"');
+        localStorage.setItem('qp.engVod', '"html"');
+    });
     await page.goto('http://localhost:8090/', { waitUntil: 'networkidle0' });
     const playlists = () => page.evaluate(() => JSON.parse(localStorage.getItem('qp.playlists') || '[]'));
     check('no playlist: add screen shown', await active() === 's-login' && /Ajouter/.test(await txt('#login-sub')));
@@ -471,7 +478,9 @@ const T0 = Date.now();
 
     // connection test: every step with its result, and the journal, without address nor credentials
     // automatic next episode: on by default, a choice kept in the settings
-    await key('ArrowRight'); await key('ArrowDown'); await key('Enter'); await sleep(150);
+    await key('ArrowRight'); await key('ArrowDown');
+    check('a PC offers two players, the one of the application first', /HTML5/.test(await txt('#sett .cur')) && await page.evaluate(() => QP.prefs.values('engLive').join() === 'qplay,html' && QP.t('set.eng.qplay') === 'QPlay (HLS)'));
+    await key('ArrowDown', 2); await key('Enter'); await sleep(150);
     check('automatic next episode turned off', /automatique/.test(await txt('#sett .cur')) && /Non/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.autoNext')) === 'false');
     await key('Enter'); await sleep(150);
     check('automatic next episode back on', /Oui/.test(await txt('#sett .cur')) && await page.evaluate(() => localStorage.getItem('qp.autoNext')) === 'true');
@@ -536,6 +545,57 @@ const T0 = Date.now();
     await key('Escape'); await sleep(200);
     check('no way back into the deleted playlist', await active() === 's-playlists');
     await key('Escape');
+
+    // ---- pointer: a click is the arrows that lead there, then OK
+    const at = (sel, i) => page.evaluate((s, n) => { const r = document.querySelectorAll(s)[n].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel, i);
+    const click = async (sel, i = 0, button = 'left') => { const p = await at(sel, i); await page.mouse.click(p.x, p.y, { button }); await sleep(300); };
+    await click('#pl-list .row-l'); await sleep(900);
+    check('click on a line of a list: the playlist opens', await active() === 's-home');
+
+    // ---- the player of the application: HLS read by the library, loaded when first needed
+    const hls = await page.evaluate(() => new Promise(done => {
+        var before = !!window.Hls, v = document.getElementById('html-player'), n = 0, timer;
+        QP.player.open(location.origin + '/live/test/test/1.m3u8', { rect: { x: 1280, y: 136, w: 600, h: 338 } }, 'qplay');
+        timer = setInterval(function () {
+            var r;
+            if (v.currentTime < 0.5 && ++n < 75) { return; }
+            clearInterval(timer);
+            r = { before: before, lib: !!window.Hls, src: v.src, t: v.currentTime, w: v.offsetWidth };
+            QP.player.open('http://x/1.mp4', {}, 'qplay');
+            r.film = v.getAttribute('src');
+            QP.player.stop();
+            r.left = !!v.getAttribute('src');
+            done(r);
+        }, 200);
+    }));
+    check('QPlay player: library loaded at the first HLS stream only, live TV plays in the window', !hls.before && hls.lib && /^blob:/.test(hls.src) && hls.t >= 0.5 && hls.w === 600);
+    check('QPlay player: a film goes to <video> as it is, nothing left after stop', hls.film === 'http://x/1.mp4' && !hls.left);
+
+    await click('#h-tiles .tile', 1); await sleep(800);
+    check('click on a tile that is not under the cursor', await active() === 's-browse' && await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length === 8));
+    const lastCat = await page.evaluate(() => document.querySelectorAll('#cats .vg-cell').length - 1);
+    const catName = await page.evaluate(n => document.querySelectorAll('#cats .vg-cell')[n].innerText, lastCat);
+    await click('#cats .vg-cell', lastCat); await sleep(800);
+    check('click on a category', lastCat > 0 && await txt('#cats .cur') === catName && await page.evaluate(() => document.querySelectorAll('#grid .vg-cell').length === 8));
+    const film = await page.evaluate(() => document.querySelectorAll('#grid .vg-cell')[7].querySelector('.po-t').innerText);
+    check('the poster to click sits on the second row', await page.evaluate(() => { var c = document.querySelectorAll('#grid .vg-cell'); return c[7].getBoundingClientRect().top > c[0].getBoundingClientRect().bottom - 2; }));
+    await click('#grid .vg-cell', 7); await sleep(600);
+    check('click on a poster of the second row: its details', await active() === 's-detail' && (await txt('#d-title')).indexOf(film) === 0);
+    await click('#d-title', 0, 'right'); await sleep(300);
+    check('right click goes back', await active() === 's-browse' && (await txt('#grid .cur')).indexOf(film) >= 0);
+    await page.mouse.wheel({ deltaY: -120 }); await sleep(300);
+    check('wheel moves the cursor one line up', await page.evaluate(() => { var g = document.getElementById('grid'); return Math.abs(g.querySelector('.cur').getBoundingClientRect().top - g.querySelectorAll('.vg-cell')[0].getBoundingClientRect().top) < 2; }) && (await txt('#grid .cur')).indexOf(film) < 0);
+    await click('#cats .vg-cell', 0); await sleep(600);
+    check('click from the posters back to a category', await txt('#cats .cur') === await page.evaluate(() => document.querySelectorAll('#cats .vg-cell')[0].innerText));
+    await key('Escape'); await sleep(200); if (await active() !== 's-home') { await key('Escape'); await sleep(200); }
+    await key('ArrowRight', 3); await key('ArrowUp'); await sleep(100);
+    await click('#h-tiles .tile', 0); await sleep(800);
+    check('click from the round buttons down to the first tile', await active() === 's-browse');
+    await key('Escape'); await sleep(200); if (await active() !== 's-home') { await key('Escape'); await sleep(200); }
+    await key('Escape'); await sleep(200);
+    const boxOpen = await page.$eval('#overlay', e => e.className) === 'on';
+    await click('#ov-btns .btn', 1);
+    check('click in a question box', boxOpen && await page.$eval('#overlay', e => e.className) === '' && await active() === 's-home');
 
     // ---- platform layer: the same page with a fake Samsung, then a fake LG, in front of it
     // settings saved under the old "oz." keys are carried over
@@ -617,12 +677,12 @@ const T0 = Date.now();
     check('Samsung detected, its keys registered', await tv.evaluate(() => QP.platforms.current().name === 'tizen' && window.__keys.length === 27 && /tizen/.test(document.documentElement.className)));
     check('recent Samsung: the plug-in object is not displayed', await tv.evaluate(() => document.getElementById('av-player').offsetWidth === 0));
     check('Samsung keys: BACK, CH+, play/pause', await map(tv, 10009) === 'BACK' && await map(tv, 427) === 'CHUP' && await map(tv, 10252) === 'PLAYPAUSE' && await map(tv, 38) === 'UP');
-    check('Samsung offers two players, HTML5 on request, native by default', await tv.evaluate(() => {
+    check('Samsung offers three players, HTML5 on request, native by default, the library of the third one not loaded', await tv.evaluate(() => {
         var before = window.__av.length, src;
         QP.player.open('http://x/1.mp4', {}, 'html');
         src = document.getElementById('html-player').getAttribute('src');
         QP.player.stop();
-        return QP.platforms.current().engines().join() === 'native,html' && src === 'http://x/1.mp4' && window.__av.length === before;
+        return QP.platforms.current().engines().join() === 'native,html,qplay' && QP.prefs.get('engLive') === 'native' && !window.Hls && src === 'http://x/1.mp4' && window.__av.length === before;
     }));
     const avLog = await tv.evaluate(() => new Promise(done => {
         QP.player.open('http://x/1.ts', { rect: { x: 1280, y: 136, w: 600, h: 338 }, onReady: function () {
@@ -642,12 +702,13 @@ const T0 = Date.now();
         return /^open\(http:\/\/x\/2\.mkv\) buffer\(PLAYER_BUFFER_FOR_PLAY,PLAYER_BUFFER_SIZE_IN_SECOND,15\) buffer\(PLAYER_BUFFER_FOR_RESUME,PLAYER_BUFFER_SIZE_IN_SECOND,15\) /.test(log) &&
             QP.prefs.values('bufVod').join() === '0,2,5,10,15,30,60' && QP.prefs.values('bufLive').join() === '0,1,2,5,10' && QP.prefs.get('bufLive') === 0;
     }) && await page.evaluate(() => QP.prefs.values('bufLive').join()) === '0');
+    const samsungFmt = await tv.evaluate(() => QP.platforms.current().liveFormat);
     check('Samsung exit', await tv.evaluate(() => QP.platforms.current().exit() && window.__exit === true));
     await tv.close();
 
     const lg = await device(() => { window.PalmSystem = {}; });
     check('LG detected, BACK is 461, <video> engine', await lg.evaluate(() => QP.platforms.current().name === 'webos' && QP.platforms.current().createEngine() instanceof QP.HtmlVideoEngine) && await map(lg, 461) === 'BACK' && await map(lg, 10009) === null);
-    check('LG asks for HLS by default, a PC for TS', await lg.evaluate(() => QP.platforms.current().liveFormat) === 'm3u8' && await page.evaluate(() => QP.platforms.current().liveFormat) === 'ts');
+    check('LG and a PC ask for HLS by default, a Samsung for TS', await lg.evaluate(() => QP.platforms.current().liveFormat) === 'm3u8' && await page.evaluate(() => QP.platforms.current().liveFormat) === 'm3u8' && samsungFmt === 'ts');
     const info = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'app', 'appinfo.json'), 'utf8'));
     const appFile = f => require('fs').existsSync(path.join(__dirname, '..', 'app', f));
     check('LG manifest: id, files and version in step with Samsung', /^[a-z0-9.]+$/.test(info.id) && appFile(info.main) && appFile(info.icon) && appFile(info.largeIcon) &&

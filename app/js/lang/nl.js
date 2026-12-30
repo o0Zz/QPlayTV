@@ -112,6 +112,7 @@ QP.langs.nl = {
     "set.engvod": "Speler voor films en series",
     "set.eng.native": "Ingebouwd",
     "set.eng.html": "HTML5",
+    "set.eng.qplay": "QPlay (HLS)",
     "set.buflive": "Buffer voor live-tv",
     "set.bufvod": "Buffer voor films en series",
     "set.buf.auto": "Automatisch",

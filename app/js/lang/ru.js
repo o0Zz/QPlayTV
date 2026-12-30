@@ -112,6 +112,7 @@ QP.langs.ru = {
     "set.engvod": "Плеер фильмов и сериалов",
     "set.eng.native": "Встроенный",
     "set.eng.html": "HTML5",
+    "set.eng.qplay": "QPlay (HLS)",
     "set.buflive": "Буфер прямого эфира",
     "set.bufvod": "Буфер фильмов и сериалов",
     "set.buf.auto": "Автоматически",

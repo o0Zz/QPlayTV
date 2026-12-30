@@ -135,6 +135,8 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
   the first picture) and `PLAYER_BUFFER_FOR_RESUME` (after a stall). Automatic, the default, calls nothing: the
   TV decides. Live TV: 1 to 10 s. Films and series: 2 to 60 s. This sets when playback starts, not how much the TV keeps in memory. The
   connection timeout of AVPlay has no known setting.
+- Players: `native` (AVPlay) first, then `html`, then `qplay` (see "Players" in `architecture.md`) where the
+  TV has Media Source Extensions. The library of `qplay` is loaded only when a stream is opened with it.
 - USB stick (`Platform.usb` in `tizen.js`): `tizen.filesystem.listStorages`, first storage `EXTERNAL` and
   `MOUNTED`, then `resolve`, `createFile`, `openStream`, `readAsText` (privileges `filesystem.read` and
   `filesystem.write`). These calls date from Tizen 2.3 and are marked deprecated since Tizen 5.0 [doc].
@@ -146,6 +148,12 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
 
    **Buffer settings, never run on a TV**: whether `setBufferingParam` is accepted, whether 1 s makes
    zapping faster and 30 s or more makes a film stop less often, and what a long buffer costs at each seek.
+
+   **QPlay player, never run on a TV**: whether the library loads (its file is ES5 syntax but needs
+   `Promise`, which the 2015-2016 models may lack: the player then says the format is not supported),
+   whether an HLS channel plays, and how much slower it zaps than AVPlay.
+
+   **Pointer, never run on a TV**: a mouse plugged in the TV.
 
 1. Install: developer mode, certificate, `tizen install`. Write down what really works and fix
    this page.

@@ -19,8 +19,12 @@ var PORT = parseInt(arg('port', '8090'), 10);
 // Default: the test pattern in tools/sample.mp4 (60 s, made with ffmpeg), so the test does not depend on a file elsewhere
 var SAMPLE = path.join(__dirname, 'sample.mp4');
 var VIDEO = arg('video', fs.existsSync(SAMPLE) ? SAMPLE : null);
+// Live TV asked as HLS: 12 s of the same test pattern cut in three pieces (tools/sample-hls, made with ffmpeg),
+// served in a loop as a stream without end
+var HLS_DIR = path.join(__dirname, 'sample-hls');
+var HLS_PIECES = 3, HLS_SECONDS = 4;
 var APP_DIR = path.join(__dirname, '..', 'app');
-var MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.otf': 'font/otf', '.jpg': 'image/jpeg', '.png': 'image/png', '.xml': 'application/xml' };
+var MIME = { '.ts': 'video/mp2t', '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.otf': 'font/otf', '.jpg': 'image/jpeg', '.png': 'image/png', '.xml': 'application/xml' };
 
 // ------------------------------------------------------------ fake catalog
 var categories = { live: [], vod: [], series: [] };
@@ -133,6 +137,18 @@ function m3u() {
     return out.join('\r\n') + '\r\n';
 }
 
+// The list of a live stream: the three pieces around now. Each one starts its own clock again, which the
+// list says with a discontinuity.
+function hlsList() {
+    var now = Math.floor(Date.now() / (HLS_SECONDS * 1000)), first = now - HLS_PIECES + 1, n;
+    var out = ['#EXTM3U', '#EXT-X-VERSION:3', '#EXT-X-TARGETDURATION:' + HLS_SECONDS, '#EXT-X-MEDIA-SEQUENCE:' + first, '#EXT-X-DISCONTINUITY-SEQUENCE:' + first];
+    for (n = first; n <= now; n++) {
+        if (n > first) { out.push('#EXT-X-DISCONTINUITY'); }
+        out.push('#EXTINF:' + HLS_SECONDS + '.0,', '/hls/seg' + (n % HLS_PIECES) + '.ts');
+    }
+    return out.join('\n') + '\n';
+}
+
 http.createServer(function (req, res) {
     var u = url.parse(req.url, true), p = decodeURIComponent(u.pathname), m, file, color;
 
@@ -158,8 +174,15 @@ http.createServer(function (req, res) {
             '<text x="50%" y="50%" fill="#fff" font-family="Arial" font-size="' + Math.round(m[1] / 8) + '" text-anchor="middle">' + m[3].replace(/[<&]/g, '') + '</text></svg>');
     }
 
+    m = /^\/hls\/(seg\d+\.ts)$/.exec(p);
+    if (m) { return sendFile(req, res, path.join(HLS_DIR, m[1]), MIME['.ts']); }
+
     if (/^\/(live|movie|series)\//.test(p)) {
         console.log('stream', p, req.headers.range || '');
+        if (/^\/live\/.*\.m3u8$/.test(p)) {
+            res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
+            return res.end(hlsList());
+        }
         if (!VIDEO) {
             res.writeHead(404);
             return res.end('No --video given');

@@ -39,7 +39,7 @@ QPlayTV asks for nothing: add your Xtream Codes server or your M3U link and watc
   subscription in view.
 - **Backup on a USB stick.** Playlists, settings, profiles and history go in one file you can read
   and edit; a new TV sets itself up from the stick at its first start (Samsung).
-- **Light.** 420 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,
+- **Light.** 560 KB, starts at once, runs on Samsung TVs back to 2015. No tracking, no ads,
   no third-party server: the TV talks to your server only.
 - **Yours.** No account to create in the application. Ten languages: French, English, Spanish, German, Italian, Portuguese, Dutch, Polish, Turkish, Russian.
 
@@ -282,6 +282,20 @@ nothing to type with the remote. The file is plain text, so you can write it on 
 A playlist with `user` and `pass` is an Xtream Codes account, one without is an M3U link. The file holds
 your passwords in clear text: keep the stick to yourself.
 
+## Use it in a PC browser
+
+The folder `app/` is a web site: put it on any web server and open it in Chrome, Edge or Firefox.
+Keyboard and mouse both work (left click: select, wheel: up and down, right click: back). Live TV is
+asked as HLS and played by the "QPlay" player; films play when the browser decodes their format
+(mp4 with H.264 does, mkv, HEVC and AC3 mostly do not).
+
+Two conditions, both on the side of your server:
+
+- It must allow the page to call it: the answers of its API and its streams carry the header
+  `Access-Control-Allow-Origin`. A TV does not need it, a browser does.
+- The page and the server use the same scheme: a page served over `https` cannot call a server
+  over `http`.
+
 ## Prefill the playlist
 
 To spare the family the typing with a remote, fill `app/js/defaults.js` before building. The
@@ -298,14 +312,15 @@ Everything that depends on the device sits in `app/js/platform/`, one class per 
 | `tizen.js` | Samsung: remote keys, AVPlay player |
 | `webos.js` | LG: remote keys |
 | `android.js` | Android TV and Fire TV: remote keys, native player of the `android/` package |
-| `browser.js` | PC: keyboard |
+| `browser.js` | PC: keyboard, mouse |
 | `engine-html.js` | `<video>` player, shared by PC and LG |
+| `engine-hls.js` | "QPlay" player: `<video>` fed by the application for HLS streams, for PC and as a third choice on Samsung |
 
 A new device is one file that inherits from `QP.Platform`, registers itself, and gets a
 `<script>` line in `app/index.html` before `browser.js`. The screens do not change.
 
-The code is ES5 only, with no runtime dependency, because TVs from 2015 and 2016 run an old
-WebKit.
+The code is ES5 only, because TVs from 2015 and 2016 run an old WebKit. It has one runtime
+dependency, hls.js, which only the "QPlay" player loads, and only when it opens an HLS stream.
 
 ## Documentation
 
@@ -325,6 +340,11 @@ is collected. Full text: [TERMS.md](TERMS.md), short form in the application (Se
 ## Licence
 
 [MIT](LICENSE): use it, change it, share it, keeping the copyright line. No warranty.
+
+## Third-party code
+
+The "QPlay" player uses [hls.js](https://github.com/video-dev/hls.js), under the Apache License 2.0
+(`app/lib/hls.LICENSE.txt`).
 
 ## Icons
 

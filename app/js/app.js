@@ -18,15 +18,19 @@
     }, true);
 
     // ================================================================ keys
+    // One key, a QP.KEY value, to the question box when one is open, else to the screen on top.
+    // True when it did something. Also the way in of a pointer (pointer.js).
+    function sendKey(k) {
+        var screen = topScreen();
+        if (UI.overlayActive()) { return UI.overlayKey(k); }
+        return screen ? screen.onKey(k) : false;
+    }
+
+    UI.sendKey = sendKey;
+
     document.addEventListener('keydown', function (e) {
         var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
-        var k = Platform.mapKey(e, typing), screen = topScreen(), handled;
-        if (UI.overlayActive()) {
-            handled = UI.overlayKey(k);
-        } else if (screen) {
-            handled = screen.onKey(k);
-        }
-        if (handled) { e.preventDefault(); }
+        if (sendKey(Platform.mapKey(e, typing))) { e.preventDefault(); }
     }, false);
 
     // The TV sends the application to the background (Home key, another source) and back: the screen on

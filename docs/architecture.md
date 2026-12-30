@@ -47,7 +47,8 @@ content sources in [protocol.md](protocol.md).
   one), All.
 - **Player**: pause, seeking (10 s, faster when held), audio tracks, embedded subtitles, automatic
   reconnection on live (3 tries).
-- **Settings**: playlists, language (ten of them), live format (MPEG-TS or HLS), buffer of live TV and
+- **Settings**: playlists, language (ten of them), live format (MPEG-TS or HLS), player of live TV and
+  of films where the device has several, buffer of live TV and
   of films (Samsung only: automatic, or seconds), clear
   positions, exit. Shows the model, firmware and device identifier.
 
@@ -63,6 +64,10 @@ content sources in [protocol.md](protocol.md).
 | Info, Tools, Yellow | | track menu | track menu |
 
 Keyboard in a browser: Escape = Back, space = play/pause, Page Up / Down = CH+ / CH-, I = Info.
+
+Pointer (the mouse of a PC, a mouse plugged in a TV, a remote that moves an arrow): a left click on
+what can take the cursor goes there and presses OK, a click on the picture of the player is OK, the
+wheel is Up and Down, a right click is Back.
 
 ## Files
 
@@ -88,10 +93,12 @@ app/                    the application, packed as is for both brands
   js/platform/          what changes from one device to the next
     platform.js         QP.Platform, QP.PlayerEngine, QP.KEY, QP.platforms
     engine-html.js      QP.HtmlVideoEngine: <video> (PC, LG)
+    engine-hls.js       QP.HlsEngine, the player "QPlay": <video> fed by the application for HLS streams
     tizen.js            Samsung: remote keys, AVPlay engine
     android.js          Android TV, Fire TV: remote keys, engine that drives the native player of android/
     webos.js            LG: remote keys, HLS by default
-    browser.js          PC: keyboard
+    browser.js          PC: keyboard, HLS and the QPlay player by default
+  lib/hls.light.min.js  hls.js, the only code of the package that is not its own; loaded on demand by engine-hls.js
   js/prefs.js           QP.prefs: the kept choices of the user, one table (key, values, default)
   js/backup.js          QP.backup: the file qplaytv.json of a USB stick (dump, read, restore)
   js/player.js          QP.player: what every engine shares
@@ -106,6 +113,7 @@ app/                    the application, packed as is for both brands
     menu.js             Menu: grouped choices with check marks
     dialog.js           toast, confirmBox, promptBox
   js/ui.js              QP.ui: stack of screens, version, clock, small pieces of display
+  js/pointer.js         mouse and pointer: a click becomes the keys that lead there
   js/session.js         QP.session: opening a playlist
   js/screens/           one file per screen
     login.js            add a playlist
@@ -123,6 +131,8 @@ app/                    the application, packed as is for both brands
   fonts/, img/          icon font, background, logo, icons
 tools/
   mock-server.js        fake Xtream server, also serves app/
+  sample.mp4            the test pattern every stream of the fake server plays
+  sample-hls/           12 s of it in three MPEG-TS pieces: live TV asked as HLS
   e2e.js                end to end test in headless Chrome, with a fake Samsung and a fake LG
   unit.js               unit tests of the sources (xtream.js, m3u.js): canned answers, no browser, no server
   shots.js              makes the screenshots of the README (docs/screenshots) from the demo data
@@ -137,7 +147,7 @@ build.ps1               Samsung package, not signed
 
 ### One code for TVs from 2015 to today
 
-- **ES5, no library, no build step.** Forbidden: `let`/`const`, arrow functions, `Promise`,
+- **ES5, no library, no build step.** One exception, hls.js, described under "Players". Forbidden: `let`/`const`, arrow functions, `Promise`,
   `fetch`, template strings, `Object.assign`, `Array.find`/`includes`. `npm run es5` checks it.
 - **CSS without flexbox or grid.** Everything is absolutely positioned on a 1920x1080 canvas.
   `#app` is scaled with `transform: scale()` for other sizes (HD TVs, browser windows).
@@ -163,6 +173,40 @@ Adding a device: one file that inherits from `QP.Platform` (`QP.inherit`), regis
 platform whose `detect()` answers yes wins; `browser.js` accepts everything. A player engine
 inherits from `QP.PlayerEngine`; its `setRect` must move the picture **without reopening the
 stream**.
+
+### Players
+
+A device offers one to three players (`Platform.engines()`, the preferred one first); the settings
+let the user choose one for live TV and one for films when there are several.
+
+| Id | Setting | What plays | Where |
+|---|---|---|---|
+| `native` | Native | the player of the device (AVPlay, ExoPlayer): the most formats, the fastest zapping | Samsung, Android |
+| `html` | HTML5 | the `<video>` element alone: what the browser of the device decodes | everywhere |
+| `qplay` | QPlay (HLS) | the `<video>` element, fed by the application for HLS streams (`.m3u8`) | PC (first), Samsung (last) |
+
+`qplay` (`engine-hls.js`) reads an HLS stream itself and pushes it to `<video>` through Media Source
+Extensions, with hls.js. Any other address, or a device without Media Source Extensions, goes to
+`<video>` as with `html`. Why it exists: Chrome, Firefox and Edge on a PC decode neither MPEG-TS nor
+HLS by themselves, so without it a PC plays films and no live TV. This is why a PC asks for HLS and
+starts with `qplay`. On a TV it is one more way to try on a stream the two others refuse, and only
+differs from `html` when the live format is HLS; it is never the default there, because reading a
+stream in JavaScript zaps slower than the player of the TV.
+
+hls.js (`app/lib/hls.light.min.js`, Apache License 2.0, light build) is the one piece of code in the
+package that is not the application's own. It is not in `index.html`: `engine-hls.js` inserts its
+`<script>` the first time an HLS stream is opened with that player, so a device that never uses it
+never loads it. It comes from the package, never from another server.
+
+### Pointer
+
+`pointer.js` listens to the mouse and knows nothing of the screens. A left click finds what can take
+the cursor under it (a cell of a grid, a button, a tile, a line of a menu, a field), then sends the
+arrow keys that bring the cursor there, left and right before up and down, and OK once the cursor is
+on it. So a screen has one way in, `onKey`, and a click does whatever the keys do: change of zone,
+scrolling, preview of a channel. A click that leads nowhere after 80 keys, or whose arrows no longer
+move the cursor, does nothing. A new component that draws a cursor adds its class to the two lists at
+the top of `pointer.js`.
 
 ### Fast zapping
 

@@ -80,8 +80,8 @@ var QP = window.QP || {};
         usb: null,
 
         // Players this device offers, the preferred one first: 'native' (the player of the device, which
-        // decodes more formats) and 'html' (the <video> element). The settings offer the choice when
-        // there are two.
+        // decodes more formats), 'html' (the <video> element) and 'qplay' (the <video> element, fed by the
+        // application for HLS streams: engine-hls.js). The settings offer the choice when there are several.
         engines: function () { return ['html']; },
 
         // true: the player of this device lets the application say how many seconds of a stream it holds

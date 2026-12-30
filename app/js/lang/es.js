@@ -112,6 +112,7 @@ QP.langs.es = {
     "set.engvod": "Reproductor de películas y series",
     "set.eng.native": "Nativo",
     "set.eng.html": "HTML5",
+    "set.eng.qplay": "QPlay (HLS)",
     "set.buflive": "Búfer de la TV en directo",
     "set.bufvod": "Búfer de películas y series",
     "set.buf.auto": "Automático",

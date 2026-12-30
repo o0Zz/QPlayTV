@@ -112,6 +112,7 @@ QP.langs.tr = {
     "set.engvod": "Film ve dizi oynatıcısı",
     "set.eng.native": "Yerleşik",
     "set.eng.html": "HTML5",
+    "set.eng.qplay": "QPlay (HLS)",
     "set.buflive": "Canlı TV arabelleği",
     "set.bufvod": "Film ve dizi arabelleği",
     "set.buf.auto": "Otomatik",

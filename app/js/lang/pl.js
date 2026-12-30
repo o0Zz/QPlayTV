@@ -112,6 +112,7 @@ QP.langs.pl = {
     "set.engvod": "Odtwarzacz filmów i seriali",
     "set.eng.native": "Wbudowany",
     "set.eng.html": "HTML5",
+    "set.eng.qplay": "QPlay (HLS)",
     "set.buflive": "Bufor telewizji na żywo",
     "set.bufvod": "Bufor filmów i seriali",
     "set.buf.auto": "Automatyczny",

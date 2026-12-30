@@ -112,6 +112,7 @@ QP.langs.pt = {
     "set.engvod": "Leitor de filmes e séries",
     "set.eng.native": "Nativo",
     "set.eng.html": "HTML5",
+    "set.eng.qplay": "QPlay (HLS)",
     "set.buflive": "Buffer da TV em direto",
     "set.bufvod": "Buffer de filmes e séries",
     "set.buf.auto": "Automático",
