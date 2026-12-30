@@ -29,7 +29,7 @@
 
     // The cursor starts on "no": OK pressed twice by mistake deletes nothing
     function confirmBox(text, onYes) {
-        if (!overlay.bar) { overlay.bar = new QP.ui.Bar($('ov-btns')); }
+        if (!overlay.bar) { overlay.bar = new QP.ui.Bar($('ov-btns'), { onPick: function () { overlayKey(K.ENTER); } }); }
         overlay.active = true;
         overlay.mode = 'confirm';
         overlay.cb = onYes;

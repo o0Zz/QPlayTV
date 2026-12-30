@@ -15,12 +15,21 @@
 
     // A line of choices in el, one of them under the cursor.
     // o.render(item, index, focused) -> html: something else than buttons (the tiles of the home screen)
+    // o.onPick(index): a pointer clicked that choice, the cursor of the bar is on it
     function Bar(el, o) {
+        var self = this;
         this.el = el;
         this.o = o || {};
         this.items = [];
         this.index = 0;
         this.focused = true;
+        QP.ui.onClick(el, function (e) {
+            var i = QP.ui.hit.index(el, QP.ui.hit.child(el, e.target));
+            if (i < 0 || !self.o.onPick) { return false; }
+            self.set(self.items, i);
+            self.o.onPick(self.index);
+            return true;
+        });
     }
 
     Bar.prototype.set = function (items, index) {

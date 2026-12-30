@@ -34,6 +34,19 @@ html.season-easter #s-home { background-image: url(../img/bg-easter.jpg); }
 /* The cursor: one look, whatever is under it */
 .btn.focus, .tile.focus, .cw.focus, .mn-i.focus, .vg.focused .cur > div { background: #2f81f7; color: #fff; border-color: #fff; }
 
+/* A pointer (pointer.js; the class "pointer" comes with its first move, never on a TV with a remote alone):
+   a frame around what a click would take, and the way back top left, except where there is none */
+.pointer .btn, .pointer .tile, .pointer .cw, .pointer .mn-i, .pointer .field, .pointer .vg-cell, .pointer [data-k], .pointer #p-bar { cursor: pointer; }
+.pointer .btn:hover, .pointer .tile:hover, .pointer .cw:hover, .pointer .mn-i:hover, .pointer .field:hover, .pointer .vg-cell:hover > div, .pointer .kc[data-k]:hover .kk, .pointer .kk:hover, .pointer #ptr-back:hover { border-color: #fff; }
+.pointer .vg-cell:hover > div { background-color: #2a2a30; background-color: rgba(255,255,255,.1); }
+.pointer .vg.focused .vg-cell.cur:hover > div { background-color: #2f81f7; }
+.pointer #app { -webkit-user-select: none; -moz-user-select: none; user-select: none; }
+.pointer input { -webkit-user-select: text; -moz-user-select: text; user-select: text; }
+#ptr-back { position: absolute; left: 6px; top: 34px; width: 48px; height: 48px; border-radius: 24px; border: 2px solid transparent; background: #27272b; color: #ececf0; display: none; }
+#ptr-back .ic { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; }
+.pointer #ptr-back { display: block; }
+#s-boot.active ~ #ptr-back, #s-home.active ~ #ptr-back, #s-player.active ~ #ptr-back { display: none; }
+
 /* Button (button.js). main: the first choice of a screen. round: an icon alone. heart: the favourite. */
 .btn {
   display: inline-block; padding: 18px 44px; margin-right: 24px; border-radius: 10px;

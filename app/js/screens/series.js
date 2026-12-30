@@ -80,14 +80,34 @@
         go('player', { queue: queue, index: S.episodes.index, startMs: r && r.t > 30 ? r.t * 1000 : 0 });
     }
 
+    // The wheel over a list: the cursor goes to that list, then up or down
+    function wheel(zone) {
+        return function (direction) {
+            seriesZone(zone);
+            screens.series.onKey(UI.wheelKey(direction));
+        };
+    }
+
     screens.series = {
         el: $('s-series'),
         enter: function (item) {
             if (!S.built) {
                 S.built = true;
-                S.seasons = new VGrid($('se-seasons'), { cols: 1, cw: 290, ch: 74, h: 814, render: renderSeason });
-                S.episodes = new VGrid($('se-episodes'), { cols: 1, cw: 1060, ch: 90, h: 810, render: renderEpisode });
-                S.bar = new Bar($('se-btns'));
+                // A pointer: a click on a season shows its episodes, a click on an episode plays it
+                S.seasons = new VGrid($('se-seasons'), { cols: 1, cw: 290, ch: 74, h: 814, render: renderSeason, onWheel: wheel('seasons'),
+                    onPick: function (i, was) {
+                        seriesZone('seasons');
+                        if (!was) { seriesShowEpisodes(); }
+                    } });
+                S.episodes = new VGrid($('se-episodes'), { cols: 1, cw: 1060, ch: 90, h: 810, render: renderEpisode, onWheel: wheel('episodes'),
+                    onPick: function () {
+                        seriesZone('episodes');
+                        seriesPlay();
+                    } });
+                S.bar = new Bar($('se-btns'), { onPick: function () {
+                    seriesZone('btn');
+                    screens.series.onKey(K.ENTER);
+                } });
             }
             S.item = item;
             S.info = null;

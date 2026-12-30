@@ -12,9 +12,10 @@
         var html = '', i, j, keys;
         for (i = 0; i < items.length; i++) {
             keys = items[i][0] ? [].concat(items[i][0]) : [];
-            html += '<span class="kc">';
+            // data-k: the key a click on this entry presses (pointer.js); with two keys, each one its own
+            html += '<span class="kc"' + (keys.length === 1 ? ' data-k="' + keys[0] + '"' : '') + '>';
             for (j = 0; j < keys.length; j++) {
-                html += '<span class="kk">' + (keys[j] === 'ok' ? 'OK' : Icon(keys[j], 34)) + '</span>';
+                html += '<span class="kk" data-k="' + keys[j] + '">' + (keys[j] === 'ok' ? 'OK' : Icon(keys[j], 34)) + '</span>';
             }
             html += '<span class="kl">' + U.esc(T(items[i][1])) + '</span></span>';
         }

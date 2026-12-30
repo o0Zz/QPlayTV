@@ -87,7 +87,13 @@ const T0 = Date.now();
     check('nothing saved after a failure', (await playlists()).length === 0);
     await key('ArrowUp'); await key('Enter');
     await page.$eval('#f-pass', e => { e.value = ''; }); await page.keyboard.type('test');
-    // The mouse, while the password is being typed: one click on "Add" ends the text and presses the button
+    // The mouse: a click in a field opens it, a click on "Add" while a text is typed presses the button
+    const fieldAt = async id => page.evaluate(i => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+    const hostAt = await fieldAt('fw-host'), passAt = await fieldAt('fw-pass');
+    await page.mouse.click(hostAt.x, hostAt.y); await sleep(200);
+    check('click in a field: the cursor is on it and it takes the keyboard', await page.evaluate(() => document.activeElement.id === 'f-host' && document.getElementById('fw-host').className === 'field focus edit'));
+    await page.mouse.click(passAt.x, passAt.y); await sleep(200);
+    check('click in another field: the first one is done, this one is typed in', await page.evaluate(() => document.activeElement.id === 'f-pass' && document.getElementById('fw-host').className === 'field' && document.getElementById('fw-pass').className === 'field focus edit'));
     const addBtn = await page.evaluate(() => { const r = document.querySelector('#f-go .btn').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await page.mouse.click(addBtn.x, addBtn.y); await sleep(800);
     check('one click on a button while a text is typed: text done, button pressed', await active() === 's-home');
@@ -548,7 +554,7 @@ const T0 = Date.now();
     check('no way back into the deleted playlist', await active() === 's-playlists');
     await key('Escape');
 
-    // ---- pointer: a click is the arrows that lead there, then OK
+    // ---- pointer: every component takes its own clicks, the cursor goes there at once and the screen acts
     const at = (sel, i) => page.evaluate((s, n) => { const r = document.querySelectorAll(s)[n].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel, i);
     const click = async (sel, i = 0, button = 'left') => { const p = await at(sel, i); await page.mouse.click(p.x, p.y, { button }); await sleep(300); };
     await click('#pl-list .row-l'); await sleep(900);
@@ -583,13 +589,49 @@ const T0 = Date.now();
     check('the poster to click sits on the second row', await page.evaluate(() => { var c = document.querySelectorAll('#grid .vg-cell'); return c[7].getBoundingClientRect().top > c[0].getBoundingClientRect().bottom - 2; }));
     await click('#grid .vg-cell', 7); await sleep(600);
     check('click on a poster of the second row: its details', await active() === 's-detail' && (await txt('#d-title')).indexOf(film) === 0);
+    // the film: a click on its button plays it, a click on its line moves the picture, a key of the legend is pressed by a click
+    await click('#d-btns .btn', 0);
+    for (let i = 0; i < 40 && !(await page.evaluate(() => document.getElementById('html-player').currentTime > 0.2)); i++) { await sleep(200); }
+    await key('ArrowDown'); await sleep(200);
+    const lineAt = await page.evaluate(() => { const r = document.getElementById('p-bar').getBoundingClientRect(); return { x: r.left + r.width / 4, y: r.top + r.height / 2 + 8 }; });
+    await page.mouse.click(lineAt.x, lineAt.y); await sleep(700);
+    check('click on the line of a film: the picture goes there', await active() === 's-player' && await page.evaluate(() => { const v = document.getElementById('html-player'); return v.duration > 0 && Math.abs(v.currentTime / v.duration - 0.25) < 0.08 && !v.paused; }));
+    await page.mouse.click(700, 400); await sleep(300);
+    check('click on the picture of a film: pause', await page.evaluate(() => document.getElementById('html-player').paused));
+    await click('#p-hint [data-k="back"]'); await sleep(400);
+    check('click on a key of the legend presses that key', await active() === 's-detail');
+    check('the arrow of the way back shows once the mouse has moved', await page.evaluate(() => document.documentElement.classList.contains('pointer') && document.getElementById('ptr-back').offsetWidth === 48));
     await click('#d-title', 0, 'right'); await sleep(300);
     check('right click goes back', await active() === 's-browse' && (await txt('#grid .cur')).indexOf(film) >= 0);
-    await page.mouse.wheel({ deltaY: -120 }); await sleep(300);
-    check('wheel moves the cursor one line up', await page.evaluate(() => { var g = document.getElementById('grid'); return Math.abs(g.querySelector('.cur').getBoundingClientRect().top - g.querySelectorAll('.vg-cell')[0].getBoundingClientRect().top) < 2; }) && (await txt('#grid .cur')).indexOf(film) < 0);
-    await click('#cats .vg-cell', 0); await sleep(600);
-    check('click from the posters back to a category', await txt('#cats .cur') === await page.evaluate(() => document.querySelectorAll('#cats .vg-cell')[0].innerText));
-    await key('Escape'); await sleep(200); if (await active() !== 's-home') { await key('Escape'); await sleep(200); }
+    const overGrid = await at('#grid .vg-cell', 3);
+    await page.mouse.move(overGrid.x, overGrid.y); await page.mouse.wheel({ deltaY: -120 }); await sleep(300);
+    check('wheel over a list moves its cursor one line up', await page.evaluate(() => { var g = document.getElementById('grid'); return Math.abs(g.querySelector('.cur').getBoundingClientRect().top - g.querySelectorAll('.vg-cell')[0].getBoundingClientRect().top) < 2; }) && (await txt('#grid .cur')).indexOf(film) < 0);
+    await click('#cats .vg-cell', lastCat); await sleep(300);
+    check('click from the posters back to the category', await txt('#cats .cur') === catName && await page.evaluate(() => document.getElementById('cats').classList.contains('focused') && !document.getElementById('grid').classList.contains('focused')));
+    await click('#cats .vg-cell', 0); await sleep(400);
+    check('click on the search line: the question opens', await page.$eval('#overlay', e => e.className) === 'on prompt' && await page.evaluate(() => document.activeElement.id === 'ov-input'));
+    await key('Escape'); await sleep(200);
+    await click('#ptr-back'); await sleep(300);
+    check('click on the arrow top left goes back', await active() === 's-home');
+    // settings: a section, then a line
+    await click('#h-tiles .tile', 3); await sleep(300);
+    await click('#st-cats .vg-cell', 3); await sleep(200);
+    const lineBefore = await page.evaluate(() => document.querySelectorAll('#sett .vg-cell')[0].innerText);
+    await click('#sett .vg-cell', 0); await sleep(200);
+    const lineAfter = await page.evaluate(() => document.querySelectorAll('#sett .vg-cell')[0].innerText);
+    await click('#sett .vg-cell', 0); await sleep(200);
+    check('settings: click on a section shows its lines, click on a line changes it', await active() === 's-settings' && lineBefore !== lineAfter && lineBefore === await page.evaluate(() => document.querySelectorAll('#sett .vg-cell')[0].innerText));
+    await key('Escape'); await key('Escape'); await sleep(300);
+    // live TV: one click brings the cursor and the preview, a click on the channel under the cursor goes full screen
+    await click('#h-tiles .tile', 0); await sleep(800);
+    const chan = await page.evaluate(() => document.querySelectorAll('#list .vg-cell')[1].innerText);
+    await click('#list .vg-cell', 1); await sleep(300);
+    check('click on a channel: the cursor is on it, the list stays', await active() === 's-browse' && await txt('#list .cur') === chan && await page.evaluate(() => document.getElementById('list').classList.contains('focused')));
+    await click('#list .vg-cell', 1); await sleep(600);
+    check('click on the channel under the cursor: full screen', await active() === 's-player');
+    await click('#p-hint [data-k="back"]'); await sleep(400);
+    check('back to the list by a click on the legend', await active() === 's-browse');
+    for (let i = 0; i < 3 && await active() !== 's-home'; i++) { await key('Escape'); await sleep(200); }
     await key('ArrowRight', 3); await key('ArrowUp'); await sleep(100);
     await click('#h-tiles .tile', 0); await sleep(800);
     check('click from the round buttons down to the first tile', await active() === 's-browse');

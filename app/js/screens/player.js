@@ -358,7 +358,7 @@
     }
 
     function plMenuOpen() {
-        if (!PL.menuUi) { PL.menuUi = new UI.Menu($('p-menu')); }
+        if (!PL.menuUi) { PL.menuUi = new UI.Menu($('p-menu'), { onPick: plMenuPick }); }
         PL.menu = plMenuEntries();
         PL.menuUi.set(T('p.options'), PL.menu, 0);
         $('p-menu').classList.add('on');
@@ -370,17 +370,41 @@
     }
 
     function plMenuKey(k) {
-        var e, i;
         if (PL.menuUi.key(k)) { return; }
         if (k === K.BACK || k === K.LEFT) { return plMenuClose(); }
-        if (k !== K.ENTER) { return; }
-        e = PL.menuUi.current();
+        if (k === K.ENTER) { plMenuPick(); }
+    }
+
+    // OK on the line of the options under the cursor
+    function plMenuPick() {
+        var e = PL.menuUi.current(), i;
         if (e.pick() === false) { return toast(T('p.track.refused')); }
         if (!PL.menu) { return; } // the line closed the options
         for (i = 0; e.group && i < PL.menu.length; i++) {
             if (PL.menu[i].group === e.group) { PL.menu[i].on = PL.menu[i] === e; }
         }
         PL.menuUi.draw();
+    }
+
+    // ---------------------------------------------------------------- pointer
+    // A click on the line of a film: the picture goes there. A click elsewhere closes the options when they
+    // are open, else does what OK does (pause, bar, options).
+    function plClick(e) {
+        var r = $('p-bar').getBoundingClientRect(), near = (r.bottom - r.top) * 3, target;
+        if (PL.menu) { return plMenuClose(), true; }
+        if (!PL.live && PL.ready && PL.dur && plOsdVisible() && r.width > 0 &&
+                e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - near && e.clientY <= r.bottom + near) {
+            target = Math.max(0, Math.min(PL.dur - 5000, Math.round((e.clientX - r.left) / r.width * PL.dur)));
+            clearTimeout(PL.seekTimer);
+            PL.seekTarget = null;
+            PL.seekCount = 0;
+            PL.pos = target;
+            Player.seekTo(target);
+            return plShowOsd(), true;
+        }
+        if (UI.hit.up(e.target, screens.player.el, function (el) { return el.hasAttribute('data-k'); })) { return false; } // a key of the legend
+        screens.player.onKey(K.ENTER);
+        return true;
     }
 
     // ---------------------------------------------------------------- keys
@@ -453,6 +477,7 @@
             PL.live = plItem().kind === 'live';
             PL.cat = arg.cat;
             if (PL.live) { plTrack(); }
+            if (!PL.num) { UI.onClick(screens.player.el, plClick); }
             if (!PL.num) { // a number typed on the remote: that channel of the list; 0 alone: the channel before
                 PL.num = new UI.NumEntry({
                     max: function () { return PL.q.length; },

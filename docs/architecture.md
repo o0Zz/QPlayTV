@@ -65,9 +65,10 @@ content sources in [protocol.md](protocol.md).
 
 Keyboard in a browser: Escape = Back, space = play/pause, Page Up / Down = CH+ / CH-, I = Info.
 
-Pointer (the mouse of a PC, a mouse plugged in a TV, a remote that moves an arrow): a left click on
-what can take the cursor goes there and presses OK, a click on the picture of the player is OK, the
-wheel is Up and Down, a right click is Back.
+Pointer (the mouse of a PC, a mouse plugged in a TV, a remote that moves an arrow): a left click on a
+button, a tile, a line, a poster or a field does what OK does there; a channel takes two clicks (cursor
+and preview, then full screen); the wheel over a list moves it; a right click, or the arrow top left, is
+Back; a click on the line of a film moves the picture; a click on a key of a legend presses it.
 
 ## Files
 
@@ -113,7 +114,7 @@ app/                    the application, packed as is for both brands
     menu.js             Menu: grouped choices with check marks
     dialog.js           toast, confirmBox, promptBox
   js/ui.js              QP.ui: stack of screens, version, clock, small pieces of display
-  js/pointer.js         mouse and pointer: a click becomes the keys that lead there
+  js/pointer.js         mouse and pointer: what the components use to take their clicks
   js/session.js         QP.session: opening a playlist
   js/screens/           one file per screen
     login.js            add a playlist
@@ -202,15 +203,27 @@ never loads it. It comes from the package, never from another server.
 
 ### Pointer
 
-`pointer.js` listens to the mouse and knows nothing of the screens. A left click finds what can take
-the cursor under it (a cell of a grid, a button, a tile, a line of a menu, a field), then sends the
-arrow keys that bring the cursor there, left and right before up and down, and OK once the cursor is
-on it. So a screen has one way in, `onKey`, and a click does whatever the keys do: change of zone,
-scrolling, preview of a channel. A click that leads nowhere after 80 keys, or whose arrows no longer
-move the cursor, does nothing. The keys of one click are sent in one go: nothing is drawn in between, the
-cursor is seen on the target only. While a text is typed, a click inside it places the caret; a click
-elsewhere ends the text (`IME_DONE`) and then does its work. A new component that draws a cursor adds its class to the two lists at
-the top of `pointer.js`.
+A remote sends keys, a mouse sends clicks: two ways in, one set of actions.
+
+- `pointer.js` gives the components `UI.onClick(el, fn)` and `UI.onWheel(el, fn)`, and nothing else
+  that knows a screen. A handler returns true when the click was for it; the elements around then
+  leave that click alone (a screen behind its menu).
+- Every component listens to its own element and tells its screen through an option: `onPick(index)`
+  for `Bar` and `Menu`, `onPick(index, was, event)` and `onWheel(direction)` for `VGrid`,
+  `onPick()` for `Field`. The component puts its cursor on what was clicked before it calls.
+  `ActionList` needs nothing from its screen: a click on a row opens it, a click on a button of a
+  row runs it.
+- The screen answers in `onPick`: it moves its zone to that component and runs the action OK runs
+  there. The action itself is written once, used by the key and by the click.
+- Live TV keeps its two steps: a click on a channel brings the cursor and the preview, a click on the
+  channel under the cursor goes full screen with the same stream.
+- Full screen: a click on the line of a film moves the picture there, a click on the picture does
+  what OK does, a click beside the options closes them.
+- A key drawn on the screen carries `data-k` (the keys of a `Legend`, the arrow top left): a click
+  presses that key. Right click is Back.
+- The class `pointer` is put on `<html>` at the first move of a pointer: the arrow top left and the
+  frame under the pointer exist only then. A TV used with its remote never gets it.
+- A new component that can be clicked calls `UI.onClick` on its own element and offers `onPick`.
 
 ### Fast zapping
 

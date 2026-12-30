@@ -6,7 +6,18 @@
 
     var U = QP.util, Icon = QP.icon, K = QP.KEY;
 
-    function Menu(el) {
+    // o.onPick(index): a pointer clicked that choice, the cursor of the menu is on it
+    function Menu(el, o) {
+        var self = this;
+        QP.ui.onClick(el, function (e) {
+            var line = QP.ui.hit.cls(e.target, el, 'mn-i'), list = el.querySelectorAll('.mn-i'), i;
+            if (!line || !o || !o.onPick) { return true; } // the menu keeps its clicks: nothing behind it gets them
+            for (i = 0; i < list.length; i++) { if (list[i] === line) { self.index = i; } }
+            self.draw();
+            o.onPick(self.index);
+            return true;
+        });
+        QP.ui.onWheel(el, function (direction) { self.key(QP.ui.wheelKey(direction)); });
         this.el = el;
         this.title = '';
         this.items = [];

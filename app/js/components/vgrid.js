@@ -5,7 +5,21 @@
     'use strict';
 
     // o: cols, cw, ch (cell size), h (visible height), render(item, index) -> html
+    // o.onPick(index, was, event): a pointer clicked that cell, the cursor of the grid is on it; was: it
+    // already was. o.onWheel(direction): the wheel turned over the grid, -1 up, 1 down.
     function VGrid(el, o) {
+        var self = this;
+        QP.ui.onClick(el, function (e) {
+            var cell = QP.ui.hit.cls(e.target, el, 'vg-cell'), i, was;
+            if (!cell || !o.onPick) { return false; }
+            i = +cell.getAttribute('data-i');
+            was = i === self.index;
+            self.index = i;
+            self.update();
+            o.onPick(i, was, e);
+            return true;
+        });
+        QP.ui.onWheel(el, function (direction) { if (o.onWheel && self.items.length) { o.onWheel(direction); } });
         this.el = el;
         this.o = o;
         this.items = [];
@@ -50,6 +64,7 @@
             if (!this.nodes[i]) {
                 node = document.createElement('div');
                 node.className = 'vg-cell';
+                node.setAttribute('data-i', i);
                 node.style.left = ((i % o.cols) * o.cw) + 'px';
                 node.style.top = (Math.floor(i / o.cols) * o.ch) + 'px';
                 node.style.width = o.cw + 'px';

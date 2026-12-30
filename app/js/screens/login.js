@@ -19,16 +19,49 @@
     var LG_CHOICES = { type: true, proto: true }; // OK changes them, nothing to type
     var LG_LABELS = { type: 'add.type', name: 'add.name', proto: 'add.proto', host: 'add.server', port: 'add.port', url: 'add.m3u', user: 'add.user', pass: 'add.pass' };
 
+    // A pointer clicked a row (sub: which field of the server row): the cursor goes there, then OK
+    function loginPick(row, sub) {
+        var active = document.activeElement, i = LG.rows.indexOf(row);
+        if (i < 0) { return; }
+        LG.idx = i;
+        if (sub >= 0) { LG.sub = sub; }
+        // a text being typed in another field is done
+        if (active && active.tagName === 'INPUT' && (!LG.f[loginField()] || LG.f[loginField()].box !== active)) { active.blur(); }
+        loginOk();
+        loginDraw();
+    }
+
+    function picks(row, sub) { return function () { loginPick(row, sub); }; }
+
     function loginBuild() {
-        var i, id;
+        var i, id, sub;
         if (LG.f) { return; }
         LG.f = {};
         for (i = 0; i < LG_FIELDS.length; i++) {
             id = LG_FIELDS[i];
-            LG.f[id] = new Field($('fw-' + id), { id: 'f-' + id, choice: LG_CHOICES[id] });
+            sub = LG_SERVER.indexOf(id);
+            LG.f[id] = new Field($('fw-' + id), { id: 'f-' + id, choice: LG_CHOICES[id], onPick: picks(sub < 0 ? id : 'server', sub) });
         }
-        LG.go = new Bar($('f-go'));
-        LG.free = new Bar($('f-free'));
+        LG.go = new Bar($('f-go'), { onPick: picks('go') });
+        LG.free = new Bar($('f-free'), { onPick: picks('free') });
+    }
+
+    // OK on the row under the cursor: a choice changes, a text field opens, a button runs
+    function loginOk() {
+        var row = LG.rows[LG.idx];
+        if (row === 'type') {
+            if (!LG.busy) { LG.type = LG.type === 'xtream' ? 'm3u' : 'xtream'; }
+            loginTexts();
+        } else if (row === 'server' && LG.sub === 0) {
+            LG.proto = LG.proto === 'http' ? 'https' : 'http';
+            loginTexts();
+        } else if (row === 'go') {
+            loginSubmit(null);
+        } else if (row === 'free') {
+            loginSubmit(LG.free.current().id);
+        } else {
+            LG.f[loginField()].edit();
+        }
     }
 
     // Field under the cursor: the row, or the part of the server row
@@ -151,18 +184,14 @@
                 LG.idx = Math.max(0, LG.idx - 1);
             } else if (k === K.DOWN) {
                 LG.idx = Math.min(last, LG.idx + 1);
-            } else if (row === 'type' && (k === K.ENTER || k === K.LEFT || k === K.RIGHT)) {
-                if (!LG.busy) { LG.type = LG.type === 'xtream' ? 'm3u' : 'xtream'; }
-                loginTexts();
+            } else if (row === 'type' && (k === K.LEFT || k === K.RIGHT)) {
+                loginOk();
             } else if (row === 'server' && (k === K.LEFT || k === K.RIGHT)) {
                 LG.sub = Math.max(0, Math.min(LG_SERVER.length - 1, LG.sub + (k === K.LEFT ? -1 : 1)));
-            } else if (row === 'server' && LG.sub === 0 && k === K.ENTER) {
-                LG.proto = LG.proto === 'http' ? 'https' : 'http';
-                loginTexts();
             } else if (row === 'free' && (k === K.LEFT || k === K.RIGHT)) {
                 LG.free.key(k);
             } else if (k === K.ENTER) {
-                if (row === 'go') { loginSubmit(null); } else if (row === 'free') { loginSubmit(LG.free.current().id); } else { LG.f[loginField()].edit(); }
+                loginOk();
             } else if (k === K.BACK) {
                 if (UI.depth() > 1) {
                     back();

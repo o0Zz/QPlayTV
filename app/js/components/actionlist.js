@@ -3,7 +3,8 @@
 //   new ActionList(el, { cw, ch, h,                  size of a row and height of the list
 //     row(item)      -> what Row() needs: { icon, label, sub }
 //     actions(item)  -> [{ label or icon, danger, run(item) }], at most a text button then a round one
-//     open(item)     OK on the row itself })
+//     open(item)     OK on the row itself
+//     busy()         true while the screen does not listen: a click then does nothing; optional })
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models.
 (function () {
     'use strict';
@@ -16,7 +17,17 @@
         this.o = o;
         this.col = 0; // 0: the row, n: its button number n
         el.classList.add('al');
-        this.grid = new UI.VGrid(el, { cols: 1, cw: o.cw, ch: o.ch, h: o.h, render: function (item) { return self.render(item); } });
+        this.grid = new UI.VGrid(el, {
+            cols: 1, cw: o.cw, ch: o.ch, h: o.h, render: function (item) { return self.render(item); },
+            // A click on a button of a row runs it, a click elsewhere on the row opens the row
+            onPick: function (i, was, e) {
+                var button = UI.hit.cls(e.target, el, 'row-a');
+                if (o.busy && o.busy()) { return; }
+                self.setCol(button ? (button.classList.contains('a2') ? 2 : 1) : 0);
+                self.key(K.ENTER);
+            },
+            onWheel: function (direction) { if (!o.busy || !o.busy()) { self.key(UI.wheelKey(direction)); } }
+        });
     }
 
     ActionList.prototype.render = function (item) {

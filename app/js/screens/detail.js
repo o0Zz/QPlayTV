@@ -41,7 +41,7 @@
     screens.detail = {
         el: $('s-detail'),
         enter: function (item) {
-            if (!D.bar) { D.bar = new Bar($('d-btns')); }
+            if (!D.bar) { D.bar = new Bar($('d-btns'), { onPick: function () { screens.detail.onKey(K.ENTER); } }); }
             D.item = item;
             D.bar.index = 0;
             D.ext = item.ext || 'mp4';

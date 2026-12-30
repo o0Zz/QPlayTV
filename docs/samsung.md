@@ -153,7 +153,9 @@ Everything specific to Samsung is in `app/js/platform/tizen.js` and `app/config.
    `Promise`, which the 2015-2016 models may lack: the player then says the format is not supported),
    whether an HLS channel plays, and how much slower it zaps than AVPlay.
 
-   **Pointer, never run on a TV**: a mouse plugged in the TV.
+   **Pointer, never run on a TV**: a mouse plugged in the TV. The click and wheel listeners of the
+   components are set on every device and stay silent without a pointer; one more listener per
+   component, nothing on the path of a key.
 
 1. Install: developer mode, certificate, `tizen install`. Write down what really works and fix
    this page.

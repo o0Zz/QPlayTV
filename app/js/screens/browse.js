@@ -62,9 +62,33 @@
     function browseBuild() {
         if (B.built) { return; }
         B.built = true;
-        B.cats = new VGrid($('cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderCat });
-        B.grid = new VGrid($('grid'), { cols: 6, cw: 235, ch: 400, h: 930, render: renderPoster });
-        B.list = new VGrid($('list'), { cols: 1, cw: 790, ch: 78, h: 936, render: renderChannel });
+        // A pointer. A category: its content at once, and what OK does on a line of the application (search,
+        // sort). A poster: it opens. A channel: the first click brings the cursor and the preview, a click on
+        // the channel under the cursor goes full screen, as OK does.
+        B.cats = new VGrid($('cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderCat, onWheel: wheel('cats'),
+            onPick: function (i, was) {
+                var cat = B.cats.current();
+                B.pending = null;
+                setZone('cats');
+                if (!was) {
+                    clearTimeout(B.catTimer);
+                    loadItems(0);
+                }
+                if (cat.spec && cat.spec.ok) { cat.spec.ok(); }
+            } });
+        B.grid = new VGrid($('grid'), { cols: 6, cw: 235, ch: 400, h: 930, render: renderPoster, onWheel: wheel('items'),
+            onPick: function () {
+                B.pending = null;
+                setZone('items');
+                itemActivate(B.grid.current());
+            } });
+        B.list = new VGrid($('list'), { cols: 1, cw: 790, ch: 78, h: 936, render: renderChannel, onWheel: wheel('items'),
+            onPick: function (i, was) {
+                var under = was && B.zone === 'items';
+                B.pending = null;
+                setZone('items');
+                if (under) { itemActivate(B.list.current()); }
+            } });
         // A number typed on the remote: the cursor goes to that channel of the list
         B.num = new UI.NumEntry({
             max: function () { return B.list.items.length; },
@@ -75,6 +99,14 @@
                 setZone('items');
             }
         });
+    }
+
+    // The wheel over a list: the cursor goes to that list, then up or down
+    function wheel(zone) {
+        return function (direction) {
+            if (B.zone !== zone) { setZone(zone); }
+            screens.browse.onKey(UI.wheelKey(direction));
+        };
     }
 
     function tabMem() {

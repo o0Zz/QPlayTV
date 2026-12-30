@@ -8,7 +8,9 @@
 
     // Field(el, { id, choice }): el becomes the field, id goes to the part that holds the value.
     // choice: nothing to type, the screen sets the text with set().
+    // onPick(): a pointer clicked the field.
     function Field(el, o) {
+        var self = this;
         this.el = el;
         this.choice = !!o.choice;
         el.innerHTML = '<label></label>' + (this.choice ? '<div class="field-v"></div>' :
@@ -18,6 +20,13 @@
         this.box.id = o.id;
         this.focused = false;
         this.draw();
+        QP.ui.onClick(el, function () {
+            if (!o.onPick) { return false; }
+            o.onPick();
+            return true;
+        });
+        // A pointer that clicks elsewhere ends the typing without a key: the field is drawn as it is now
+        this.box.addEventListener('blur', function () { setTimeout(function () { self.draw(); }, 0); }, false);
     }
 
     Field.prototype.draw = function () {

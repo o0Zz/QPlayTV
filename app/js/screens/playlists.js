@@ -63,7 +63,7 @@
         enter: function (arg) {
             if (!PLS.list) {
                 PLS.list = new UI.ActionList($('pl-list'), {
-                    cw: 900, ch: 114, h: 684, row: plsRow, open: plsOpen,
+                    cw: 900, ch: 114, h: 684, row: plsRow, open: plsOpen, busy: function () { return PLS.busy; },
                     actions: function (p) { return p.add ? [] : [{ label: T('k.edit'), run: plsEdit }, { icon: 'delete', danger: true, run: plsDelete }]; }
                 });
             }

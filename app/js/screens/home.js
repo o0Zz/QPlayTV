@@ -72,12 +72,23 @@
         });
     }
 
+    // A pointer clicked something of a row (top: which of the two round buttons): the cursor goes there, then OK
+    function homePick(row, top) {
+        if (H.busy) { return true; }
+        H.row = row;
+        if (top !== undefined) { H.top = top; }
+        screens.home.onKey(K.ENTER);
+        return true;
+    }
+
     screens.home = {
         el: $('s-home'),
         enter: function () {
             if (!H.bar) {
-                H.bar = new Bar($('h-tiles'), { render: renderTile });
-                H.cont = new Bar($('h-cont'), { render: renderCont });
+                H.bar = new Bar($('h-tiles'), { render: renderTile, onPick: function () { homePick(0); } });
+                H.cont = new Bar($('h-cont'), { render: renderCont, onPick: function () { homePick(2); } });
+                UI.onClick($('h-refresh'), function () { return homePick(1, 1); });
+                UI.onClick($('h-profile'), function () { return homePick(1, 0); });
             }
             H.bar.index = 0;
             H.cont.index = 0;

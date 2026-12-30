@@ -150,13 +150,30 @@
         if (UI.topScreen() === screens.settings) { settingsRender(); } // the new value; not when the line opened a screen
     }
 
+    // The wheel over a list: the cursor goes to that list, then up or down
+    function wheel(zone) {
+        return function (direction) {
+            settingsZone(zone);
+            screens.settings.onKey(UI.wheelKey(direction));
+        };
+    }
+
     screens.settings = {
         el: $('s-settings'),
         enter: function () {
             if (!ST.built) {
                 ST.built = true;
-                ST.cats = new VGrid($('st-cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderSection });
-                ST.list = new VGrid($('sett'), { cols: 1, cw: 1200, ch: LINE_H, h: 672, render: renderSetting });
+                // A pointer: a click on a section shows its lines, a click on a line does what OK does
+                ST.cats = new VGrid($('st-cats'), { cols: 1, cw: 410, ch: 64, h: 896, render: renderSection, onWheel: wheel('cats'),
+                    onPick: function (i, was) {
+                        settingsZone('cats');
+                        if (!was) { settingsRender(true); }
+                    } });
+                ST.list = new VGrid($('sett'), { cols: 1, cw: 1200, ch: LINE_H, h: 672, render: renderSetting, onWheel: wheel('items'),
+                    onPick: function () {
+                        settingsZone('items');
+                        settingsActivate(ST.list.current());
+                    } });
             }
             ST.cats.index = 0;
             settingsZone('cats');
