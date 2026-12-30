@@ -207,7 +207,9 @@ the cursor under it (a cell of a grid, a button, a tile, a line of a menu, a fie
 arrow keys that bring the cursor there, left and right before up and down, and OK once the cursor is
 on it. So a screen has one way in, `onKey`, and a click does whatever the keys do: change of zone,
 scrolling, preview of a channel. A click that leads nowhere after 80 keys, or whose arrows no longer
-move the cursor, does nothing. A new component that draws a cursor adds its class to the two lists at
+move the cursor, does nothing. The keys of one click are sent in one go: nothing is drawn in between, the
+cursor is seen on the target only. While a text is typed, a click inside it places the caret; a click
+elsewhere ends the text (`IME_DONE`) and then does its work. A new component that draws a cursor adds its class to the two lists at
 the top of `pointer.js`.
 
 ### Fast zapping

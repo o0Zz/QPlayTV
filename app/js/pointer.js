@@ -2,7 +2,8 @@
 // Nothing in the screens knows about it. A click is turned into the keys a remote would send: the arrows
 // that bring the cursor under the pointer, then OK. So a screen keeps one way in, its keys, and whatever a
 // key does (change of zone, scrolling of a list, preview of a channel) a click does as well.
-//   left click   on what can take the cursor: go there and press OK; on the picture of the player: OK
+//   left click   on what can take the cursor: go there and press OK; on the picture of the player: OK;
+//                while a text is typed: inside the text, the caret; elsewhere, the text is done first
 //   wheel        UP and DOWN
 //   right click  BACK
 // ES5 only: this file runs on Tizen 2.3 (2015, WebKit) up to current models. NEVER RUN ON A TV.
@@ -103,15 +104,18 @@
     }
 
     document.addEventListener('mousedown', function (e) {
-        var el = e.target, typing = document.activeElement && document.activeElement.tagName === 'INPUT', target;
+        var el = e.target, typing = document.activeElement && document.activeElement.tagName === 'INPUT', target, top;
         if (e.button !== 0) { return; }
-        if (typing) {
-            if (el === document.activeElement) { return; } // inside the text being typed: the browser places its caret
-            e.preventDefault();
-            return send(K.IME_DONE);                       // elsewhere: the text is done
-        }
+        if (typing && el === document.activeElement) { return; } // inside the text being typed: the browser places its caret
         e.preventDefault(); // a field takes the keyboard when OK is pressed on it, not by itself
-        target = pickable(el);
+        if (typing) {
+            // Elsewhere: the text is done, then the click does its work, in one go. Not when the end of the text
+            // closed a question box: what the click fell on was behind that box.
+            top = root();
+            send(K.IME_DONE);
+            if (root() !== top) { return; }
+        }
+        target = pickable(document.elementFromPoint(e.clientX, e.clientY) || el);
         if (target) {
             if (reach(target, e.clientX, e.clientY)) { send(K.ENTER); }
         } else if (!cursor()) {

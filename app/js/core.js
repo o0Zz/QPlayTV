@@ -176,8 +176,20 @@ var QP = window.QP || {};
     // ---------------------------------------------------------------- http
     // One GET request with a timeout. o: { timeout: ms, label: its name in the journal (never the address),
     // parse: function (text) -> value, optional }. cb(err, value): err.code is 'timeout', 'auth', 'locked',
-    // 'network', 'http' (with err.status) or 'parse'.
+    // 'network', 'blocked', 'http' (with err.status) or 'parse'.
     QP.http = {};
+
+    // The application opened as a web page (PC browser), the server being another site: the browser hides
+    // the answers that do not carry the header Access-Control-Allow-Origin, and all a request sees is a
+    // failure. Many servers send that header with their good answers and not with a refusal: a wrong
+    // password then looks like a dead server. A second request, of the kind that may be sent but never
+    // read, tells the two apart. cb(true): the server answered. An application installed on a TV is not
+    // a web page: nothing is hidden from it, and it never comes here.
+    function hiddenAnswer(url, cb) {
+        var here = window.location;
+        if (!/^https?:$/.test(here.protocol) || !window.fetch || url.indexOf(here.protocol + '//' + here.host + '/') === 0) { return cb(false); }
+        window.fetch(url, { mode: 'no-cors' }).then(function () { cb(true); }, function () { cb(false); });
+    }
 
     QP.http.get = function (url, o, cb) {
         var xhr = new XMLHttpRequest(), done = false, timer, t0 = new Date().getTime();
@@ -204,7 +216,9 @@ var QP = window.QP || {};
             if (xhr.status === 200) { return finish(null, xhr.responseText); }
             if (xhr.status === 401 || xhr.status === 403) { return finish({ code: 'auth' }); }
             if (xhr.status === 429) { return finish({ code: 'locked' }); }
-            if (xhr.status === 0) { return finish({ code: 'network' }); }
+            if (xhr.status === 0) {
+                return hiddenAnswer(url, function (answered) { finish({ code: answered ? 'blocked' : 'network' }); });
+            }
             finish({ code: 'http', status: xhr.status });
         };
 

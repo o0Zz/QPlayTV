@@ -20,6 +20,7 @@ QP.langs.pl = {
     "err.auth": "Serwer odrzucił dane logowania",
     "err.locked": "Zbyt wiele prób, spróbuj później",
     "err.network": "Serwer niedostępny",
+    "err.blocked": "Serwer odpowiedział, ale przeglądarka nie może odczytać odpowiedzi: błędna nazwa użytkownika lub hasło albo serwer nie zezwala na strony internetowe",
     "err.timeout": "Serwer nie odpowiada",
     "err.parse": "Nieczytelna odpowiedź serwera",
     "err.http": "Błąd serwera (HTTP {0})",

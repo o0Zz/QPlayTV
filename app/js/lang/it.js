@@ -20,6 +20,7 @@ QP.langs.it = {
     "err.auth": "Il server rifiuta le credenziali",
     "err.locked": "Troppi tentativi, riprovare più tardi",
     "err.network": "Server non raggiungibile",
+    "err.blocked": "Il server ha risposto, ma il browser non può leggere la risposta: nome utente o password errati, oppure server che non ammette le pagine web",
     "err.timeout": "Il server non risponde",
     "err.parse": "Risposta del server illeggibile",
     "err.http": "Errore del server (HTTP {0})",

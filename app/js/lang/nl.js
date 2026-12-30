@@ -20,6 +20,7 @@ QP.langs.nl = {
     "err.auth": "De server weigert de inloggegevens",
     "err.locked": "Te veel pogingen, probeer het later opnieuw",
     "err.network": "Server niet bereikbaar",
+    "err.blocked": "De server heeft geantwoord, maar de browser mag het antwoord niet lezen: gebruikersnaam of wachtwoord onjuist, of de server staat geen webpagina’s toe",
     "err.timeout": "De server antwoordt niet",
     "err.parse": "Antwoord van de server onleesbaar",
     "err.http": "Serverfout (HTTP {0})",

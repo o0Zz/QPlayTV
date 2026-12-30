@@ -20,6 +20,7 @@ QP.langs.de = {
     "err.auth": "Der Server lehnt die Zugangsdaten ab",
     "err.locked": "Zu viele Versuche, später erneut versuchen",
     "err.network": "Server nicht erreichbar",
+    "err.blocked": "Der Server hat geantwortet, aber der Browser darf die Antwort nicht lesen: Benutzername oder Passwort falsch, oder der Server erlaubt keine Webseiten",
     "err.timeout": "Der Server antwortet nicht",
     "err.parse": "Antwort des Servers nicht lesbar",
     "err.http": "Serverfehler (HTTP {0})",

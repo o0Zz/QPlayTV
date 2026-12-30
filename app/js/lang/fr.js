@@ -20,6 +20,7 @@ QP.langs.fr = {
     "err.auth": "Identifiants refusés par le serveur",
     "err.locked": "Trop de tentatives, réessayez plus tard",
     "err.network": "Serveur injoignable",
+    "err.blocked": "Le serveur a répondu, mais le navigateur n'a pas le droit de lire : identifiant ou mot de passe faux, ou serveur qui n'autorise pas les pages web",
     "err.timeout": "Le serveur ne répond pas",
     "err.parse": "Réponse du serveur illisible",
     "err.http": "Erreur du serveur (HTTP {0})",

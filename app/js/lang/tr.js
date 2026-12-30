@@ -20,6 +20,7 @@ QP.langs.tr = {
     "err.auth": "Sunucu giriş bilgilerini reddetti",
     "err.locked": "Çok fazla deneme, daha sonra tekrar deneyin",
     "err.network": "Sunucuya ulaşılamıyor",
+    "err.blocked": "Sunucu yanıt verdi, ancak tarayıcı yanıtı okuyamıyor: kullanıcı adı veya parola yanlış ya da sunucu web sayfalarına izin vermiyor",
     "err.timeout": "Sunucu yanıt vermiyor",
     "err.parse": "Sunucunun yanıtı okunamıyor",
     "err.http": "Sunucu hatası (HTTP {0})",

@@ -315,6 +315,10 @@ Two conditions, both on the side of your server:
 - The page and the server use the same scheme: a page served over `https` cannot call a server
   over `http`.
 
+When the server answers without that header, the application says "The server answered, but the browser
+may not read it". Many servers send the header with their good answers only: the usual cause is then a
+wrong username or password.
+
 ## Prefill the playlist
 
 To spare the family the typing with a remote, fill `app/js/defaults.js` before building. The

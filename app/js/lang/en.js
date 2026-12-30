@@ -20,6 +20,7 @@ QP.langs.en = {
     "err.auth": "Credentials refused by the server",
     "err.locked": "Too many attempts, try again later",
     "err.network": "Server unreachable",
+    "err.blocked": "The server answered, but the browser may not read it: wrong username or password, or a server that does not allow web pages",
     "err.timeout": "The server does not answer",
     "err.parse": "Unreadable answer from the server",
     "err.http": "Server error (HTTP {0})",

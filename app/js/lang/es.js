@@ -20,6 +20,7 @@ QP.langs.es = {
     "err.auth": "El servidor rechaza los datos de acceso",
     "err.locked": "Demasiados intentos, inténtelo más tarde",
     "err.network": "Servidor inaccesible",
+    "err.blocked": "El servidor ha respondido, pero el navegador no puede leer la respuesta: usuario o contraseña incorrectos, o servidor que no admite páginas web",
     "err.timeout": "El servidor no responde",
     "err.parse": "Respuesta del servidor ilegible",
     "err.http": "Error del servidor (HTTP {0})",

@@ -87,8 +87,10 @@ const T0 = Date.now();
     check('nothing saved after a failure', (await playlists()).length === 0);
     await key('ArrowUp'); await key('Enter');
     await page.$eval('#f-pass', e => { e.value = ''; }); await page.keyboard.type('test');
-    await key('Enter'); await key('Enter'); await sleep(800);
-    check('home after adding', await active() === 's-home');
+    // The mouse, while the password is being typed: one click on "Add" ends the text and presses the button
+    const addBtn = await page.evaluate(() => { const r = document.querySelector('#f-go .btn').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await page.mouse.click(addBtn.x, addBtn.y); await sleep(800);
+    check('one click on a button while a text is typed: text done, button pressed', await active() === 's-home');
     check('url normalized', (await playlists())[0].url === 'http://localhost:8090');
     check('home shows 4 tiles and the playlist', await page.evaluate(() => document.querySelectorAll('#h-tiles .tile').length) === 4 && /test @ localhost:8090/.test(await txt('#h-info')));
     check('home shows the expiry date with the days left', /20 j restants/.test(await txt('#h-info')) && await page.evaluate(() => !!document.querySelector('#h-info .warn')));
