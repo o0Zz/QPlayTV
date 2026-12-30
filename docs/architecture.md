@@ -140,7 +140,9 @@ tools/
   set-version.js        writes the version of the last tag in the package manifests (CI)
   make-logo.js, make-bg.js, make-font.sh    redraw the artwork
 build.ps1               Samsung package, not signed
-.github/workflows/ci.yml   checks, packages, release on a tag
+Dockerfile              image for a PC browser: app/ served by nginx, nothing else
+docker/nginx.conf       its nginx settings
+.github/workflows/ci.yml   checks, packages, Docker image on ghcr.io, release on a tag
 ```
 
 ## Design choices

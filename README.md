@@ -289,6 +289,25 @@ Keyboard and mouse both work (left click: select, wheel: up and down, right clic
 asked as HLS and played by the "QPlay" player; films play when the browser decodes their format
 (mp4 with H.264 does, mkv, HEVC and AC3 mostly do not).
 
+### With Docker
+
+Each version is also published as a Docker image (nginx serving `app/`, for Intel/AMD and ARM 64 bits):
+
+```
+docker run -d --name qplaytv --restart unless-stopped -p 8080:80 ghcr.io/o0zz/qplaytv:latest
+```
+
+Then open `http://<host>:8080`. Tags: `latest` and `X.Y.Z` for a version, `edge` for the branch `main`.
+To prefill the playlist, mount your own copy of `defaults.js` (see "Prefill the playlist"):
+`-v /path/to/defaults.js:/usr/share/nginx/html/js/defaults.js:ro`. Anybody who can open the page can then
+read the password in that file: keep the page on your own network or behind a login.
+
+To build the image yourself: `node tools/stamp.js` (writes the version), then `docker build -t qplaytv .`.
+
+The image serves files and nothing else: the browser calls your IPTV server itself.
+
+### Conditions
+
 Two conditions, both on the side of your server:
 
 - It must allow the page to call it: the answers of its API and its streams carry the header

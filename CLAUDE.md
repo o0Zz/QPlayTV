@@ -59,6 +59,8 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 - `npm run es5` : vérifie que `app/js` est de l'ES5 valide.
 - `.\build.ps1` : paquet Samsung `dist\QPlayTV.wgt`, non signé. `npm run build:lg` : paquet LG.
   Android : `gradle -p android assembleRelease` (Gradle 8.9, SDK Android).
+- `docker build -t qplaytv .` : image pour navigateur PC (`Dockerfile`, `docker/nginx.conf` : `app/` servi par
+  nginx, rien d'autre). La CI la pousse sur `ghcr.io` : `edge` depuis `main`, `X.Y.Z` et `latest` sur un tag.
 - Version : rien à modifier ni à committer, poser le tag `vX.Y.Z` suffit. `tools/stamp.js` (lancé par chaque
   construction) lit le dernier tag pour l'interface, `build.ps1` le met dans le paquet Samsung, la CI lance
   `node tools/set-version.js` pour LG et Android. Dans git, `config.xml`, `appinfo.json` et `package.json`

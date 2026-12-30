@@ -1,0 +1,7 @@
+# The image holds the folder app/ and the nginx settings, nothing else
+*
+!app
+!docker
+# Package descriptions of the TVs
+app/config.xml
+app/appinfo.json
