@@ -40,20 +40,22 @@
             '<span class="ch-name">' + U.esc(c.name) + '</span>' + (QP.favs.has('live', c.id) ? '<span class="ch-fav">' + Icon('fav', 28) + '</span>' : '') + '</div>';
     }
 
-    // What is written over a poster. Each piece is a choice of the settings ('po...' in QP.prefs): a new one
-    // is one line here and one line there.
-    function posterBadges(m) {
+    // What is written over a poster: the mark top left, the minimum age top right (left of the check of a
+    // film already watched). Each piece is a choice of the settings ('po...' in QP.prefs): a new one is one
+    // line here and one line there.
+    function posterBadges(m, watched) {
         var html = '';
-        if (m.rating > 0 && Prefs.get('poRating')) { html += '<span class="po-r">★ ' + m.rating.toFixed(1) + '</span>'; }
-        if (m.age && Prefs.get('poAge')) { html += '<span class="po-a">' + U.esc(m.age) + '+</span>'; }
-        return html ? '<div class="po-b">' + html + '</div>' : '';
+        if (m.rating > 0 && Prefs.get('poRating')) { html += '<div class="po-r">★ ' + m.rating.toFixed(1) + '</div>'; }
+        if (m.age && Prefs.get('poAge')) { html += '<div class="po-a' + (watched ? ' w' : '') + '">' + U.esc(m.age) + '+</div>'; }
+        return html;
     }
 
     function renderPoster(m) {
         var kind = m.kind || (B.tab === 'vod' ? 'vod' : 'none'); // a series is not played, its episodes are
+        var watched = QP.watched.has(kind, m.id);
         return '<div class="po"><div class="po-img"><div class="po-ph">' + U.esc(m.name) + '</div>' + imgTag(m.icon) +
-            resumeBar(kind, m.id, 'po-bar') + (QP.watched.has(kind, m.id) ? '<div class="po-w">' + Icon('check', 26) + '</div>' : '') + '</div>' +
-            posterBadges(m) +
+            resumeBar(kind, m.id, 'po-bar') + (watched ? '<div class="po-w">' + Icon('check', 26) + '</div>' : '') + '</div>' +
+            posterBadges(m, watched) +
             '<div class="po-t">' + U.esc(m.name) + '</div></div>';
     }
 
