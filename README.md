@@ -152,7 +152,7 @@ npx -p @webos-tools/cli ares-launch --device tv com.qplaytv.app
 
 ### Android TV, Google TV and Fire TV
 
-First draft, never run on a device. No account, and the installation does not expire. Two ways:
+Run on one Fire TV Stick so far, not on Android TV or Google TV. No account, and the installation does not expire. Two ways:
 with the Downloader application, on the device alone, or with `adb` from a PC.
 
 #### With Downloader (no PC)

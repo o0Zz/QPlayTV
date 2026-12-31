@@ -1,7 +1,7 @@
 // Draws the QPlayTV logo with headless Chrome. Run: node tools/make-logo.js
 //   app/icon.png      512x512, the application icon shown by a Samsung TV
 //   app/img/icon-80.png, icon-130.png   the same, at the two sizes an LG TV asks for
-//   android/.../icon.png (192x192) and banner.png (320x180), for Android TV and Fire TV
+//   android/.../icon.png (192x192, the mark alone on a transparent background) and banner.png (320x180), for Android TV and Fire TV
 //   app/img/logo.png  mark + name on a transparent background, drawn at twice the displayed size (440x120). The mark is the Q of the name.
 // Drawn here, not downloaded: no third-party artwork in the package.
 const puppeteer = require('puppeteer-core');
@@ -27,6 +27,12 @@ ${MARK}
 <text x="116" y="82" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="74" font-weight="700" letter-spacing="-1">
 <tspan fill="#ffffff">Play</tspan><tspan fill="url(#gt)" font-weight="400">TV</tspan></text></svg>`;
 
+// A Fire TV draws the icon of an application that does not come from its store as a square in the middle of
+// a wide grey tile, whatever the banner: a background of its own would show as a dark square between two
+// grey bands (seen on a Fire TV Stick, Fire OS 7). So the mark alone, as large as the square allows, on nothing.
+const ICON_TV = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512">${DEFS}
+<g transform="translate(10,10) scale(4.2)">${MARK}</g></svg>`;
+
 // Android TV shows a 320x180 banner on its home screen, not the icon
 const BANNER = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">${DEFS}
 <rect width="320" height="180" fill="url(#bg)"/>
@@ -45,7 +51,7 @@ const BANNER = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"
     await shot(ICON(80), 80, 80, 'img/icon-80.png', false);       // LG, appinfo.json "icon"
     await shot(ICON(130), 130, 130, 'img/icon-130.png', false);   // LG, appinfo.json "largeIcon"
     await shot(LOGO, 880, 240, 'img/logo.png', true);
-    await shot(ICON(192), 192, 192, '../android/app/src/main/res/mipmap-xxxhdpi/icon.png', false);    // Android, Fire TV
+    await shot(ICON_TV, 192, 192, '../android/app/src/main/res/mipmap-xxxhdpi/icon.png', true);       // Android, Fire TV
     await shot(BANNER, 320, 180, '../android/app/src/main/res/drawable-xhdpi/banner.png', false);     // Android TV home screen
     await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,8 +1,15 @@
 # Android TV, Google TV and Fire TV
 
 What was done for Android devices: Amazon Fire TV sticks, Chromecast with Google TV, Nvidia Shield,
-and the TVs of Sony, Philips, TCL, Xiaomi and others that run Android TV. The Android version is a
-**first draft, never run on a device**: the package builds, nothing more is verified.
+and the TVs of Sony, Philips, TCL, Xiaomi and others that run Android TV. The Android version has run on
+one device, a Fire TV Stick (model `AFTSSS`, Fire OS 7, Android 9, Amazon WebView 134), with version 1.3.0:
+installation with `adb`, start in 3 s, login, live TV and films reported as working by its user. Nothing is
+verified on Android TV or Google TV.
+
+Seen on that Fire TV: its home screen ignores the banner of an application that does not come from the
+Amazon store. It draws the icon as a square in the middle of a wide grey tile, and squeezes a wide icon
+into that square. So the icon is the mark alone on a transparent background (`tools/make-logo.js`): the
+tile is then grey all over, with no dark square between two bands.
 
 ## How it is made
 

@@ -83,5 +83,5 @@ Lire avant de travailler, et tenir à jour (en anglais) : `docs/architecture.md`
 ## État
 
 Installé sur une TV Samsung (interface 2024) par l'utilisateur, contre son vrai serveur : débogage en
-cours, constats dans `docs/samsung.md`. Jamais lancé sur LG ni sur Android (le paquet Android compile,
-rien de plus).
+cours, constats dans `docs/samsung.md`. Android : lancé sur un Fire TV Stick (version 1.3.0, voir `docs/android.md`),
+jamais sur Android TV. Jamais lancé sur LG.
