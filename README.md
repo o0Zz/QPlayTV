@@ -162,23 +162,18 @@ with the Downloader application, on the device alone, or with `adb` from a PC.
 2. Allow it to install applications. On a Fire TV: Settings, My Fire TV, About, press OK seven times
    on the device name; then Settings, My Fire TV, Developer options, "Install unknown apps", turn
    **Downloader** on. On Android TV: Settings, Apps, Security and restrictions, Unknown sources.
-3. Open Downloader and type the address of the package, or its short code (below). It downloads the
-   file, then offers **Install**.
+3. Open Downloader and type this address. It downloads the file, then offers **Install**.
 
-The address of the package is long to type with a remote. It is the same for every version:
+```
+tinyurl.com/qplaytv
+```
+
+The short address gives the newest version each time. It stands for the address of the package, the same
+for every version:
 
 ```
 https://github.com/o0Zz/QPlayTV/releases/latest/download/QPlayTV-android.apk
 ```
-
-Make a short code for it, once:
-
-1. Paste that address in [go.aftvnews.com](https://go.aftvnews.com/), the link shortener of the author
-   of Downloader. It gives a number.
-2. Type that number in Downloader, in place of the address.
-
-The same number gives the newest version each time. Any other link shortener works too: type its short
-address in Downloader.
 
 #### With adb (from a PC)
 
