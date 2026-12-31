@@ -629,6 +629,17 @@ const T0 = Date.now();
     check('click on a channel: the cursor is on it, the list stays', await active() === 's-browse' && await txt('#list .cur') === chan && await page.evaluate(() => document.getElementById('list').classList.contains('focused')));
     await click('#list .vg-cell', 1); await sleep(600);
     check('click on the channel under the cursor: full screen', await active() === 's-player');
+    // a window that is not 16:9: the page sits in the middle, the picture fills the window
+    await page.setViewport({ width: 1920, height: 800 }); await sleep(300);
+    check('window not 16:9: picture fills the window, page centred', await page.evaluate(() => {
+        const v = document.getElementById('html-player').getBoundingClientRect(), a = document.getElementById('app').getBoundingClientRect();
+        return Math.abs(v.left) < 2 && Math.abs(v.top) < 2 && Math.abs(v.width - 1920) < 2 && Math.abs(v.height - 800) < 2 && Math.abs(a.left - (1920 - a.width) / 2) < 2 && a.left > 200;
+    }));
+    await page.setViewport({ width: 1920, height: 1080 }); await sleep(300);
+    check('window 16:9 again: page and picture back in place', await page.evaluate(() => {
+        const v = document.getElementById('html-player').getBoundingClientRect();
+        return document.getElementById('app').style.transform === '' && v.left === 0 && v.width === 1920 && v.height === 1080;
+    }));
     await click('#p-hint [data-k="back"]'); await sleep(400);
     check('back to the list by a click on the legend', await active() === 's-browse');
     for (let i = 0; i < 3 && await active() !== 's-home'; i++) { await key('Escape'); await sleep(200); }

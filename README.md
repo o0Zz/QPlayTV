@@ -286,7 +286,8 @@ your passwords in clear text: keep the stick to yourself.
 
 The folder `app/` is a web site: put it on any web server and open it in Chrome, Edge or Firefox.
 Keyboard and mouse both work (click: open, wheel: scroll a list, right click or the arrow top left: back,
-click on the line of a film: go there). Live TV is
+click on the line of a film: go there). The picture fills the window whatever its shape; key F, or a
+double click on the picture, takes the whole screen. Live TV is
 asked as HLS and played by the "QPlay" player; films play when the browser decodes their format
 (mp4 with H.264 does, mkv, HEVC and AC3 mostly do not).
 

@@ -56,7 +56,7 @@
 
     function fit() {
         var w = window.innerWidth, h = window.innerHeight, active = document.activeElement;
-        var typing = active && active.tagName === 'INPUT', scale, t, shift = 0, y = 0, el;
+        var typing = active && active.tagName === 'INPUT', scale, t, shift = 0, y = 0, el, dx, dy;
         if (w !== fullW || h > fullH || !typing) { // not the keyboard: a real change of size
             fullW = w;
             fullH = h;
@@ -67,7 +67,12 @@
             for (el = active; el && el.id !== 'app'; el = el.offsetParent) { y += el.offsetTop; }
             shift = Math.max(0, (y + active.offsetHeight + 60) * scale - h);
         }
-        t = (shift ? 'translate(0,' + (-Math.round(shift)) + 'px) ' : '') + (scale === 1 ? '' : 'scale(' + scale + ')');
+        // A window that is not 16:9 (a browser on a PC): the page sits in its middle. A TV: no move.
+        dx = Math.round((fullW - 1920 * scale) / 2);
+        dy = Math.round((fullH - 1080 * scale) / 2) - Math.round(shift);
+        // The whole window, in the units of the page: a picture in full screen fills it (engine-html.js)
+        UI.view = { x: -dx / scale, y: -(dy + Math.round(shift)) / scale, w: fullW / scale, h: fullH / scale };
+        t = (dx || dy ? 'translate(' + dx + 'px,' + dy + 'px) ' : '') + (scale === 1 ? '' : 'scale(' + scale + ')');
         $('app').style.webkitTransform = t;
         $('app').style.transform = t;
         window.scrollTo(0, 0); // some TVs scroll the page to the field by themselves

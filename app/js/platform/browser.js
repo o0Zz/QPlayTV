@@ -1,5 +1,5 @@
 // A browser on a PC: development and tests. Arrow keys, Enter, Escape or Backspace for BACK, space for play/pause,
-// Page Up / Page Down for CH+ / CH-, I for INFO. The mouse: pointer.js. Players: 'qplay' (HLS read by the
+// Page Up / Page Down for CH+ / CH-, I for INFO, F for the whole screen. The mouse: pointer.js. Players: 'qplay' (HLS read by the
 // application, see engine-hls.js) and 'html' (<video> alone, so only what the browser can decode).
 // Registered last: it accepts every device the platforms before it did not recognise.
 (function () {
@@ -13,6 +13,26 @@
         liveFormat: 'm3u8',
         engines: function () { return QP.HlsEngine.supported() ? ['qplay', 'html'] : ['html']; },
         createEngine: function (id) { return id === 'qplay' ? new QP.HlsEngine() : new QP.HtmlVideoEngine(); },
+
+        // The whole screen of the PC, without the bars of the browser: key F anywhere, double click on a picture
+        init: function () {
+            function toggle() {
+                var d = document, el = d.documentElement;
+                var leave = d.exitFullscreen || d.webkitExitFullscreen, enter = el.requestFullscreen || el.webkitRequestFullscreen;
+                if (d.fullscreenElement || d.webkitFullscreenElement) {
+                    if (leave) { leave.call(d); }
+                } else if (enter) {
+                    enter.call(el);
+                }
+            }
+            document.addEventListener('keydown', function (e) {
+                var a = document.activeElement;
+                if (e.keyCode === 70 && !(a && a.tagName === 'INPUT') && !e.ctrlKey && !e.altKey && !e.metaKey) { toggle(); }
+            }, false);
+            document.addEventListener('dblclick', function () {
+                if (/\bactive\b/.test(document.getElementById('s-player').className)) { toggle(); }
+            }, false);
+        },
 
         // No stick in a browser: a key of its storage stands in for the file, for development and tests
         usb: {

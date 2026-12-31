@@ -43,6 +43,8 @@
             video.removeAttribute('src');
             try { video.load(); } catch (e2) { /* ignore */ }
             video.style.display = 'none';
+            this.asked = null;
+            document.getElementById('app').style.overflow = '';
         },
 
         play: function () { this.el().play(); },
@@ -76,8 +78,18 @@
             return true;
         },
 
+        // Full screen means the whole window: in a window that is not 16:9 (a browser on a PC) the picture
+        // goes past the edges of the page, which then stops cutting what passes them. A TV: same rectangle.
         setRect: function (rect) {
-            var s = this.el().style;
+            var s = this.el().style, self = this, view = QP.ui.view;
+            var full = !!view && rect.w === 1920 && rect.h === 1080;
+            this.asked = rect;
+            if (!this.watching) {
+                this.watching = true;
+                window.addEventListener('resize', function () { if (self.asked) { self.setRect(self.asked); } }, false);
+            }
+            if (full) { rect = view; }
+            document.getElementById('app').style.overflow = full ? 'visible' : '';
             s.left = rect.x + 'px';
             s.top = rect.y + 'px';
             s.width = rect.w + 'px';

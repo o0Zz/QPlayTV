@@ -153,7 +153,9 @@ docker/nginx.conf       its nginx settings
 - **ES5, no library, no build step.** One exception, hls.js, described under "Players". Forbidden: `let`/`const`, arrow functions, `Promise`,
   `fetch`, template strings, `Object.assign`, `Array.find`/`includes`. `npm run es5` checks it.
 - **CSS without flexbox or grid.** Everything is absolutely positioned on a 1920x1080 canvas.
-  `#app` is scaled with `transform: scale()` for other sizes (HD TVs, browser windows).
+  `#app` is scaled with `transform: scale()` for other sizes (HD TVs, browser windows). In a window that is
+  not 16:9 the canvas sits in the middle, and a `<video>` in full screen fills the whole window
+  (`QP.ui.view`, read by `engine-html.js`). On a TV nothing moves.
 - **Virtual grid (`VGrid`).** Only the visible cells exist in the DOM, so a category of several
   thousand entries stays smooth on an old TV.
 
