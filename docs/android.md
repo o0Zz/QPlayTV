@@ -76,6 +76,25 @@ base64 -w0 qplaytv.keystore
 
 Keep a copy of the keystore file: a lost key means every user must uninstall to update.
 
+The repository has these secrets since the version after 1.3.0: the packages of the CI carry one
+signature (certificate `CN=QPlayTV`). Version 1.3.0 and before were signed with a debug key: they must
+be uninstalled once before a later version installs.
+
+## Start with the device
+
+Setting "Start with the device" (General, off by default, offered on Android only: `autostart` of the
+platform, `bootStart` in `prefs.js`). The page tells the package (`QPNative.setAutostart`), which keeps
+the choice; `BootReceiver.java` is told when the device has started (`BOOT_COMPLETED`,
+`QUICKBOOT_POWERON`) and opens the application if the choice is on. With "Start on the last channel",
+the device then starts on a channel.
+
+- Android 9 and before (Fire OS 5 to 7): nothing else to do.
+- Android 10 and later (Fire OS 8, recent Android TV): an application in the background may open its
+  screen only when its user allowed it to "display over other apps" (`SYSTEM_ALERT_WINDOW`, declared).
+  Without it the start is refused silently. A Fire TV has no screen for that permission; from a PC:
+  `adb shell appops set com.qplaytv.app SYSTEM_ALERT_WINDOW allow`.
+- Written from Android's documentation, not yet seen working on a device.
+
 ## Install on a Fire TV stick
 
 From memory, not verified on a device:

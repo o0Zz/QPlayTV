@@ -88,6 +88,10 @@ var QP = window.QP || {};
         // before it shows it. The settings then offer the choice.
         canBuffer: function () { return false; },
 
+        // Where the device can open the application by itself when it starts: { set(on) }, called when the user
+        // changes the choice. The settings then offer it. null: no such thing here.
+        autostart: null,
+
         // id: one of engines()
         createEngine: function () { return new QP.HtmlVideoEngine(); }
     };

@@ -119,6 +119,7 @@ QP.langs.de = {
     "set.buf.auto": "Automatisch",
     "set.autonext": "Nächste Folge automatisch",
     "set.startlive": "Mit dem letzten Sender starten",
+    "set.bootstart": "Mit dem Gerät starten",
     "set.on": "Ja",
     "set.off": "Nein",
     "set.terms": "Nutzungsbedingungen",

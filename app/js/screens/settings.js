@@ -78,13 +78,17 @@
     // screens: every section fits on the screen, nothing is hidden below the last line.
     var SECTIONS = [
         { id: 'general', name: 'set.sec.general', icon: 'settings', lines: function () {
-            return [
+            var items = [
                 line('playlists', Playlists.label(Api.account), opens('playlists')),
                 line('exp', expiry(Api.info ? Api.info.exp : undefined).text),
                 pref('decor', 'decor', onOff('decor'), 'star', UI.applySeason),
-                line('profiles', QP.profiles.label(QP.profiles.current()), opens('profiles'), 'conn'),
-                line('exit', '', UI.exitApp)
+                line('profiles', QP.profiles.label(QP.profiles.current()), opens('profiles'), 'conn')
             ];
+            if (Prefs.values('bootStart').length > 1) { // a choice only where the device can open the application at its start
+                items.push(pref('bootstart', 'bootStart', onOff('bootStart'), 'play', function () { Platform.autostart.set(Prefs.get('bootStart')); }));
+            }
+            items.push(line('exit', '', UI.exitApp));
+            return items;
         } },
         { id: 'lang', name: 'set.lang', icon: 'lang', lines: function () {
             return QP.i18n.list().map(function (l) {

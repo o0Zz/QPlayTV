@@ -187,8 +187,9 @@ adb install -r QPlayTV-<version>-android.apk
 ```
 
 The video is played by a native player (ExoPlayer) under the interface, so MPEG-TS, HLS, MKV and
-MP4 play. Until a signing key is set up, a new version needs the previous one to be uninstalled
-first. Details: [docs/android.md](docs/android.md).
+MP4 play. A version installs over the previous one, except over 1.3.0 and before, which were signed
+with another key: uninstall those once. The setting "Start with the device" opens QPlayTV when the
+device starts. Details: [docs/android.md](docs/android.md).
 
 ## Build it yourself
 

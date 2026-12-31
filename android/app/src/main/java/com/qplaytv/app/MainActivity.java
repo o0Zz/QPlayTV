@@ -189,6 +189,10 @@ public class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface public String deviceInfo() {
             return Build.MANUFACTURER + " " + Build.MODEL + "\nAndroid " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")";
         }
+        // "Start with the device": read by BootReceiver when the device starts
+        @JavascriptInterface public void setAutostart(boolean on) {
+            getSharedPreferences(BootReceiver.PREFS, MODE_PRIVATE).edit().putBoolean(BootReceiver.AUTOSTART, on).apply();
+        }
         @JavascriptInterface public void exit() {
             main.post(new Runnable() { @Override public void run() { finish(); } });
         }

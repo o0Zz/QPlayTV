@@ -119,6 +119,7 @@ QP.langs.pt = {
     "set.buf.auto": "Automático",
     "set.autonext": "Episódio seguinte automático",
     "set.startlive": "Iniciar no último canal",
+    "set.bootstart": "Iniciar com o dispositivo",
     "set.on": "Sim",
     "set.off": "Não",
     "set.terms": "Condições de utilização",

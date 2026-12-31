@@ -119,6 +119,7 @@ QP.langs.nl = {
     "set.buf.auto": "Automatisch",
     "set.autonext": "Volgende aflevering automatisch",
     "set.startlive": "Starten op de laatste zender",
+    "set.bootstart": "Starten met het apparaat",
     "set.on": "Ja",
     "set.off": "Nee",
     "set.terms": "Gebruiksvoorwaarden",

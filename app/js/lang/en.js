@@ -119,6 +119,7 @@ QP.langs.en = {
     "set.buf.auto": "Automatic",
     "set.autonext": "Play the next episode automatically",
     "set.startlive": "Start on the last channel",
+    "set.bootstart": "Start with the device",
     "set.on": "Yes",
     "set.off": "No",
     "set.terms": "Terms and conditions",

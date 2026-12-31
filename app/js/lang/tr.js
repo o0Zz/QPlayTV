@@ -119,6 +119,7 @@ QP.langs.tr = {
     "set.buf.auto": "Otomatik",
     "set.autonext": "Sonraki bölüm otomatik",
     "set.startlive": "Son kanalda başlat",
+    "set.bootstart": "Cihazla birlikte başlat",
     "set.on": "Evet",
     "set.off": "Hayır",
     "set.terms": "Kullanım koşulları",

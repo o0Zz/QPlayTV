@@ -96,6 +96,13 @@
             try { return String(nat().deviceInfo()).split('\n'); } catch (e) { return ['Android']; }
         },
 
+        // The package is told when the device starts (BootReceiver.java) and opens the application if asked to
+        autostart: {
+            set: function (on) {
+                try { nat().setAutostart(!!on); } catch (e) { /* a package older than this page */ }
+            }
+        },
+
         engines: function () { return ['native', 'html']; },
 
         createEngine: function (id) { return id === 'html' ? new QP.HtmlVideoEngine() : new AndroidEngine(); }

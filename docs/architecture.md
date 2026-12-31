@@ -27,6 +27,7 @@ content sources in [protocol.md](protocol.md).
   (`components/numentry.js`): taken after 1.5 s, at once with OK, or as soon as the number is as long as
   the last one of the list. In full screen, `0` alone or the previous-channel key of the remote swaps with
   the channel watched before; the live options offer it too.
+- **Start with the device** (setting, off by default, Android only): see `docs/android.md`.
 - **Start on the last channel** (setting, off by default): the channel last watched in full screen is
   kept per playlist (`qp.last.<playlist id>`, written once its picture is there, never between a key
   and the picture). At start the application goes through the channel list to full screen on it.

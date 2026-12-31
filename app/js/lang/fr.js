@@ -119,6 +119,7 @@ QP.langs.fr = {
     "set.buf.auto": "Automatique",
     "set.autonext": "Épisode suivant automatique",
     "set.startlive": "Démarrer sur la dernière chaîne",
+    "set.bootstart": "Démarrer avec l'appareil",
     "set.on": "Oui",
     "set.off": "Non",
     "set.terms": "Conditions d'utilisation",
